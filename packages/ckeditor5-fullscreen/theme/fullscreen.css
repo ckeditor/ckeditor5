@@ -13,6 +13,11 @@
 
 	/* Radius of the fullscreen editable "page", controllable separately from the editor frame radius. */
 	--ck-fullscreen-editable-border-radius: var(--ck-radius-md);
+
+	/* The size and margins of the fullscreen editable "page", A4 by default. The width does not include the border. */
+	--ck-fullscreen-editable-width: 210mm;
+	--ck-fullscreen-editable-min-height: 297mm;
+	--ck-fullscreen-editable-padding: 20mm 12mm;
 }
 
 /*
@@ -146,14 +151,14 @@ Fullscreen layout:
 .ck-fullscreen__main-wrapper .ck-fullscreen__editable .ck.ck-editor__editable:not(.ck-editor__nested-editable) {
 	box-sizing: border-box;
 	/* Make sure the border is taken into account. */
-	width: calc(210mm + 2px);
+	width: calc(var(--ck-fullscreen-editable-width) + 2px);
 	/* Make sure the border is taken into account. */
-	max-width: calc(210mm + 2px);
-	min-height: 297mm;
+	max-width: calc(var(--ck-fullscreen-editable-width) + 2px);
+	min-height: var(--ck-fullscreen-editable-min-height);
 	height: fit-content;
 	/* Reset margins that may be present on editable. We add them in other places. */
 	margin: 0;
-	padding: 20mm 12mm;
+	padding: var(--ck-fullscreen-editable-padding);
 	border: 1px var(--ck-editor-frame-border-color) solid;
 	/* This rule is more specific than the base editing root rule, so it reads the editing area background token too. */
 	background: var(--ck-editor-editable-background, var(--ck-color-surface-canvas));
@@ -162,7 +167,7 @@ Fullscreen layout:
 }
 
 .ck-fullscreen__main-wrapper .ck-fullscreen__editable .ck-source-editing-area {
-	width: calc(210mm + 2px);
+	width: calc(var(--ck-fullscreen-editable-width) + 2px);
 }
 
 .ck-fullscreen__sidebar {
