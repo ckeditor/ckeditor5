@@ -1590,11 +1590,9 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 }
 
 .ck.ck-button.ck-revision-history-ui__back-to-editing {
-	background: var(--ck-color-base-active);
-
-	&:hover:not(.ck-disabled) {
-		background: var(--ck-color-base-active-focus);
-	}
+	--ck-button-action-background-color: var(--ck-color-base-active);
+	--ck-button-action-hover-background-color: var(--ck-color-base-active-focus);
+	--ck-button-action-active-background-color: var(--ck-color-base-active-focus);
 }
 
 .ck.ck-revision-history-sidebar__header {
