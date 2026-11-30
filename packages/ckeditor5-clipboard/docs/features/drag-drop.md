@@ -49,6 +49,40 @@ In the balloon block editor, you can also drag content blocks using the drag han
 
 {@snippet features/block-balloon-drag-drop}
 
+### Configuring external drop positioning
+
+External content is positioned according to the model schema by default. A single external model
+object that is both an object and a block is placed between blocks when the final drop position is determined. Other content uses the regular inline positioning behavior.
+
+You can provide `clipboard.dragDrop.getExternalDropMode` to choose the positioning mode for
+external drags:
+
+```js
+ClassicEditor
+	.create( element, {
+		clipboard: {
+			dragDrop: {
+				getExternalDropMode: dataTransfer => {
+					if ( dataTransfer.types.includes( 'Files' ) ) {
+						return 'block';
+					}
+
+					return undefined;
+				}
+			}
+		}
+	} );
+```
+
+The callback is called for every external `dragover` event and again when the drop is processed.
+Returning `'block'` uses block-level positioning, while `'inline'` uses inline positioning.
+Returning `undefined` keeps the default behavior, including schema-based positioning when the final
+drop position is calculated. Internal editor drags are unaffected.
+
+During `dragover`, browsers can restrict access to the transferred data, so the callback should
+use information available at that point, such as `dataTransfer.types`. The option also affects
+external file drops handled through `clipboardInput`, including image uploads.
+
 ## Installation
 
 After {@link getting-started/integrations-cdn/quick-start installing the editor}, add the feature to your plugin list and toolbar configuration:
