@@ -213,12 +213,12 @@ Use the `@pair` tag to name the content drawn on a background, such as text or i
 
 ```css
 /**
- * The fill of primary controls.
- * Keep it saturated enough for the text on it to stay readable.
- * @pair --ck-color-interactive-primary-text
- * @pair --ck-color-text-inverse
+ * Light tint of the action color, for the active tab and for
+ * the hover background of some buttons.
+ * @pair --ck-color-text-primary
+ * @pair --ck-color-text-accent
  */
---ck-color-interactive-primary-surface: var(--ck-color-base-action);
+--ck-color-interactive-primary-surface-muted: var(--ck-color-base-action-muted);
 ```
 
 * Do not use `@pair` for other relations, such as a border around a surface. Describe them in a sentence.

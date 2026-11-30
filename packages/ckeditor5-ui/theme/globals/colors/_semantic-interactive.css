@@ -84,13 +84,14 @@
 	 * The fill of primary controls.
 	 * Keep it saturated enough for the text on it to stay readable.
 	 * @pair --ck-color-interactive-primary-text
-	 * @pair --ck-color-text-inverse
+	 * @pair --ck-color-surface-canvas
 	 */
 	--ck-color-interactive-primary-surface: var(--ck-color-base-action);
 
 	/**
 	 * Fill of action buttons while they are hovered or pressed, and of a hovered switch button that is on.
 	 * @pair --ck-color-interactive-primary-text
+	 * @pair --ck-color-surface-canvas
 	 */
 	--ck-color-interactive-primary-surface-hover: var(--ck-color-base-action-hover);
 
