@@ -2272,7 +2272,6 @@ describe( 'Drag and Drop', () => {
 
 				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
 
-				// Start an internal block drag.
 				viewDocument.fire( 'dragstart', {
 					domTarget: domConverter.mapViewToDom( draggedElement ),
 					target: draggedElement,
@@ -2285,8 +2284,6 @@ describe( 'Drag and Drop', () => {
 				expect( plugin._draggedRange ).not.toBeNull();
 				expect( plugin._blockMode ).toBe( true );
 
-				// Simulate the browser's protected DataTransfer mode:
-				// getData() cannot read the UID, but types still exposes its MIME type.
 				const originalGetData = dataTransferMock.getData.bind( dataTransferMock );
 
 				vi.spyOn( dataTransferMock, 'getData' ).mockImplementation( type => {
@@ -2301,13 +2298,11 @@ describe( 'Drag and Drop', () => {
 
 				const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
 
-				// The internal drag should still be recognized and retain block mode.
 				fireDragging( dataTransferMock, targetPosition );
 
 				expect( editor.plugins.get( DragDropTarget )._dropTargetLineView.isVisible ).toBe( true );
 				expect( getDropMode ).not.toHaveBeenCalled();
 
-				// Verify that the final drop position also uses the internal block mode.
 				const dragDropTarget = editor.plugins.get( DragDropTarget );
 				const getFinalDropRange = vi.spyOn( dragDropTarget, 'getFinalDropRange' );
 
@@ -2328,7 +2323,6 @@ describe( 'Drag and Drop', () => {
 
 				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
 
-				// Start an internal block drag, but do not fire dragend.
 				viewDocument.fire( 'dragstart', {
 					domTarget: domConverter.mapViewToDom( draggedElement ),
 					target: draggedElement,
@@ -2358,7 +2352,6 @@ describe( 'Drag and Drop', () => {
 
 				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
 
-				// Start an internal block drag, but do not fire dragend.
 				viewDocument.fire( 'dragstart', {
 					domTarget: domConverter.mapViewToDom( draggedElement ),
 					target: draggedElement,
