@@ -20,6 +20,8 @@ import { BlockQuoteUI } from './blockquoteui.js';
  * This is a "glue" plugin which loads the {@link module:block-quote/blockquoteediting~BlockQuoteEditing block quote editing feature}
  * and {@link module:block-quote/blockquoteui~BlockQuoteUI block quote UI feature}.
  *
+ * See the {@glink features/block-quote block quote} guide.
+ *
  * @extends module:core/plugin~Plugin
  */
 export class BlockQuote extends Plugin {

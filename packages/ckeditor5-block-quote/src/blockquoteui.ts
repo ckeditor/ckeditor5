@@ -16,6 +16,8 @@ import { ButtonView, MenuBarMenuListItemButtonView } from '@ckeditor/ckeditor5-u
  *
  * It introduces the `'blockQuote'` button.
  *
+ * See the {@glink features/block-quote block quote} guide.
+ *
  * @extends module:core/plugin~Plugin
  */
 export class BlockQuoteUI extends Plugin {

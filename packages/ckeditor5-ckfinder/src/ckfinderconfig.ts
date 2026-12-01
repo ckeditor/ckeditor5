@@ -25,6 +25,8 @@
  * ```
  *
  * See {@link module:core/editor/editorconfig~EditorConfig all editor options}.
+ *
+ * See the {@glink features/file-management/ckfinder#configuration configuration} section of the CKFinder file manager guide.
  */
 export interface CKFinderConfig {
 

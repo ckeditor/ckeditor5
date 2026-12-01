@@ -25,6 +25,9 @@ export const DEFAULT_GROUP_ID = 'common' as const;
  * * The information about keystrokes available in the editor is stored in the {@link #keystrokeInfos} property.
  * * New info entries can be added using the {@link #addKeystrokeInfoCategory}, {@link #addKeystrokeInfoGroup},
  * and {@link #addKeystrokeInfos} methods.
+ *
+ * See the {@glink framework/tutorials/crash-course/keystrokes#adding-shortcut-information-to-the-accessibility-help-dialog
+ * adding shortcut information to the Accessibility help dialog} section of the keystrokes tutorial.
  */
 export class Accessibility {
 	/**

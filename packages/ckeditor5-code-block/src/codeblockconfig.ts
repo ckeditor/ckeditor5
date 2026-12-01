@@ -21,6 +21,8 @@
  * ```
  *
  * See {@link module:core/editor/editorconfig~EditorConfig all editor options}.
+ *
+ * See the {@glink features/code-blocks code blocks} guide.
  */
 export interface CodeBlockConfig {
 

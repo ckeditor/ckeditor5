@@ -18,6 +18,8 @@ import { BlockQuoteCommand } from './blockquotecommand.js';
  *
  * Introduces the `'blockQuote'` command and the `'blockQuote'` model element.
  *
+ * See the {@glink features/block-quote block quote} guide.
+ *
  * @extends module:core/plugin~Plugin
  */
 export class BlockQuoteEditing extends Plugin {

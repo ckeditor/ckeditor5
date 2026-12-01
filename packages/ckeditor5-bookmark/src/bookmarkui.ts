@@ -43,6 +43,8 @@ const VISUAL_SELECTION_MARKER_NAME = 'bookmark-ui';
  *
  * It registers the `'bookmark'` UI button in the editor's {@link module:ui/componentfactory~ComponentFactory component factory}
  * which inserts the `bookmark` element upon selection.
+ *
+ * See the {@glink features/bookmarks bookmarks} guide.
  */
 export class BookmarkUI extends Plugin {
 	/**

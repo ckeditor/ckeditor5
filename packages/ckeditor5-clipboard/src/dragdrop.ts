@@ -4,6 +4,8 @@
  */
 
 /**
+ * See the {@glink features/drag-drop drag and drop} guide.
+ *
  * @module clipboard/dragdrop
  */
 

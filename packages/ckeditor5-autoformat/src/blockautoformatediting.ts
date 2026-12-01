@@ -62,6 +62,9 @@ import type { Delete } from '@ckeditor/ckeditor5-typing';
  * } );
  * ```
  *
+ * See the {@glink features/autoformat#creating-custom-autoformatters creating custom autoformatters} section of the
+ * autoformatting guide.
+ *
  * @param editor The editor instance.
  * @param plugin The autoformat plugin instance.
  * @param pattern The regular expression to execute on just inserted text. The regular expression is tested against the text

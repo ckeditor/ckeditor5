@@ -16,6 +16,8 @@ import { SubscriptUI } from './subscript/subscriptui.js';
  *
  * It loads the {@link module:basic-styles/subscript/subscriptediting~SubscriptEditing} and
  * {@link module:basic-styles/subscript/subscriptui~SubscriptUI} plugins.
+ *
+ * See the {@glink features/basic-styles basic text styles} guide.
  */
 export class Subscript extends Plugin {
 	/**

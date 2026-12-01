@@ -24,6 +24,8 @@
  * ```
  *
  * See {@link module:core/editor/editorconfig~EditorConfig all editor options}.
+ *
+ * See the {@glink features/bookmarks#configuration configuration} section of the bookmarks guide.
  */
 export interface BookmarkConfig {
 

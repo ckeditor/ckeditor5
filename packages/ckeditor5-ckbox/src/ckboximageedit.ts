@@ -14,6 +14,8 @@ import { CKBoxImageEditUI } from './ckboximageedit/ckboximageeditui.js';
 
 /**
  * The CKBox image edit feature.
+ *
+ * See the {@glink features/file-management/ckbox CKBox file manager} guide.
  */
 export class CKBoxImageEdit extends Plugin {
 	/**

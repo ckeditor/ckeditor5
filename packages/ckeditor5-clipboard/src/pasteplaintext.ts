@@ -18,6 +18,8 @@ import { ClipboardPipeline, type ClipboardContentInsertionEvent } from './clipbo
  * The plugin detects the user's intention to paste plain text.
  *
  * For example, it detects the <kbd>Ctrl/Cmd</kbd> + <kbd>Shift</kbd> + <kbd>V</kbd> keystroke.
+ *
+ * See the {@glink features/pasting/paste-plain-text pasting plain text} guide.
  */
 export class PastePlainText extends Plugin {
 	/**

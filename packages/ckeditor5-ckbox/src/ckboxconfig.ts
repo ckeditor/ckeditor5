@@ -48,6 +48,8 @@ import type { ArrayOrItem } from '@ckeditor/ckeditor5-utils';
  * ```
  *
  * See {@link module:core/editor/editorconfig~EditorConfig all editor options}.
+ *
+ * See the {@glink features/file-management/ckbox#configuration configuration} section of the CKBox file manager guide.
  */
 export interface CKBoxConfig {
 
