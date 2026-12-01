@@ -8,10 +8,14 @@
  */
 
 import { Plugin, type Editor, type PluginDependenciesOf } from '@ckeditor/ckeditor5-core';
-import { trustedHtml } from '@ckeditor/ckeditor5-utils';
-import { ClipboardPipeline, type ClipboardInputTransformationEvent } from '@ckeditor/ckeditor5-clipboard';
+import { keyCodes, trustedHtml } from '@ckeditor/ckeditor5-utils';
+import {
+	ClipboardPipeline,
+	type ClipboardInputTransformationEvent,
+	type ViewDocumentPasteEvent
+} from '@ckeditor/ckeditor5-clipboard';
 import { MarkdownGfmDataProcessor } from './gfmdataprocessor.js';
-import type { ViewDocumentKeyDownEvent } from '@ckeditor/ckeditor5-engine';
+import type { ViewDocumentKeyDownEvent, ViewDocumentKeyUpEvent } from '@ckeditor/ckeditor5-engine';
 
 const ALLOWED_MARKDOWN_FIRST_LEVEL_TAGS = [ 'SPAN', 'BR', 'PRE', 'CODE' ];
 
@@ -66,14 +70,38 @@ export class PasteFromMarkdownExperimental extends Plugin {
 
 		const clipboardPipeline: ClipboardPipeline = editor.plugins.get( 'ClipboardPipeline' );
 
-		let shiftPressed = false;
+		let isPlainTextPasteKeystroke = false;
+		let isPlainTextPaste = false;
 
+		// The key listeners run at the highest priority, so a feature that stops the event does not hide the shortcut.
+		// The Alt key is not checked, because Safari on macOS uses Cmd+Option+Shift+V for the plain-text paste.
 		this.listenTo<ViewDocumentKeyDownEvent>( viewDocument, 'keydown', ( evt, data ) => {
-			shiftPressed = data.shiftKey;
-		} );
+			isPlainTextPasteKeystroke = data.keyCode == keyCodes.v && data.shiftKey && ( data.ctrlKey || data.metaKey );
+		}, { priority: 'highest' } );
+
+		// A plain-text paste shortcut that does not paste (for example Ctrl+Shift+V on macOS) fires no `paste` event.
+		// The browser fires the `paste` event of the shortcut before its `keyup`. On macOS, no `keyup` fires for V
+		// while Cmd is held, so the reset comes from the `keyup` of Shift or Cmd. It also forgets a plain-text paste
+		// whose `paste` event another feature stopped before the reset below.
+		this.listenTo<ViewDocumentKeyUpEvent>( viewDocument, 'keyup', () => {
+			isPlainTextPasteKeystroke = false;
+			isPlainTextPaste = false;
+		}, { priority: 'highest' } );
+
+		this.listenTo<ViewDocumentPasteEvent>( viewDocument, 'paste', () => {
+			isPlainTextPaste = isPlainTextPasteKeystroke;
+			isPlainTextPasteKeystroke = false;
+		}, { priority: 'highest' } );
+
+		// `clipboardInput` and `inputTransformation` are fired synchronously within the `paste` event. Forget the plain-text
+		// paste once its `paste` event is handled, also when `clipboardInput` or `inputTransformation` was stopped (for example
+		// in the read-only mode).
+		this.listenTo<ViewDocumentPasteEvent>( viewDocument, 'paste', () => {
+			isPlainTextPaste = false;
+		}, { priority: 'lowest' } );
 
 		this.listenTo<ClipboardInputTransformationEvent>( clipboardPipeline, 'inputTransformation', ( evt, data ) => {
-			if ( shiftPressed ) {
+			if ( isPlainTextPaste ) {
 				return;
 			}
 
