@@ -4,16 +4,12 @@ meta-title: Using CKEditor 5 with Angular multi-root component from CDN | CKEdit
 meta-description: Install, integrate, and configure CKEditor 5 using the Angular multi-root component with CDN.
 category: angular-cdn
 order: 20
-modified_at: 2026-11-05
+modified_at: 2026-12-01
 ---
 
 # Integrating CKEditor&nbsp;5 with Angular multi-root editor component from CDN
 
 This page focuses on describing the usage of the multi-root editor in Angular applications. For other editor types, see the {@link getting-started/integrations-cdn/angular-default-cdn default Angular integration}.
-
-<info-box experimental>
-	The Angular multi-root editor integration is in early access. Its API is not stable and may change in any release without a major version bump.
-</info-box>
 
 <info-box hint>
 	The multi-root editors in Angular are supported since version 13.1.0 of this package.
