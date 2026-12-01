@@ -10,9 +10,9 @@ import type {
 	DragDrop,
 	DragDropTarget,
 	DragDropBlockToolbar,
-	ClipboardMarkersUtils
+	ClipboardMarkersUtils,
+	ClipboardConfig
 } from './index.js';
-import type { DragDropConfig } from './dragdropconfig.js';
 
 declare module '@ckeditor/ckeditor5-core' {
 	interface PluginsMap {
@@ -28,10 +28,10 @@ declare module '@ckeditor/ckeditor5-core' {
 	interface EditorConfig {
 
 		/**
-		 * The configuration of the drag and drop feature.
+		 * The configuration of the clipboard feature.
+		 *
+		 * Read more in {@link module:clipboard/clipboardconfig~ClipboardConfig}.
 		 */
-		clipboard?: {
-			dragDrop?: DragDropConfig;
-		};
+		clipboard?: ClipboardConfig;
 	}
 }

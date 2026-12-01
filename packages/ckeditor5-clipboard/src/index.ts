@@ -8,6 +8,7 @@
  */
 
 export { Clipboard } from './clipboard.js';
+export type { ClipboardConfig } from './clipboardconfig.js';
 export {
 	ClipboardPipeline,
 	type ClipboardContentInsertionEvent,

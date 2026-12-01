@@ -2262,6 +2262,131 @@ describe( 'Drag and Drop', () => {
 		} );
 
 		describe( 'drop', () => {
+			it( 'should preserve block mode when dragging multiple paragraphs from a disabled root', () => {
+				const sourceRoot = model.document.createRoot( '$root', 'source' );
+				const sourceElement = document.createElement( 'div' );
+				document.body.appendChild( sourceElement );
+
+				try {
+					_setModelData( model, '<paragraph>before[]after</paragraph><paragraph>tail</paragraph>' );
+
+					model.change( writer => {
+						const firstParagraph = writer.createElement( 'paragraph' );
+						writer.insertText( 'first', firstParagraph, 0 );
+						writer.insert( firstParagraph, sourceRoot, 0 );
+
+						const secondParagraph = writer.createElement( 'paragraph' );
+						writer.insertText( 'second', secondParagraph, 0 );
+						writer.insert( secondParagraph, sourceRoot, 1 );
+
+						writer.setSelection( model.createRange(
+							model.createPositionAt( sourceRoot, 0 ),
+							model.createPositionAt( sourceRoot, 'end' )
+						) );
+					} );
+
+					editor.editing.view.attachDomRoot( sourceElement, 'source' );
+					viewDocument.getRoot( 'source' ).isReadOnly = true;
+
+					model.on( 'canEditAt', ( evt, [ selection ] ) => {
+						const selectionRoot = selection && ( 'root' in selection ? selection.root : selection.getFirstPosition()?.root );
+
+						if ( selectionRoot === sourceRoot ) {
+							evt.return = false;
+							evt.stop();
+						}
+					} );
+
+					const plugin = editor.plugins.get( DragDrop );
+					const getDropMode = vi.fn().mockReturnValue( 'inline' );
+					editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+
+					const dataTransferMock = createDataTransfer();
+					const sourceViewElement = viewDocument.getRoot( 'source' ).getChild( 0 );
+
+					viewDocument.fire( 'dragstart', {
+						domTarget: domConverter.mapViewToDom( sourceViewElement ),
+						target: sourceViewElement,
+						domEvent: {},
+						dataTransfer: dataTransferMock,
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					expect( plugin._draggedRange ).toBeNull();
+					expect( plugin._blockMode ).toBe( true );
+					expect( plugin._draggingUid ).not.toBe( '' );
+
+					const targetPosition = model.createPositionAt( root.getChild( 0 ), 6 );
+
+					fireDragging( dataTransferMock, targetPosition );
+
+					expect( getDropMode ).not.toHaveBeenCalled();
+					expect( editor.plugins.get( DragDropTarget )._dropTargetLineView.isVisible ).toBe( true );
+
+					fireDrop( dataTransferMock, targetPosition );
+
+					expect( getDropMode ).not.toHaveBeenCalled();
+					expect( _getModelData( model ) ).toBe(
+						'<paragraph>beforeafter</paragraph>' +
+						'<paragraph>first</paragraph>' +
+						'<paragraph>second</paragraph>' +
+						'<paragraph>[]</paragraph>' +
+						'<paragraph>tail</paragraph>'
+					);
+				} finally {
+					sourceElement.remove();
+				}
+			} );
+
+			it( 'should preserve internal drag when its custom type is missing during dragging', () => {
+				_setModelData( model, '<paragraph>[foo]bar</paragraph>' );
+
+				vi.useFakeTimers();
+
+				const dataTransferMock = createDataTransfer();
+
+				fireDragStart( dataTransferMock );
+				expectDragStarted( dataTransferMock, 'foo' );
+
+				// Simulate browsers hiding the custom type during dragover.
+				const originalGetData = dataTransferMock.getData.bind( dataTransferMock );
+
+				const typesSpy = vi.spyOn( dataTransferMock, 'types', 'get' )
+					.mockReturnValue( [] );
+
+				const getDataSpy = vi.spyOn( dataTransferMock, 'getData' )
+					.mockImplementation( type => {
+						if ( type == 'application/ckeditor5-dragging-uid' ) {
+							return '';
+						}
+
+						return originalGetData( type );
+					} );
+
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+				fireDragging( dataTransferMock, targetPosition );
+				vi.advanceTimersByTime( 100 );
+
+				expectDraggingMarker( targetPosition );
+
+				// Restore DataTransfer access before the drop event.
+				typesSpy.mockRestore();
+				getDataSpy.mockRestore();
+
+				dataTransferMock.dropEffect = 'move';
+				dataTransferMock.effectAllowed = 'copyMove';
+
+				fireDrop( dataTransferMock, model.createPositionAt( root.getChild( 0 ), 6 ) );
+				vi.advanceTimersByTime( 100 );
+
+				fireDragEnd( dataTransferMock );
+				expectFinalized();
+
+				expect( _getModelData( model ) ).toBe( '<paragraph>barfoo[]</paragraph>' );
+			} );
+
 			it( 'should preserve block mode for an internal drag when the dragging UID is unavailable', () => {
 				_setModelData( model, '<paragraph>foo[]bar</paragraph><horizontalLine></horizontalLine>' );
 
@@ -2462,6 +2587,38 @@ describe( 'Drag and Drop', () => {
 				expect( root.getChild( 0 ).name ).toBe( 'table' );
 			} );
 
+			it( 'should replace an empty heading when dropping an external horizontal line', () => {
+				model.schema.register( 'heading1', { inheritAllFrom: '$block' } );
+				editor.conversion.elementToElement( { model: 'heading1', view: 'h2' } );
+
+				_setModelData( model, '<heading1>[]</heading1>' );
+
+				const dataTransferMock = createDataTransfer( { 'text/html': '<hr>' } );
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 0 );
+
+				fireDrop( dataTransferMock, targetPosition );
+
+				expect( root.childCount ).toBe( 1 );
+				expect( root.getChild( 0 ).name ).toBe( 'horizontalLine' );
+			} );
+
+			it( 'should replace an empty heading when dropping an external table', () => {
+				model.schema.register( 'heading1', { inheritAllFrom: '$block' } );
+				editor.conversion.elementToElement( { model: 'heading1', view: 'h2' } );
+
+				_setModelData( model, '<heading1>[]</heading1>' );
+
+				const dataTransferMock = createDataTransfer( {
+					'text/html': '<table><tbody><tr><td>cell</td></tr></tbody></table>'
+				} );
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 0 );
+
+				fireDrop( dataTransferMock, targetPosition );
+
+				expect( root.childCount ).toBe( 1 );
+				expect( root.getChild( 0 ).name ).toBe( 'table' );
+			} );
+
 			it( 'should preserve inline positioning for external content', () => {
 				_setModelData( model, '<paragraph>foo[]bar</paragraph>' );
 
@@ -2547,6 +2704,26 @@ describe( 'Drag and Drop', () => {
 				expect( getFinalDropRange ).toHaveBeenCalledTimes( 2 );
 				expect( getFinalDropRange.mock.calls[ 0 ][ 4 ] ).toBe( false );
 				expect( getFinalDropRange.mock.calls[ 1 ][ 4 ] ).toBe( true );
+
+				expect( _getModelData( model ) ).toContain( '<paragraph>foo' );
+				expect( _getModelData( model ) ).toContain( 'text' );
+				expect( _getModelData( model ) ).toContain( 'bar</paragraph>' );
+			} );
+
+			it( 'should preserve inline positioning for an external inline image', () => {
+				_setModelData( model, '<paragraph>foo[]bar</paragraph>' );
+
+				const dataTransferMock = createDataTransfer( {
+					'text/html': '<img src="foo.png">'
+				} );
+
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+				fireDrop( dataTransferMock, targetPosition );
+
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph>foo<imageInline src="foo.png"></imageInline>[]bar</paragraph>'
+				);
 			} );
 
 			it( 'should not let the external callback override an internal block drag', () => {

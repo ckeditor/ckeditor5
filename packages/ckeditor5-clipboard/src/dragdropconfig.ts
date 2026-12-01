@@ -32,9 +32,16 @@ export interface DragDropConfig {
 	 *
 	 * Returning `'block'` or `'inline'` explicitly selects the corresponding positioning mode.
 	 * Returning `undefined` delegates positioning to the default behavior, including the model
-	 * schema check performed when determining the final drop position. Internal editor drags are
-	 * unaffected by this option. External file drops handled through `clipboardInput`, such as
-	 * image uploads, are also affected by this option.
+	 * schema check performed when determining the final drop position.
+	 *
+	 * **Note:** Returning `'inline'` disables the schema-based block positioning. If the dropped
+	 * content contains a block object, it may be inserted inline and split the target paragraph.
+	 * Use `'inline'` only when the callback can reliably determine that inline positioning is
+	 * intended. When the content type is uncertain, return `undefined` to preserve the default
+	 * schema-based behavior.
+	 *
+	 * Internal editor drags are unaffected by this option. External file drops handled through
+	 * `clipboardInput`, such as image uploads, are also affected by this option.
 	 */
 	getExternalDropMode?: ( dataTransfer: ViewDataTransfer ) => DragDropMode | undefined;
 }

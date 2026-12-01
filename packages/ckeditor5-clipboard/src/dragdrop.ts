@@ -326,7 +326,6 @@ export class DragDrop extends Plugin {
 			if ( !canEditAtDraggedRange ) {
 				this._draggedRange.detach();
 				this._draggedRange = null;
-				this._draggingUid = '';
 			}
 		}, { priority: 'low' } );
 
@@ -378,22 +377,16 @@ export class DragDrop extends Plugin {
 				return;
 			}
 
-			if ( this._draggedRange && !this._isCurrentDrag( data.dataTransfer ) ) {
-				this._draggedRange.detach();
-				this._draggedRange = null;
-				this._draggingUid = '';
-				this._blockMode = false;
-			}
-
 			const { clientX, clientY } = ( data as ViewDocumentDomEventData<DragEvent> ).domEvent;
+			const isCurrentDrag = this._isCurrentDrag( data.dataTransfer );
 
 			const targetRange = dragDropTarget.updateDropMarker(
 				data.target,
 				data.targetRanges,
 				clientX,
 				clientY,
-				this._getDropMode( data.dataTransfer ),
-				this._draggedRange
+				this._getDropMode( data.dataTransfer, isCurrentDrag ),
+				isCurrentDrag ? this._draggedRange : null
 			);
 
 			// Do not allow dropping if there is no valid target range (e.g., dropping on non-editable place).
@@ -405,7 +398,7 @@ export class DragDrop extends Plugin {
 
 			// If this is content being dragged from another editor, moving out of current editor instance
 			// is not possible until 'dragend' event case will be fixed.
-			if ( !this._draggedRange ) {
+			if ( !isCurrentDrag ) {
 				data.dataTransfer.dropEffect = 'copy';
 			}
 
@@ -437,7 +430,9 @@ export class DragDrop extends Plugin {
 				return;
 			}
 
-			if ( this._draggedRange && !this._isCurrentDrag( data.dataTransfer ) ) {
+			const isCurrentDrag = this._isCurrentDrag( data.dataTransfer );
+
+			if ( this._draggedRange && !isCurrentDrag ) {
 				this._draggedRange.detach();
 				this._draggedRange = null;
 				this._draggingUid = '';
@@ -446,11 +441,7 @@ export class DragDrop extends Plugin {
 
 			const { clientX, clientY } = ( data as ViewDocumentDomEventData<DragEvent> ).domEvent;
 			const getExternalDropMode = editor.config.get( 'clipboard.dragDrop.getExternalDropMode' );
-			const mode = this._isCurrentDrag( data.dataTransfer ) ?
-				undefined :
-				getExternalDropMode?.( data.dataTransfer );
-
-			const isCurrentDrag = this._isCurrentDrag( data.dataTransfer );
+			const mode = isCurrentDrag ? undefined : getExternalDropMode?.( data.dataTransfer );
 			const blockMode = isCurrentDrag ?
 				this._blockMode :
 				mode === 'block';
@@ -481,12 +472,16 @@ export class DragDrop extends Plugin {
 				true,
 				null
 			) : null;
+			const targetParent = originalTargetModelRange?.start.parent;
+
 			this._dropData = {
 				mode,
 				blockRange,
-				isEmptyParagraph: !!originalTargetModelRange &&
-					originalTargetModelRange.start.parent.is( 'element', 'paragraph' ) &&
-					originalTargetModelRange.start.parent.isEmpty
+				isEmptyParagraph: !!targetParent &&
+					targetParent.is( 'element' ) &&
+					targetParent.isEmpty &&
+					editor.model.schema.isBlock( targetParent ) &&
+					editor.model.schema.checkChild( targetParent, '$text' )
 			};
 
 			// Do not do anything if some content was dragged within the same document to the same position.
@@ -675,7 +670,7 @@ export class DragDrop extends Plugin {
 	}
 
 	private _isCurrentDrag( dataTransfer: ViewDataTransfer ): boolean {
-		if ( !this._draggedRange ) {
+		if ( !this._draggingUid ) {
 			return false;
 		}
 
@@ -690,8 +685,8 @@ export class DragDrop extends Plugin {
 		return dataTransfer.types.includes( 'application/ckeditor5-dragging-uid' );
 	}
 
-	private _getDropMode( dataTransfer: ViewDataTransfer ): boolean {
-		if ( this._isCurrentDrag( dataTransfer ) ) {
+	private _getDropMode( dataTransfer: ViewDataTransfer, isCurrentDrag = this._isCurrentDrag( dataTransfer ) ): boolean {
+		if ( isCurrentDrag ) {
 			return this._blockMode;
 		}
 
@@ -701,10 +696,6 @@ export class DragDrop extends Plugin {
 	}
 
 	private _containsOnlyBlockObjects( content: ModelDocumentFragment ): boolean {
-		if ( content.childCount === 0 ) {
-			return false;
-		}
-
 		for ( const child of content.getChildren() ) {
 			if (
 				!child.is( 'element' ) ||
