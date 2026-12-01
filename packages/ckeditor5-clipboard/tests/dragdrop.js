@@ -2349,7 +2349,6 @@ describe( 'Drag and Drop', () => {
 				fireDragStart( dataTransferMock );
 				expectDragStarted( dataTransferMock, 'foo' );
 
-				// Simulate browsers hiding the custom type during dragover.
 				const originalGetData = dataTransferMock.getData.bind( dataTransferMock );
 
 				const typesSpy = vi.spyOn( dataTransferMock, 'types', 'get' )
@@ -2371,7 +2370,6 @@ describe( 'Drag and Drop', () => {
 
 				expectDraggingMarker( targetPosition );
 
-				// Restore DataTransfer access before the drop event.
 				typesSpy.mockRestore();
 				getDataSpy.mockRestore();
 
