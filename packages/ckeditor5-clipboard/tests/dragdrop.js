@@ -2299,7 +2299,7 @@ describe( 'Drag and Drop', () => {
 
 					const plugin = editor.plugins.get( DragDrop );
 					const getDropMode = vi.fn().mockReturnValue( 'inline' );
-					editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+					editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 
 					const dataTransferMock = createDataTransfer();
 					const sourceViewElement = viewDocument.getRoot( 'source' ).getChild( 0 );
@@ -2393,7 +2393,7 @@ describe( 'Drag and Drop', () => {
 				const dataTransferMock = createDataTransfer();
 				const getDropMode = vi.fn().mockReturnValue( 'inline' );
 
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 
 				viewDocument.fire( 'dragstart', {
 					domTarget: domConverter.mapViewToDom( draggedElement ),
@@ -2444,7 +2444,7 @@ describe( 'Drag and Drop', () => {
 				const externalDataTransfer = createDataTransfer( { 'text/html': '<hr>' } );
 				const getDropMode = vi.fn().mockReturnValue( 'inline' );
 
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 
 				viewDocument.fire( 'dragstart', {
 					domTarget: domConverter.mapViewToDom( draggedElement ),
@@ -2473,7 +2473,7 @@ describe( 'Drag and Drop', () => {
 				const externalDataTransfer = createDataTransfer( { 'text/html': '<hr>' } );
 				const getDropMode = vi.fn().mockReturnValue( 'inline' );
 
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 
 				viewDocument.fire( 'dragstart', {
 					domTarget: domConverter.mapViewToDom( draggedElement ),
@@ -2497,7 +2497,7 @@ describe( 'Drag and Drop', () => {
 
 			it( 'should use explicit inline mode for an external block object', () => {
 				const getDropMode = vi.fn().mockReturnValue( 'inline' );
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 				_setModelData( model, '<paragraph>foo[]bar</paragraph><paragraph>baz</paragraph>' );
 
 				const dataTransferMock = createDataTransfer( { 'text/html': '<hr>' } );
@@ -2516,7 +2516,7 @@ describe( 'Drag and Drop', () => {
 
 			it( 'should use explicit block mode for an external block object', () => {
 				const getDropMode = vi.fn().mockReturnValue( 'block' );
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 				_setModelData( model, '<paragraph>foo[]bar</paragraph><paragraph>baz</paragraph>' );
 
 				const dataTransferMock = createDataTransfer( { 'text/html': '<hr>' } );
@@ -2535,7 +2535,7 @@ describe( 'Drag and Drop', () => {
 
 			it( 'should use schema-based block mode when the configured mode is undefined', () => {
 				const getDropMode = vi.fn().mockReturnValue( undefined );
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 				_setModelData( model, '<paragraph>foo[]bar</paragraph><paragraph>baz</paragraph>' );
 
 				const dataTransferMock = createDataTransfer( { 'text/html': '<hr>' } );
@@ -2573,6 +2573,15 @@ describe( 'Drag and Drop', () => {
 				expect( root.getChild( 0 ).name ).toBe( 'horizontalLine' );
 			} );
 
+			it( 'should replace an empty paragraph in explicit block mode', () => {
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'block' );
+				_setModelData( model, '<paragraph>[]</paragraph>' );
+
+				fireDrop( createDataTransfer( { 'text/html': '<hr>' } ), model.createPositionAt( root.getChild( 0 ), 0 ) );
+
+				expect( _getModelData( model ) ).toBe( '[<horizontalLine></horizontalLine>]' );
+			} );
+
 			it( 'should replace an empty paragraph when dropping an external table', () => {
 				_setModelData( model, '<paragraph>[]</paragraph>' );
 
@@ -2598,6 +2607,19 @@ describe( 'Drag and Drop', () => {
 
 				expect( root.childCount ).toBe( 1 );
 				expect( root.getChild( 0 ).name ).toBe( 'horizontalLine' );
+			} );
+
+			it( 'should replace an empty heading in explicit block mode', () => {
+				model.schema.register( 'heading1', { inheritAllFrom: '$block' } );
+				editor.conversion.elementToElement( { model: 'heading1', view: 'h2' } );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'block' );
+
+				_setModelData( model, '<heading1>[]</heading1>' );
+				const dataTransferMock = createDataTransfer( { 'text/html': '<hr>' } );
+
+				fireDrop( dataTransferMock, model.createPositionAt( root.getChild( 0 ), 0 ) );
+
+				expect( _getModelData( model ) ).toBe( '[<horizontalLine></horizontalLine>]' );
 			} );
 
 			it( 'should replace an empty heading when dropping an external table', () => {
@@ -2628,35 +2650,70 @@ describe( 'Drag and Drop', () => {
 
 			it( 'should use the configured external block drop mode', () => {
 				const getDropMode = vi.fn().mockReturnValue( 'block' );
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
-				_setModelData( model, '<paragraph>[]foobar</paragraph><paragraph>baz</paragraph>' );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
+				_setModelData( model, '<paragraph>foo[]bar</paragraph><paragraph>baz</paragraph>' );
 
-				const dataTransferMock = createDataTransfer( { Files: '' } );
-				fireDragging( dataTransferMock, model.createPositionAt( root.getChild( 0 ), 3 ) );
+				const dataTransferMock = createDataTransfer( { Files: '', 'text/html': '<hr>' } );
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+				fireDragging( dataTransferMock, targetPosition );
 
 				expect( getDropMode ).toHaveBeenCalledWith( dataTransferMock );
 				expect( editor.plugins.get( DragDropTarget )._dropTargetLineView.isVisible ).toBe( true );
+
+				fireDrop( dataTransferMock, targetPosition );
+
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph>foobar</paragraph>[<horizontalLine></horizontalLine>]<paragraph>baz</paragraph>'
+				);
 			} );
 
 			it( 'should use the configured external inline drop mode', () => {
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', () => 'inline' );
-				_setModelData( model, '<paragraph>[]foobar</paragraph>' );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'inline' );
+				_setModelData( model, '<paragraph>foo[]bar</paragraph><paragraph>baz</paragraph>' );
 
-				const dataTransferMock = createDataTransfer( { Files: '' } );
-				fireDragging( dataTransferMock, model.createPositionAt( root.getChild( 0 ), 3 ) );
+				const dataTransferMock = createDataTransfer( {
+					'text/html': '<hr>'
+				} );
+
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+				fireDragging( dataTransferMock, targetPosition );
 
 				expect( editor.plugins.get( DragDropTarget )._dropTargetLineView.isVisible ).toBe( false );
 				expect( model.markers.get( 'drop-target' ).getRange().isCollapsed ).toBe( true );
+
+				fireDrop( dataTransferMock, targetPosition );
+
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph>foo</paragraph>' +
+					'[<horizontalLine></horizontalLine>]' +
+					'<paragraph>bar</paragraph>' +
+					'<paragraph>baz</paragraph>'
+				);
 			} );
 
 			it( 'should preserve the fallback mode when the configured mode is undefined', () => {
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', () => undefined );
-				_setModelData( model, '<paragraph>[]foobar</paragraph>' );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => undefined );
+				_setModelData( model, '<paragraph>foo[]bar</paragraph><paragraph>baz</paragraph>' );
 
-				fireDragging( createDataTransfer( { Files: '' } ), model.createPositionAt( root.getChild( 0 ), 3 ) );
+				const dataTransferMock = createDataTransfer( {
+					'text/html': '<hr>'
+				} );
+
+				const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+				fireDragging( dataTransferMock, targetPosition );
 
 				expect( editor.plugins.get( DragDropTarget )._dropTargetLineView.isVisible ).toBe( false );
 				expect( model.markers.get( 'drop-target' ).getRange().isCollapsed ).toBe( true );
+
+				fireDrop( dataTransferMock, targetPosition );
+
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph>foobar</paragraph>' +
+					'[<horizontalLine></horizontalLine>]' +
+					'<paragraph>baz</paragraph>'
+				);
 			} );
 
 			it( 'should infer block mode for an external fragment containing multiple block objects', () => {
@@ -2703,9 +2760,12 @@ describe( 'Drag and Drop', () => {
 				expect( getFinalDropRange.mock.calls[ 0 ][ 4 ] ).toBe( false );
 				expect( getFinalDropRange.mock.calls[ 1 ][ 4 ] ).toBe( true );
 
-				expect( _getModelData( model ) ).toContain( '<paragraph>foo' );
-				expect( _getModelData( model ) ).toContain( 'text' );
-				expect( _getModelData( model ) ).toContain( 'bar</paragraph>' );
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph>foo</paragraph>' +
+					'<horizontalLine></horizontalLine>' +
+					'<paragraph>text[]bar</paragraph>' +
+					'<paragraph>baz</paragraph>'
+				);
 			} );
 
 			it( 'should preserve inline positioning for an external inline image', () => {
@@ -2728,7 +2788,7 @@ describe( 'Drag and Drop', () => {
 				_setModelData( model, '<paragraph>[]foo</paragraph><horizontalLine></horizontalLine>' );
 
 				const getDropMode = vi.fn().mockReturnValue( 'inline' );
-				editor.config.set( 'clipboard.dragDrop.getExternalDropMode', getDropMode );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
 				const viewElement = viewDocument.getRoot().getChild( 1 );
 				const dataTransferMock = createDataTransfer();
 				const eventData = {

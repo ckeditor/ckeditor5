@@ -29,16 +29,13 @@ When the {@link features/ckbox CKBox file manager} is enabled in your CKEditor&n
 
 ## Configuring external drop positioning
 
-External model content is positioned according to the model schema by default. One or more external
-model elements that are both model objects and blocks are placed between blocks when the final drop
-position is calculated. If the drop target is an empty paragraph, that paragraph is replaced by the
-dropped block content. Other content follows the regular inline positioning behavior.
+External model content is positioned according to the model schema by default. One or more external model elements that are both model objects and blocks are placed between blocks when the final drop position is calculated. If the drop target is an empty text block, that block is replaced by the dropped block content. This applies to applicable empty paragraphs, headings, and list items. Other content follows the regular inline positioning behavior.
 
 During `dragover`, the hover indicator still shows the regular inline caret when no explicit mode is
 configured. Schema-based block positioning is applied when the final drop position is calculated,
 so it is not necessarily reflected in the hover indicator.
 
-You can use the {@link module:clipboard/dragdropconfig~DragDropConfig#getExternalDropMode `clipboard.dragDrop.getExternalDropMode`}
+You can use the {@link module:clipboard/dragdropconfig~DragDropConfig#getExternalDropPositioningMode `clipboard.dragDrop.getExternalDropPositioningMode`}
 option to explicitly choose the positioning mode for external drags:
 
 ```js
@@ -46,7 +43,7 @@ ClassicEditor
 	.create( element, {
 		clipboard: {
 			dragDrop: {
-				getExternalDropMode: dataTransfer => {
+				getExternalDropPositioningMode: dataTransfer => {
 					if ( dataTransfer.types.includes( 'Files' ) ) {
 						return 'block';
 					}
@@ -59,7 +56,7 @@ ClassicEditor
 ```
 
 The callback runs for every external `dragover` event and again when the drop is processed. It
-receives the native `ViewDataTransfer` object. Returning `'block'` explicitly selects block
+receives CKEditor's ViewDataTransfer object. Returning `'block'` explicitly selects block
 positioning. Returning `'inline'` explicitly selects inline positioning and disables schema-based
 block placement. Returning `undefined` preserves the default behavior, including schema-based
 positioning when the final drop position is calculated.
@@ -70,7 +67,7 @@ unaffected by this option.
 
 The callback also applies to external file drops handled through `clipboardInput`, such as image
 uploads. These drops use the positioning mode selected by the callback, but do not receive the
-default schema-based placement described above for external model content.
+default schema-based placement described above for external model content. In particular, explicit `'block'` mode replaces an empty text block when an external file is dropped.
 
 ## Drag and drop of content blocks
 
