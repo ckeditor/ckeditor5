@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { Plugin } from '@ckeditor/ckeditor5-core';
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
@@ -56,25 +56,40 @@ describe( 'Image upload drag and drop', () => {
 		const fileMock = createNativeFileMock();
 		const dataTransfer = new ViewDataTransfer( { files: [ fileMock ], types: [ 'Files' ], getData: () => '' } );
 
-		editor.config.set( 'clipboard.dragDrop.getExternalDropMode', () => 'block' );
-		_setModelData( model, '<paragraph>[]</paragraph>' );
+		const getExternalDropPositioningMode = vi.fn().mockReturnValue( 'block' );
+		editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getExternalDropPositioningMode );
+		_setModelData( model, '<paragraph>[]</paragraph><paragraph>after</paragraph>' );
 
 		const paragraph = doc.getRoot().getChild( 0 );
 		const targetRange = model.createRange( model.createPositionAt( paragraph, 0 ) );
 		const targetViewRange = editor.editing.mapper.toViewRange( targetRange );
+		const targetViewElement = editor.editing.mapper.toViewElement( paragraph );
+		const domEvent = { clientX: 0, clientY: 0 };
 
-		viewDocument.fire( 'clipboardInput', {
-			method: 'drop',
+		viewDocument.fire( 'dragover', {
+			target: targetViewElement,
+			dropRange: targetViewRange,
 			dataTransfer,
-			target: editor.editing.mapper.toViewElement( paragraph ),
-			targetRanges: [ targetViewRange ],
-			domEvent: { clientX: 0, clientY: 0 }
+			domEvent,
+			preventDefault() {},
+			stopPropagation() {}
 		} );
+
+		viewDocument.fire( 'drop', {
+			target: targetViewElement,
+			dropRange: targetViewRange,
+			dataTransfer,
+			domEvent,
+			preventDefault() {},
+			stopPropagation() {}
+		} );
+
+		expect( getExternalDropPositioningMode ).toHaveBeenCalledWith( dataTransfer );
 
 		const id = fileRepository.getLoader( fileMock ).id;
 
 		expect( _getModelData( model ) ).toBe(
-			`[<imageBlock uploadId="${ id }" uploadStatus="reading"></imageBlock>]`
+			`[<imageBlock uploadId="${ id }" uploadStatus="reading"></imageBlock>]<paragraph>after</paragraph>`
 		);
 	} );
 } );
