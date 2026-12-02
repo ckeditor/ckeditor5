@@ -21,6 +21,10 @@
 				color: hsl(150, 60%, 30%);
 			}
 
+			.ck-content pre.fancy-code {
+				border-inline-start: 4px solid hsl(270, 60%, 50%);
+			}
+
 			.ck-content p.lead {
 				font-size: 1.3em;
 				color: hsl(30, 80%, 40%);
@@ -46,9 +50,13 @@
 				<li>Change a list item paragraph into a heading and back. The marker should follow.</li>
 				<li>Apply and remove the <em>Lead paragraph</em> and <em>Fancy heading</em> styles on the first block of a list item.</li>
 				<li>Apply a style on the second block of a multi-block list item. The marker should not change.</li>
+				<li>
+					A list item that starts with a code block keeps the default marker, also with the <em>Fancy code</em> style.
+					Apply and remove the style on the code block. The marker should not change.
+				</li>
 				<li>Make the whole heading text bold, italic or change its font size or color. The marker should follow the inline formatting.</li>
 				<li>Change the list type to a to-do list. The checkbox should be rendered as usual.</li>
-				<li>Check the source editing mode. The <code>&lt;li&gt;</code> elements should have the <code>ck-list-marker-from-block</code> class.</li>
+				<li>Check the source editing mode. The <code>&lt;li&gt;</code> elements should have the <code>ck-list-marker-from-first-block</code> class.</li>
 				<li>Repeat the checks in Chrome, Firefox and Safari.</li>
 			</ol>
 		</ck-manual-header>
@@ -69,6 +77,7 @@
 				<li><p class="lead">Paragraph with the "Lead paragraph" style</p></li>
 				<li><p>Paragraph item followed by a heading</p><h2>Heading as the second block</h2></li>
 				<li><p>Paragraph item followed by a styled paragraph</p><p class="lead">Lead paragraph as the second block</p></li>
+				<li><pre class="fancy-code"><code class="language-plaintext">Code block with the "Fancy code" style</code></pre></li>
 			</ol>
 
 			<h2>Bulleted list</h2>

@@ -32,7 +32,7 @@ ClassicEditor
 			'undo', 'redo'
 		],
 		list: {
-			enableListItemMarkerFromBlock: true,
+			enableListItemMarkerFromFirstBlock: true,
 			properties: {
 				styles: true,
 				startIndex: true,

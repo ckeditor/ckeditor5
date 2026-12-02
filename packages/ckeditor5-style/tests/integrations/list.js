@@ -11,6 +11,7 @@ import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classic
 import { ImageBlock, ImageCaption } from '@ckeditor/ckeditor5-image';
 import { BlockQuote } from '@ckeditor/ckeditor5-block-quote';
 import { List } from '@ckeditor/ckeditor5-list';
+import { CodeBlock } from '@ckeditor/ckeditor5-code-block';
 import { ListStyleSupport } from '../../src/integrations/list.js';
 
 import { Style } from '../../src/style.js';
@@ -709,10 +710,10 @@ describe( 'ListStyleSupport', () => {
 				{ name: 'OL style', element: 'ol', classes: [ 'ol-styled' ] },
 				{ name: 'P style', element: 'p', classes: [ 'p-styled' ] },
 				{ name: 'Blockquote style', element: 'blockquote', classes: [ 'bq-styled' ] }
-			], { enableListItemMarkerFromBlock: true } );
+			], { enableListItemMarkerFromFirstBlock: true } );
 		} );
 
-		it( 'should not render the marker by the block when enableListItemMarkerFromBlock is not set', async () => {
+		it( 'should not render the marker by the block when enableListItemMarkerFromFirstBlock is not set', async () => {
 			editorElement.remove();
 			await editor.destroy();
 
@@ -735,16 +736,16 @@ describe( 'ListStyleSupport', () => {
 			command.execute( { styleName: 'P style' } );
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqual(
-				'<ol><li class="ck-list-marker-from-block"><p class="p-styled">foo</p><p>bar</p></li></ol>'
+				'<ol><li class="ck-list-marker-from-first-block"><p class="p-styled">foo</p><p>bar</p></li></ol>'
 			);
-			expect( root.getChild( 1 ).getAttribute( 'listItemMarkerFromBlock' ) ).toBe( true );
+			expect( root.getChild( 1 ).getAttribute( 'listItemMarkerFromFirstBlock' ) ).toBe( true );
 		} );
 
 		it( 'should restore the default marker when the block style is removed', () => {
 			editor.setData( '<ol><li><p class="p-styled">foo</p></li></ol>' );
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqual(
-				'<ol><li class="ck-list-marker-from-block"><p class="p-styled">foo</p></li></ol>'
+				'<ol><li class="ck-list-marker-from-first-block"><p class="p-styled">foo</p></li></ol>'
 			);
 
 			model.change( writer => {
@@ -769,14 +770,53 @@ describe( 'ListStyleSupport', () => {
 				'</ol>'
 			);
 
-			expect( root.getChild( 0 ).hasAttribute( 'listItemMarkerFromBlock' ) ).toBe( false );
+			expect( root.getChild( 0 ).hasAttribute( 'listItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 
 		it( 'should not render the marker by the block for a styled block that is not a text block', () => {
 			editor.setData( '<ol><li><blockquote class="bq-styled"><p>foo</p></blockquote></li></ol>' );
 
 			expect( root.getChild( 0 ).name ).toBe( 'blockQuote' );
-			expect( root.getChild( 0 ).hasAttribute( 'listItemMarkerFromBlock' ) ).toBe( false );
+			expect( root.getChild( 0 ).hasAttribute( 'listItemMarkerFromFirstBlock' ) ).toBe( false );
+		} );
+
+		it( 'should not render the marker by the block for a styled code block', async () => {
+			editorElement.remove();
+			await editor.destroy();
+
+			editorElement = document.createElement( 'div' );
+			document.body.appendChild( editorElement );
+
+			editor = await ClassicTestEditor.create( editorElement, {
+				plugins: [ Paragraph, CodeBlock, List, GeneralHtmlSupport, Style ],
+				style: {
+					definitions: [ { name: 'Fancy code', element: 'pre', classes: [ 'fancy-code' ] } ]
+				},
+				list: {
+					enableListItemMarkerFromFirstBlock: true
+				}
+			} );
+
+			editor.setData( '<ol><li><pre class="fancy-code"><code class="language-plaintext">foo</code></pre></li></ol>' );
+
+			expect( editor.model.document.getRoot().getChild( 0 ).name ).toBe( 'codeBlock' );
+			expect( editor.getData( { skipListItemIds: true } ) ).toEqual(
+				'<ol><li><pre class="fancy-code"><code class="language-plaintext">foo</code></pre></li></ol>'
+			);
+		} );
+
+		it( 'should not render the marker by the block for a styled div', async () => {
+			editorElement.remove();
+			await editor.destroy();
+
+			await createEditor( [
+				{ name: 'Fancy div', element: 'div', classes: [ 'fancy-div' ] }
+			], { enableListItemMarkerFromFirstBlock: true } );
+
+			editor.setData( '<ol><li><div class="fancy-div">foo</div></li></ol>' );
+
+			expect( root.getChild( 0 ).name ).toBe( 'htmlDivParagraph' );
+			expect( editor.getData( { skipListItemIds: true } ) ).toEqual( '<ol><li><div class="fancy-div">foo</div></li></ol>' );
 		} );
 
 		it( 'should work without style definitions', async () => {
@@ -789,25 +829,25 @@ describe( 'ListStyleSupport', () => {
 			editor = await ClassicTestEditor.create( editorElement, {
 				plugins: [ Paragraph, Heading, List, GeneralHtmlSupport, Style ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				}
 			} );
 
 			editor.setData( '<ol><li><p>foo</p></li><li><h2>bar</h2></li></ol>' );
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqual(
-				'<ol><li>foo</li><li class="ck-list-marker-from-block"><h2>bar</h2></li></ol>'
+				'<ol><li>foo</li><li class="ck-list-marker-from-first-block"><h2>bar</h2></li></ol>'
 			);
 		} );
 
 		it( 'should not render the marker by the block for a to-do like list type change', () => {
 			editor.setData( '<ul><li><p class="p-styled">foo</p></li></ul>' );
 
-			expect( root.getChild( 0 ).getAttribute( 'listItemMarkerFromBlock' ) ).toBe( true );
+			expect( root.getChild( 0 ).getAttribute( 'listItemMarkerFromFirstBlock' ) ).toBe( true );
 
 			changeListType( root.getChild( 0 ), 'todo' );
 
-			expect( root.getChild( 0 ).hasAttribute( 'listItemMarkerFromBlock' ) ).toBe( false );
+			expect( root.getChild( 0 ).hasAttribute( 'listItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 	} );
 

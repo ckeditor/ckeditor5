@@ -145,7 +145,7 @@ export {
 } from './listproperties/utils/style.js';
 
 // ListFormatting.
-export { ListFormatting, type ListFormattingIsMarkerFromBlockEvent } from './listformatting.js';
+export { ListFormatting, type ListFormattingCanRenderMarkerInBlockEvent } from './listformatting.js';
 export { ListItemBoldIntegration } from './listformatting/listitemboldintegration.js';
 export { ListItemItalicIntegration } from './listformatting/listitemitalicintegration.js';
 export { ListItemFontSizeIntegration } from './listformatting/listitemfontsizeintegration.js';

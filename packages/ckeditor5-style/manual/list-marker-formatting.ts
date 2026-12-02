@@ -11,6 +11,7 @@ import { Heading } from '@ckeditor/ckeditor5-heading';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { GeneralHtmlSupport } from '@ckeditor/ckeditor5-html-support';
 import { SourceEditing } from '@ckeditor/ckeditor5-source-editing';
+import { CodeBlock } from '@ckeditor/ckeditor5-code-block';
 
 import { List, ListProperties, TodoList } from '@ckeditor/ckeditor5-list';
 
@@ -25,17 +26,17 @@ ClassicEditor
 		attachTo: document.querySelector( '#editor' ) as HTMLElement,
 		plugins: [
 			Essentials, Bold, Italic, FontSize, FontFamily, FontColor, Heading, Paragraph,
-			GeneralHtmlSupport, Style, SourceEditing, List, ListProperties, TodoList
+			GeneralHtmlSupport, Style, SourceEditing, CodeBlock, List, ListProperties, TodoList
 		],
 		toolbar: [
 			'sourceEditing', '|',
-			'heading', 'style', '|',
+			'heading', 'style', 'codeBlock', '|',
 			'bold', 'italic', 'fontSize', 'fontFamily', 'fontColor', '|',
 			'bulletedList', 'numberedList', 'todoList', '|',
 			'undo', 'redo'
 		],
 		list: {
-			enableListItemMarkerFromBlock: true,
+			enableListItemMarkerFromFirstBlock: true,
 			properties: {
 				styles: true,
 				startIndex: true,
@@ -45,7 +46,8 @@ ClassicEditor
 		style: {
 			definitions: [
 				{ name: 'Lead paragraph', element: 'p', classes: [ 'lead' ] },
-				{ name: 'Fancy heading', element: 'h2', classes: [ 'fancy-heading' ] }
+				{ name: 'Fancy heading', element: 'h2', classes: [ 'fancy-heading' ] },
+				{ name: 'Fancy code', element: 'pre', classes: [ 'fancy-code' ] }
 			]
 		}
 	} )

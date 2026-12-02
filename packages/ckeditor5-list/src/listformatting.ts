@@ -43,8 +43,8 @@ import type { DecoratedMethodEvent } from '@ckeditor/ckeditor5-utils';
  * * Font family.
  * * Bold.
  * * Italic.
- * * Heading (and other block styles registered with {@link #registerMarkerFromBlockCheck}), when
- * {@link module:list/listconfig~ListConfig#enableListItemMarkerFromBlock `list.enableListItemMarkerFromBlock`} is enabled.
+ * * Heading (and other block styles registered with {@link #registerMarkerInBlockCheck}), when
+ * {@link module:list/listconfig~ListConfig#enableListItemMarkerFromFirstBlock `list.enableListItemMarkerFromFirstBlock`} is enabled.
  */
 export class ListFormatting extends Plugin {
 	/**
@@ -55,7 +55,7 @@ export class ListFormatting extends Plugin {
 	/**
 	 * Callbacks that decide if the marker should be rendered by the first block of a list item.
 	 */
-	private readonly _markerFromBlockChecks: Array<( block: ModelElement ) => boolean> = [];
+	private readonly _markerInBlockChecks: Array<( block: ModelElement ) => boolean> = [];
 
 	/**
 	 * @inheritDoc
@@ -99,29 +99,29 @@ export class ListFormatting extends Plugin {
 		super( editor );
 
 		editor.config.define( 'list.enableListItemMarkerFormatting', true );
-		editor.config.define( 'list.enableListItemMarkerFromBlock', false );
+		editor.config.define( 'list.enableListItemMarkerFromFirstBlock', false );
 
-		this.decorate( 'isMarkerFromBlock' );
+		this.decorate( 'canRenderMarkerInBlock' );
 	}
 
 	/**
 	 * @inheritDoc
 	 */
 	public init(): void {
-		if ( !this._isMarkerFromBlockEnabled() ) {
+		if ( !this._isMarkerFromFirstBlockEnabled() ) {
 			return;
 		}
 
-		// The `listItemMarkerFromBlock` attribute adds a class to `<li>`. The content styles then let the first
+		// The `listItemMarkerFromFirstBlock` attribute adds a class to `<li>`. The content styles then let the first
 		// block of the list item (for example `<h2>`) render the marker, so the marker looks like that block.
 		this.editor.plugins.get( 'ListEditing' ).registerDowncastStrategy( {
 			scope: 'item',
-			attributeName: 'listItemMarkerFromBlock',
+			attributeName: 'listItemMarkerFromFirstBlock',
 
 			setAttributeOnDowncast( writer, value, viewElement ) {
 				/* v8 ignore next -- Downcast callbacks are only registered for meaningful list marker formatting values. */
 				if ( value ) {
-					writer.addClass( 'ck-list-marker-from-block', viewElement );
+					writer.addClass( 'ck-list-marker-from-first-block', viewElement );
 				}
 			}
 		} );
@@ -133,12 +133,12 @@ export class ListFormatting extends Plugin {
 	public afterInit(): void {
 		const editor = this.editor;
 
-		if ( !this._isMarkerFromBlockEnabled() ) {
+		if ( !this._isMarkerFromFirstBlockEnabled() ) {
 			// Consume the class even if the feature is disabled, so it is not preserved by the general HTML support
 			// (and does not hide the marker of a list item that no longer starts with a heading).
 			editor.conversion.for( 'upcast' ).add( dispatcher => {
 				dispatcher.on<UpcastElementEvent>( 'element:li', ( evt, data, conversionApi ) => {
-					conversionApi.consumable.consume( data.viewItem, { classes: 'ck-list-marker-from-block' } );
+					conversionApi.consumable.consume( data.viewItem, { classes: 'ck-list-marker-from-first-block' } );
 				} );
 			} );
 		}
@@ -147,17 +147,17 @@ export class ListFormatting extends Plugin {
 			return;
 		}
 
-		if ( this._isMarkerFromBlockEnabled() ) {
-			editor.model.schema.extend( '$listItem', { allowAttributes: 'listItemMarkerFromBlock' } );
+		if ( this._isMarkerFromFirstBlockEnabled() ) {
+			editor.model.schema.extend( '$listItem', { allowAttributes: 'listItemMarkerFromFirstBlock' } );
 			editor.model.schema.addAttributeCheck( context => {
 				if ( !context.last.getAttribute( 'listItemId' ) ) {
 					return false;
 				}
-			}, 'listItemMarkerFromBlock' );
+			}, 'listItemMarkerFromFirstBlock' );
 
 			editor.conversion.for( 'upcast' ).attributeToAttribute( {
-				model: 'listItemMarkerFromBlock',
-				view: { name: 'li', classes: 'ck-list-marker-from-block' }
+				model: 'listItemMarkerFromFirstBlock',
+				view: { name: 'li', classes: 'ck-list-marker-from-first-block' }
 			} );
 		}
 
@@ -170,8 +170,8 @@ export class ListFormatting extends Plugin {
 	 *
 	 * @param check The callback that receives the first block of a list item.
 	 */
-	public registerMarkerFromBlockCheck( check: ( block: ModelElement ) => boolean ): void {
-		this._markerFromBlockChecks.push( check );
+	public registerMarkerInBlockCheck( check: ( block: ModelElement ) => boolean ): void {
+		this._markerInBlockChecks.push( check );
 	}
 
 	/**
@@ -180,7 +180,7 @@ export class ListFormatting extends Plugin {
 	 */
 	private _registerPostfixerForListItemFormatting(): void {
 		const model = this.editor.model;
-		const isMarkerFromBlockEnabled = this._isMarkerFromBlockEnabled();
+		const isMarkerFromFirstBlockEnabled = this._isMarkerFromFirstBlockEnabled();
 
 		model.document.registerPostFixer( writer => {
 			const changes = model.document.differ.getChanges();
@@ -202,10 +202,10 @@ export class ListFormatting extends Plugin {
 							modifiedListItems.add( entry.range.start.parent );
 						}
 					}
-					// A block attribute (for example, a class added by the style feature) may change the marker-from-block state.
+					// A block attribute (for example, a class added by the style feature) may change the marker-from-first-block state.
 					// The list attributes (such as `listIndent` or the ones set by this post-fixer) do not affect it.
 					else if (
-						isMarkerFromBlockEnabled &&
+						isMarkerFromFirstBlockEnabled &&
 						!entry.attributeKey.startsWith( 'list' ) &&
 						isListItemBlock( entry.range.start.nodeAfter )
 					) {
@@ -251,18 +251,18 @@ export class ListFormatting extends Plugin {
 					}
 				}
 
-				if ( !isMarkerFromBlockEnabled ) {
+				if ( !isMarkerFromFirstBlockEnabled ) {
 					continue;
 				}
 
 				const firstBlock = isFirstBlockOfListItem( listItem ) ? listItem : getAllListItemBlocks( listItem )[ 0 ];
 
-				if ( this.isMarkerFromBlock( firstBlock ) ) {
-					if ( setFormattingToListItem( writer, listItem, 'listItemMarkerFromBlock', true ) ) {
+				if ( this.canRenderMarkerInBlock( firstBlock ) ) {
+					if ( setFormattingToListItem( writer, listItem, 'listItemMarkerFromFirstBlock', true ) ) {
 						returnValue = true;
 					}
 				}
-				else if ( removeFormattingFromListItem( writer, listItem, 'listItemMarkerFromBlock' ) ) {
+				else if ( removeFormattingFromListItem( writer, listItem, 'listItemMarkerFromFirstBlock' ) ) {
 					returnValue = true;
 				}
 			}
@@ -291,7 +291,7 @@ export class ListFormatting extends Plugin {
 	 * can opt out:
 	 *
 	 * ```ts
-	 * listFormatting.on( 'isMarkerFromBlock', ( evt, [ block ] ) => {
+	 * listFormatting.on( 'canRenderMarkerInBlock', ( evt, [ block ] ) => {
 	 * 	if ( block.getAttribute( 'listType' ) == 'customNumbered' ) {
 	 * 		evt.return = false;
 	 * 		evt.stop();
@@ -301,18 +301,18 @@ export class ListFormatting extends Plugin {
 	 *
 	 * @param block The first block of a list item.
 	 */
-	public isMarkerFromBlock( block: ModelElement ): boolean {
-		return isNumberedOrBulletedList( block ) && this._markerFromBlockChecks.some( check => check( block ) );
+	public canRenderMarkerInBlock( block: ModelElement ): boolean {
+		return isNumberedOrBulletedList( block ) && this._markerInBlockChecks.some( check => check( block ) );
 	}
 
 	/**
 	 * Returns true if the marker of a list item can be rendered by the first block of that list item, that is,
-	 * if both `list.enableListItemMarkerFormatting` and `list.enableListItemMarkerFromBlock` are enabled.
+	 * if both `list.enableListItemMarkerFormatting` and `list.enableListItemMarkerFromFirstBlock` are enabled.
 	 */
-	private _isMarkerFromBlockEnabled(): boolean {
+	private _isMarkerFromFirstBlockEnabled(): boolean {
 		const config = this.editor.config;
 
-		return !!config.get( 'list.enableListItemMarkerFormatting' ) && !!config.get( 'list.enableListItemMarkerFromBlock' );
+		return !!config.get( 'list.enableListItemMarkerFormatting' ) && !!config.get( 'list.enableListItemMarkerFromFirstBlock' );
 	}
 
 	/**
@@ -451,6 +451,6 @@ function isNumberedOrBulletedList( listItem: ModelElement ): boolean {
 }
 
 /**
- * Event fired by the decorated {@link module:list/listformatting~ListFormatting#isMarkerFromBlock} method.
+ * Event fired by the decorated {@link module:list/listformatting~ListFormatting#canRenderMarkerInBlock} method.
  */
-export type ListFormattingIsMarkerFromBlockEvent = DecoratedMethodEvent<ListFormatting, 'isMarkerFromBlock'>;
+export type ListFormattingCanRenderMarkerInBlockEvent = DecoratedMethodEvent<ListFormatting, 'canRenderMarkerInBlock'>;

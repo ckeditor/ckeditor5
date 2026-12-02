@@ -236,7 +236,7 @@
 		{
 			"name": "List item heading integration",
 			"className": "ListItemHeadingIntegration",
-			"description": "Makes the marker of a bulleted or numbered list item that starts with a heading look like that heading. Requires the `list.enableListItemMarkerFromBlock` option to be enabled.",
+			"description": "Makes the marker of a bulleted or numbered list item that starts with a heading look like that heading. Requires the `list.enableListItemMarkerFromFirstBlock` option to be enabled.",
 			"docs": "features/lists/lists-properties.html#markers-of-list-items-that-start-with-a-heading-or-a-styled-block",
 			"path": "src/listformatting/listitemheadingintegration.ts",
 			"requires": [
@@ -245,7 +245,9 @@
 			"htmlOutput": [
 				{
 					"elements": "li",
-					"classes": "ck-list-marker-from-block"
+					"classes": "ck-list-marker-from-first-block",
+					"isAlternative": true,
+					"_comment": "Emitted only if `config.list.enableListItemMarkerFromFirstBlock` is set to `true` and the first block of a bulleted or numbered list item is a heading."
 				}
 			]
 		},

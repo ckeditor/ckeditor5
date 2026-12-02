@@ -16,7 +16,7 @@ import type { ListFormatting } from '../listformatting.js';
  * The list item heading integration plugin.
  *
  * Makes the marker of a bulleted or numbered list item that starts with a heading look like that heading.
- * It requires the {@link module:list/listconfig~ListConfig#enableListItemMarkerFromBlock `list.enableListItemMarkerFromBlock`}
+ * It requires the {@link module:list/listconfig~ListConfig#enableListItemMarkerFromFirstBlock `list.enableListItemMarkerFromFirstBlock`}
  * option to be enabled.
  */
 export class ListItemHeadingIntegration extends Plugin {
@@ -57,7 +57,7 @@ export class ListItemHeadingIntegration extends Plugin {
 
 		// Headings not covered by the heading feature (for example `<h1>`, or all of them without it) can be preserved
 		// by the general HTML support as `htmlH1`, etc.
-		listFormatting.registerMarkerFromBlockCheck( block =>
+		listFormatting.registerMarkerInBlockCheck( block =>
 			headingModelNames.includes( block.name ) || /^htmlH[1-6]$/.test( block.name )
 		);
 	}

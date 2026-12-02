@@ -118,7 +118,7 @@ The feature sets the variables on the `<li>` element itself, so redefining them 
 
 ### Markers of list items that start with a heading or a styled block
 
-To make the marker follow the block that starts the list item, set the {@link module:list/listconfig~ListConfig#enableListItemMarkerFromBlock `list.enableListItemMarkerFromBlock`} option to `true`. It requires list item marker formatting to be enabled (which is the default):
+To make the marker follow the block that starts the list item, set the {@link module:list/listconfig~ListConfig#enableListItemMarkerFromFirstBlock `list.enableListItemMarkerFromFirstBlock`} option to `true`. It requires list item marker formatting to be enabled (which is the default):
 
 ```js
 ClassicEditor
@@ -126,21 +126,21 @@ ClassicEditor
 		attachTo: document.querySelector( '#editor' ),
 		// ... Other configuration options ...
 		list: {
-			enableListItemMarkerFromBlock: true
+			enableListItemMarkerFromFirstBlock: true
 		}
 	} )
 	.then( /* ... */ )
 	.catch( /* ... */ );
 ```
 
-When the marker follows the block that starts the list item, the feature adds the `ck-list-marker-from-block` class to the `<li>` element. The content styles then render the marker with the first child of the list item instead of the `<li>` element itself:
+When the marker follows the block that starts the list item, the feature adds the `ck-list-marker-from-first-block` class to the `<li>` element. The content styles then render the marker with the first child of the list item instead of the `<li>` element itself:
 
 ```css
-.ck-content li.ck-list-marker-from-block {
+.ck-content li.ck-list-marker-from-first-block {
 	display: block;
 }
 
-.ck-content li.ck-list-marker-from-block > :first-child {
+.ck-content li.ck-list-marker-from-first-block > :first-child {
 	display: list-item;
 }
 ```
@@ -151,20 +151,30 @@ If you style the markers with your own CSS, target the first child of such list 
 
 ```css
 .ck-content li::marker,
-.ck-content li.ck-list-marker-from-block > :first-child::marker {
+.ck-content li.ck-list-marker-from-first-block > :first-child::marker {
 	color: gray;
 }
 ```
 
 <info-box info>
-	This applies only to bulleted and numbered lists with native markers. To-do lists and {@link features/multi-level-lists multi-level lists} render their own markers, so their list items never get the `ck-list-marker-from-block` class. A multi-level list marker is rendered inside the block, so it reflects the block styles anyway. A feature that renders its own markers can opt out by listening to the decorated `ListFormatting#isMarkerFromBlock()` method.
+	This applies only to bulleted and numbered lists with native markers. To-do lists and {@link features/multi-level-lists multi-level lists} render their own markers, so their list items never get the `ck-list-marker-from-first-block` class. A multi-level list marker is rendered inside the block, so it reflects the block styles anyway. A feature that renders its own markers can opt out by listening to the decorated `ListFormatting#canRenderMarkerInBlock()` method.
+
+	Code blocks and other `<pre>` and `<div>` elements keep the default marker, even if they have a style from the {@link features/style style feature}. These elements have no semantic role of their own, so with the marker they would be exposed to assistive technologies as nested list items.
 
 	The marker is rendered by the first child element of the list item. If your integration inserts a custom element before the first block of a bulleted or numbered list item (for example, with a custom list item marker downcast strategy), do not enable this option or override the styles above.
 </info-box>
 
+Because the marker belongs to the block, your own CSS for that block affects the marker, too. Check these rules before you enable the option:
+
+* `display`: The content styles set `display: list-item` on the block, so a block with its own `display` value (for example, `h2 { display: flex; }` for a heading with an anchor icon) loses it. If your rule wins instead (a more specific selector or `!important`), the block renders no marker and the numbering of the next list items shifts.
+* `overflow`: A block with `overflow: hidden` or `overflow-x: auto` clips its marker completely.
+* Margins: A start margin on the block, for example the indentation added by the {@link features/indent block indentation feature}, moves the marker away from the markers of other list items.
+
 ### Marker width and list alignment
 
 The browser draws the marker outside the content of the list item, ending right before that content. A marker in a monospace font family or in a bigger font size is wider, and the extra width extends to the left. As a result, the markers of a list with mixed formatting no longer start at the same position, while the content of the items stays aligned. Padding on the list does not change this, because it moves the markers together with the content.
+
+A wide marker can also go beyond the padding of the list. Then it is clipped by the editable or sticks out of the content container. This happens, for example, to markers like "100." or "VIII." in a big font size. With [markers of list items that start with a heading](#markers-of-list-items-that-start-with-a-heading-or-a-styled-block) enabled, a heading is enough to make the marker this big, without any marker formatting. To avoid it, increase the padding of the list, for example `.ck-content ol { padding-inline-start: 3em; }`.
 
 The width of a marker comes from the font itself. Every font family has its own glyph metrics, because type designers give characters different widths, spacing, and proportions. The same marker text therefore takes a different amount of space in each font. Monospace fonts give every character the same width. In a numbered marker, the period then takes as much space as a digit, and most of that space stays empty. The gap before the content of the item looks bigger, but the content has not moved.
 

@@ -99,13 +99,16 @@ export class ListStyleSupport extends Plugin {
 
 		// Make the list marker look like the first block of the list item if that block has a style (for example `p.lead`).
 		// Styles of `<ol>`, `<ul>` and `<li>` are skipped, as the marker inherits them from `<li>` anyway.
-		// The check is used only when the `list.enableListItemMarkerFromBlock` option is enabled.
+		// Styles of `<pre>` and `<div>` are skipped, as these elements have no semantic role of their own, so with
+		// `display: list-item` they would be exposed as nested list items. The content styles of code blocks
+		// (`direction: ltr`, `overflow`) would also break the marker.
+		// The check is used only when the `list.enableListItemMarkerFromFirstBlock` option is enabled.
 		const listFormatting: ListFormatting = editor.plugins.get( 'ListFormatting' );
 		const dataSchema: DataSchema = editor.plugins.get( 'DataSchema' );
 		const blockStyles = this._styleUtils.normalizeConfig( dataSchema, editor.config.get( 'style.definitions' ) ).block
-			.filter( ( { element } ) => ![ 'ol', 'ul', 'li' ].includes( element ) );
+			.filter( ( { element } ) => ![ 'ol', 'ul', 'li', 'pre', 'div' ].includes( element ) );
 
-		listFormatting.registerMarkerFromBlockCheck( block =>
+		listFormatting.registerMarkerInBlockCheck( block =>
 			// Only text blocks, so a styled table or block quote keeps the default marker.
 			editor.model.schema.checkChild( block, '$text' ) &&
 			blockStyles.some( definition =>

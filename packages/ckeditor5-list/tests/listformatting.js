@@ -924,7 +924,7 @@ describe( 'ListFormatting', () => {
 		} );
 	} );
 
-	describe( 'registerMarkerFromBlockCheck()', () => {
+	describe( 'registerMarkerInBlockCheck()', () => {
 		let editor, model, checkSpy;
 
 		beforeEach( async () => {
@@ -933,7 +933,7 @@ describe( 'ListFormatting', () => {
 			editor = await VirtualTestEditor.create( {
 				plugins: [ ListFormatting, Paragraph, BlockQuoteEditing ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				}
 			} );
 
@@ -942,7 +942,7 @@ describe( 'ListFormatting', () => {
 			model.schema.extend( 'paragraph', { allowAttributes: 'blockStyle' } );
 			editor.conversion.attributeToAttribute( { model: 'blockStyle', view: 'data-block-style' } );
 
-			editor.plugins.get( ListFormatting ).registerMarkerFromBlockCheck( checkSpy );
+			editor.plugins.get( ListFormatting ).registerMarkerInBlockCheck( checkSpy );
 
 			stubUid();
 		} );
@@ -959,10 +959,10 @@ describe( 'ListFormatting', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<paragraph blockStyle="fancy" listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">' +
+				'<paragraph blockStyle="fancy" listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">' +
 					'foo' +
 				'</paragraph>' +
-				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">bar</paragraph>' +
+				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">bar</paragraph>' +
 				'<paragraph listIndent="0" listItemId="b" listType="bulleted">baz</paragraph>'
 			);
 		} );
@@ -1011,10 +1011,10 @@ describe( 'ListFormatting', () => {
 			} );
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<paragraph blockStyle="fancy" listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">' +
+				'<paragraph blockStyle="fancy" listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">' +
 					'foo' +
 				'</paragraph>' +
-				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">bar</paragraph>'
+				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">bar</paragraph>'
 			);
 
 			model.change( writer => {
@@ -1027,8 +1027,8 @@ describe( 'ListFormatting', () => {
 			);
 		} );
 
-		it( 'should allow opting out with a listener on the decorated isMarkerFromBlock() method', () => {
-			editor.plugins.get( ListFormatting ).on( 'isMarkerFromBlock', ( evt, [ block ] ) => {
+		it( 'should allow opting out with a listener on the decorated canRenderMarkerInBlock() method', () => {
+			editor.plugins.get( ListFormatting ).on( 'canRenderMarkerInBlock', ( evt, [ block ] ) => {
 				if ( block.getAttribute( 'listType' ) == 'customNumbered' ) {
 					evt.return = false;
 					evt.stop();
@@ -1042,7 +1042,7 @@ describe( 'ListFormatting', () => {
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
 				'<paragraph blockStyle="fancy" listIndent="0" listItemId="a" listType="customNumbered">foo</paragraph>' +
-				'<paragraph blockStyle="fancy" listIndent="0" listItemId="b" listItemMarkerFromBlock="true" listType="numbered">' +
+				'<paragraph blockStyle="fancy" listIndent="0" listItemId="b" listItemMarkerFromFirstBlock="true" listType="numbered">' +
 					'bar' +
 				'</paragraph>'
 			);
@@ -1054,7 +1054,7 @@ describe( 'ListFormatting', () => {
 			);
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
-				'<ul><li class="ck-list-marker-from-block"><p data-block-style="fancy">foo</p></li></ul>'
+				'<ul><li class="ck-list-marker-from-first-block"><p data-block-style="fancy">foo</p></li></ul>'
 			);
 		} );
 
@@ -1062,22 +1062,22 @@ describe( 'ListFormatting', () => {
 			editor.setData(
 				'<ul>' +
 					'<li><p data-block-style="fancy">foo</p></li>' +
-					'<li class="ck-list-marker-from-block"><p>bar</p></li>' +
+					'<li class="ck-list-marker-from-first-block"><p>bar</p></li>' +
 				'</ul>'
 			);
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
 				'<ul>' +
-					'<li class="ck-list-marker-from-block"><p data-block-style="fancy">foo</p></li>' +
+					'<li class="ck-list-marker-from-first-block"><p data-block-style="fancy">foo</p></li>' +
 					'<li>bar</li>' +
 				'</ul>'
 			);
 		} );
 	} );
 
-	describe( 'enableListItemMarkerFromBlock', () => {
+	describe( 'enableListItemMarkerFromFirstBlock', () => {
 		it( 'should be disabled by default', () => {
-			expect( editor.config.get( 'list.enableListItemMarkerFromBlock' ) ).toBe( false );
+			expect( editor.config.get( 'list.enableListItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 
 		describe( 'when not enabled', () => {
@@ -1092,7 +1092,7 @@ describe( 'ListFormatting', () => {
 
 				model = editor.model;
 
-				editor.plugins.get( ListFormatting ).registerMarkerFromBlockCheck( checkSpy );
+				editor.plugins.get( ListFormatting ).registerMarkerInBlockCheck( checkSpy );
 			} );
 
 			afterEach( async () => {

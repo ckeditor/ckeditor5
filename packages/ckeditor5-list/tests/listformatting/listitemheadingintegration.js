@@ -34,7 +34,7 @@ describe( 'ListItemHeadingIntegration', () => {
 				UndoEditing
 			],
 			list: {
-				enableListItemMarkerFromBlock: true
+				enableListItemMarkerFromFirstBlock: true
 			}
 		} );
 
@@ -72,22 +72,22 @@ describe( 'ListItemHeadingIntegration', () => {
 	} );
 
 	describe( 'schema', () => {
-		it( 'should allow listItemMarkerFromBlock attribute in $listItem', () => {
+		it( 'should allow listItemMarkerFromFirstBlock attribute in $listItem', () => {
 			const listItemHeading = new ModelElement( 'heading1', { listItemId: 'a' } );
 			const listItemParagraph = new ModelElement( 'paragraph', { listItemId: 'a' } );
 
-			expect( model.schema.checkAttribute( [ '$root', listItemHeading ], 'listItemMarkerFromBlock' ) ).toBe( true );
-			expect( model.schema.checkAttribute( [ '$root', listItemParagraph ], 'listItemMarkerFromBlock' ) ).toBe( true );
+			expect( model.schema.checkAttribute( [ '$root', listItemHeading ], 'listItemMarkerFromFirstBlock' ) ).toBe( true );
+			expect( model.schema.checkAttribute( [ '$root', listItemParagraph ], 'listItemMarkerFromFirstBlock' ) ).toBe( true );
 		} );
 
-		it( 'should not allow listItemMarkerFromBlock attribute outside of a list', () => {
+		it( 'should not allow listItemMarkerFromFirstBlock attribute outside of a list', () => {
 			const heading = new ModelElement( 'heading1' );
 
-			expect( model.schema.checkAttribute( [ '$root', heading ], 'listItemMarkerFromBlock' ) ).toBe( false );
+			expect( model.schema.checkAttribute( [ '$root', heading ], 'listItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 
-		it( 'should not mark listItemMarkerFromBlock attribute as formatting (it is not removed by remove format)', () => {
-			expect( model.schema.getAttributeProperties( 'listItemMarkerFromBlock' ) ).not.to.have.property( 'isFormatting' );
+		it( 'should not mark listItemMarkerFromFirstBlock attribute as formatting (it is not removed by remove format)', () => {
+			expect( model.schema.getAttributeProperties( 'listItemMarkerFromFirstBlock' ) ).not.to.have.property( 'isFormatting' );
 		} );
 	} );
 
@@ -98,7 +98,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">foo</heading1>'
+				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</heading1>'
 			);
 		} );
 
@@ -108,7 +108,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading2 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="numbered">foo</heading2>'
+				'<heading2 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="numbered">foo</heading2>'
 			);
 		} );
 
@@ -118,7 +118,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted"></heading1>'
+				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted"></heading1>'
 			);
 		} );
 
@@ -149,8 +149,8 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="customNumbered">foo</heading1>' +
-				'<heading1 listIndent="0" listItemId="b" listItemMarkerFromBlock="true" listType="customBulleted">bar</heading1>'
+				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="customNumbered">foo</heading1>' +
+				'<heading1 listIndent="0" listItemId="b" listItemMarkerFromFirstBlock="true" listType="customBulleted">bar</heading1>'
 			);
 		} );
 
@@ -162,8 +162,8 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">foo</heading1>' +
-				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">bar</paragraph>' +
+				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</heading1>' +
+				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">bar</paragraph>' +
 				'<paragraph listIndent="0" listItemId="b" listType="bulleted">baz</paragraph>'
 			);
 		} );
@@ -187,7 +187,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">foo</heading1>' +
+				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</heading1>' +
 				'<paragraph listIndent="1" listItemId="b" listType="bulleted">bar</paragraph>'
 			);
 		} );
@@ -201,8 +201,8 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor.execute( 'heading', { value: 'heading1' } );
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">foo</heading1>' +
-				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">bar</paragraph>'
+				'<heading1 listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</heading1>' +
+				'<paragraph listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">bar</paragraph>'
 			);
 		} );
 
@@ -241,7 +241,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor.execute( 'numberedList' );
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a00" listItemMarkerFromBlock="true" listType="numbered">foo</heading1>'
+				'<heading1 listIndent="0" listItemId="a00" listItemMarkerFromFirstBlock="true" listType="numbered">foo</heading1>'
 			);
 		} );
 
@@ -294,17 +294,17 @@ describe( 'ListItemHeadingIntegration', () => {
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
 				'<paragraph listIndent="0" listItemId="a" listType="bulleted">foo</paragraph>' +
-				'<heading1 listIndent="1" listItemId="b" listItemMarkerFromBlock="true" listType="bulleted">bar</heading1>'
+				'<heading1 listIndent="1" listItemId="b" listItemMarkerFromFirstBlock="true" listType="bulleted">bar</heading1>'
 			);
 		} );
 
-		it( 'should keep the inline formatting attributes together with the marker from block', () => {
+		it( 'should keep the inline formatting attributes together with the marker from the first block', () => {
 			_setModelData( model,
 				'<heading1 listIndent="0" listItemId="a" listType="bulleted"><$text bold="true">foo</$text></heading1>'
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemBold="true" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">' +
+				'<heading1 listIndent="0" listItemBold="true" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">' +
 					'<$text bold="true">foo</$text>' +
 				'</heading1>'
 			);
@@ -320,14 +320,14 @@ describe( 'ListItemHeadingIntegration', () => {
 
 			expect( _getViewData( view, { withoutSelection: true } ) ).toEqual(
 				'<ul>' +
-					'<li class="ck-list-marker-from-block"><h2>foo</h2></li>' +
+					'<li class="ck-list-marker-from-first-block"><h2>foo</h2></li>' +
 					'<li><span class="ck-list-bogus-paragraph">bar</span></li>' +
 				'</ul>'
 			);
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
 				'<ul>' +
-					'<li class="ck-list-marker-from-block"><h2>foo</h2></li>' +
+					'<li class="ck-list-marker-from-first-block"><h2>foo</h2></li>' +
 					'<li>bar</li>' +
 				'</ul>'
 			);
@@ -341,7 +341,7 @@ describe( 'ListItemHeadingIntegration', () => {
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
 				'<ol>' +
-					'<li class="ck-list-marker-from-block"><h2>foo</h2><p>bar</p></li>' +
+					'<li class="ck-list-marker-from-first-block"><h2>foo</h2><p>bar</p></li>' +
 				'</ol>'
 			);
 		} );
@@ -353,7 +353,7 @@ describe( 'ListItemHeadingIntegration', () => {
 
 			expect( _getViewData( view, { withoutSelection: true } ) ).toEqual(
 				'<ul>' +
-					'<li class="ck-list-marker-bold ck-list-marker-from-block"><h2><strong>foo</strong></h2></li>' +
+					'<li class="ck-list-marker-bold ck-list-marker-from-first-block"><h2><strong>foo</strong></h2></li>' +
 				'</ul>'
 			);
 		} );
@@ -377,12 +377,12 @@ describe( 'ListItemHeadingIntegration', () => {
 		it( 'should upcast the class in <li> to the attribute', () => {
 			editor.setData(
 				'<ul>' +
-					'<li class="ck-list-marker-from-block"><h2>foo</h2></li>' +
+					'<li class="ck-list-marker-from-first-block"><h2>foo</h2></li>' +
 				'</ul>'
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a00" listItemMarkerFromBlock="true" listType="bulleted">foo</heading1>'
+				'<heading1 listIndent="0" listItemId="a00" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</heading1>'
 			);
 		} );
 
@@ -394,14 +394,14 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<heading1 listIndent="0" listItemId="a00" listItemMarkerFromBlock="true" listType="bulleted">foo</heading1>'
+				'<heading1 listIndent="0" listItemId="a00" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</heading1>'
 			);
 		} );
 
 		it( 'should remove the attribute upcast from a class if the list item does not start with a heading', () => {
 			editor.setData(
 				'<ul>' +
-					'<li class="ck-list-marker-from-block"><p>foo</p></li>' +
+					'<li class="ck-list-marker-from-first-block"><p>foo</p></li>' +
 				'</ul>'
 			);
 
@@ -422,7 +422,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor = await VirtualTestEditor.create( {
 				plugins: [ ListItemHeadingIntegration, Paragraph, HeadingEditing ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				},
 				heading: {
 					options: [
@@ -445,11 +445,11 @@ describe( 'ListItemHeadingIntegration', () => {
 			);
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
-				'<headingFancy listIndent="0" listItemId="a" listItemMarkerFromBlock="true" listType="bulleted">foo</headingFancy>'
+				'<headingFancy listIndent="0" listItemId="a" listItemMarkerFromFirstBlock="true" listType="bulleted">foo</headingFancy>'
 			);
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
-				'<ul><li class="ck-list-marker-from-block"><h2 class="fancy">foo</h2></li></ul>'
+				'<ul><li class="ck-list-marker-from-first-block"><h2 class="fancy">foo</h2></li></ul>'
 			);
 		} );
 
@@ -478,7 +478,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor = await ClassicTestEditor.create( editorElement, {
 				plugins: [ ListItemHeadingIntegration, Paragraph, HeadingEditing, BoldEditing ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				}
 			} );
 		} );
@@ -519,7 +519,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor = await ClassicTestEditor.create( editorElement, {
 				plugins: [ ListItemHeadingIntegration, Paragraph, HeadingEditing, GeneralHtmlSupport ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				},
 				htmlSupport: {
 					allow: [ { name: /^h[1-6]$/ } ]
@@ -539,8 +539,8 @@ describe( 'ListItemHeadingIntegration', () => {
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
 				'<ul>' +
-					'<li class="ck-list-marker-from-block"><h1>foo</h1></li>' +
-					'<li class="ck-list-marker-from-block"><h5>bar</h5></li>' +
+					'<li class="ck-list-marker-from-first-block"><h1>foo</h1></li>' +
+					'<li class="ck-list-marker-from-first-block"><h5>bar</h5></li>' +
 					'<li>baz</li>' +
 				'</ul>'
 			);
@@ -558,7 +558,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor = await ClassicTestEditor.create( editorElement, {
 				plugins: [ ListItemHeadingIntegration, Paragraph, GeneralHtmlSupport ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				},
 				htmlSupport: {
 					allow: [ { name: /^h[1-6]$/ } ]
@@ -575,7 +575,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor.setData( '<ol><li><h2>foo</h2></li><li><p>bar</p></li></ol>' );
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
-				'<ol><li class="ck-list-marker-from-block"><h2>foo</h2></li><li>bar</li></ol>'
+				'<ol><li class="ck-list-marker-from-first-block"><h2>foo</h2></li><li>bar</li></ol>'
 			);
 			expect( editor.model.document.getRoot().getChild( 0 ).name ).toBe( 'htmlH2' );
 		} );
@@ -589,7 +589,7 @@ describe( 'ListItemHeadingIntegration', () => {
 				plugins: [ ListItemHeadingIntegration, Paragraph, HeadingEditing ],
 				list: {
 					enableListItemMarkerFormatting: false,
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				}
 			} );
 
@@ -603,7 +603,7 @@ describe( 'ListItemHeadingIntegration', () => {
 		it( 'should not allow the attribute in the schema', () => {
 			const listItemHeading = new ModelElement( 'heading1', { listItemId: 'a' } );
 
-			expect( model.schema.checkAttribute( [ '$root', listItemHeading ], 'listItemMarkerFromBlock' ) ).toBe( false );
+			expect( model.schema.checkAttribute( [ '$root', listItemHeading ], 'listItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 
 		it( 'should not set the attribute nor the class', () => {
@@ -621,7 +621,7 @@ describe( 'ListItemHeadingIntegration', () => {
 		} );
 	} );
 
-	describe( 'when enableListItemMarkerFromBlock is not set', () => {
+	describe( 'when enableListItemMarkerFromFirstBlock is not set', () => {
 		let editor, model;
 
 		beforeEach( async () => {
@@ -637,13 +637,13 @@ describe( 'ListItemHeadingIntegration', () => {
 		} );
 
 		it( 'should be disabled by default', () => {
-			expect( editor.config.get( 'list.enableListItemMarkerFromBlock' ) ).toBe( false );
+			expect( editor.config.get( 'list.enableListItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 
 		it( 'should not allow the attribute in the schema', () => {
 			const listItemHeading = new ModelElement( 'heading1', { listItemId: 'a' } );
 
-			expect( model.schema.checkAttribute( [ '$root', listItemHeading ], 'listItemMarkerFromBlock' ) ).toBe( false );
+			expect( model.schema.checkAttribute( [ '$root', listItemHeading ], 'listItemMarkerFromFirstBlock' ) ).toBe( false );
 		} );
 
 		it( 'should not set the attribute nor the class', () => {
@@ -661,7 +661,7 @@ describe( 'ListItemHeadingIntegration', () => {
 		} );
 
 		it( 'should not upcast the class', () => {
-			editor.setData( '<ul><li class="ck-list-marker-from-block"><h2>foo</h2></li></ul>' );
+			editor.setData( '<ul><li class="ck-list-marker-from-first-block"><h2>foo</h2></li></ul>' );
 
 			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
 				'<heading1 listIndent="0" listItemId="a00" listType="bulleted">foo</heading1>'
@@ -682,7 +682,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			await editor.destroy();
 		} );
 
-		it( 'should not preserve the class when enableListItemMarkerFromBlock is not set', async () => {
+		it( 'should not preserve the class when enableListItemMarkerFromFirstBlock is not set', async () => {
 			editor = await ClassicTestEditor.create( editorElement, {
 				plugins: [ ListItemHeadingIntegration, Paragraph, HeadingEditing, GeneralHtmlSupport ],
 				htmlSupport: {
@@ -690,7 +690,7 @@ describe( 'ListItemHeadingIntegration', () => {
 				}
 			} );
 
-			editor.setData( '<ul><li class="ck-list-marker-from-block foo"><p>bar</p></li></ul>' );
+			editor.setData( '<ul><li class="ck-list-marker-from-first-block foo"><p>bar</p></li></ul>' );
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
 				'<ul><li class="foo">bar</li></ul>'
@@ -702,14 +702,14 @@ describe( 'ListItemHeadingIntegration', () => {
 				plugins: [ ListItemHeadingIntegration, Paragraph, HeadingEditing, GeneralHtmlSupport ],
 				list: {
 					enableListItemMarkerFormatting: false,
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				},
 				htmlSupport: {
 					allow: [ { name: 'li', classes: true } ]
 				}
 			} );
 
-			editor.setData( '<ul><li class="ck-list-marker-from-block foo"><h2>bar</h2></li></ul>' );
+			editor.setData( '<ul><li class="ck-list-marker-from-first-block foo"><h2>bar</h2></li></ul>' );
 
 			expect( editor.getData( { skipListItemIds: true } ) ).toEqualMarkup(
 				'<ul><li class="foo"><h2>bar</h2></li></ul>'
@@ -724,7 +724,7 @@ describe( 'ListItemHeadingIntegration', () => {
 			editor = await VirtualTestEditor.create( {
 				plugins: [ ListItemHeadingIntegration, Paragraph ],
 				list: {
-					enableListItemMarkerFromBlock: true
+					enableListItemMarkerFromFirstBlock: true
 				}
 			} );
 

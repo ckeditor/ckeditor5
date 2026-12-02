@@ -107,7 +107,7 @@ describe( 'ListEditing', () => {
 		expect( editor.config.get( 'list' ) ).toEqual( {
 			multiBlock: true,
 			enableListItemMarkerFormatting: true,
-			enableListItemMarkerFromBlock: false
+			enableListItemMarkerFromFirstBlock: false
 		} );
 	} );
 
