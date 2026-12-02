@@ -117,7 +117,8 @@
 	margin-bottom: 1.5rem;
 }
 
-.ck-content .table thead {
+.ck-content .table thead,
+.ck-content .table tfoot {
 	display: table-row-group;
 }
 .ck-content .table tr {
