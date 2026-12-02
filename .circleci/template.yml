@@ -35,10 +35,13 @@ commands:
           steps:
             - install_chrome_headless_shell_command
       - run:
-          name: Install newest emoji to enable emoji picker testing
+          name: Install emoji font to enable emoji picker testing
           command: |
-            sudo apt-get update
-            sudo apt install fonts-noto-color-emoji
+            mkdir -p ~/.local/share/fonts
+            curl -fsSL --retry 3 -o ~/.local/share/fonts/NotoColorEmoji.ttf https://github.com/googlefonts/noto-emoji/raw/v2026-09-24-unicode18_0/2D/fonts/NotoColorEmoji.ttf
+            echo "15671215ab769fdc7162a045d56fd7d7e477c51b04e6b3c761d914d8fdd6cc44  $HOME/.local/share/fonts/NotoColorEmoji.ttf" | sha256sum -c -
+            fc-cache -f ~/.local/share/fonts
+            fc-list "Noto Color Emoji" | grep -q .
 
   # Installs the same version as Chrome in other jobs, and makes Puppeteer use it instead of the version it is pinned to.
   # It runs `pnpm exec`, so it requires installed dependencies.
