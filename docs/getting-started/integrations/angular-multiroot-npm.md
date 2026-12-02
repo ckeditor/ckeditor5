@@ -4,7 +4,7 @@ meta-title: Using CKEditor 5 with Angular rich text editor multi-root component 
 meta-description: Install, integrate, and configure CKEditor 5 using the Angular multi-root component with npm.
 category: angular-npm
 order: 20
-modified_at: 2026-11-05
+modified_at: 2026-12-01
 ---
 
 # Integrating CKEditor&nbsp;5 with Angular rich text multi-root editor component from npm
