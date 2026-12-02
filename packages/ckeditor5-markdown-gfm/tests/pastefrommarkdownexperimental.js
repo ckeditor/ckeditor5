@@ -51,12 +51,202 @@ describe( 'PasteFromMarkdownExperimental', () => {
 			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz.[]</paragraph>' );
 		} );
 
-		it( 'should paste as plain text when pasting with the Shift key pressed', () => {
+		it( 'should paste as plain text when pasting with Ctrl+Shift+V', () => {
 			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
-			pressShiftKey( editor );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
 			pasteText( editor, 'foo **bar** [baz](https://ckeditor.com).' );
 
 			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo **bar** [baz](https://ckeditor.com).[]</paragraph>' );
+		} );
+
+		it( 'should paste as plain text when pasting with Cmd+Shift+V', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, metaKey: true, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo **bar** baz[]</paragraph>' );
+		} );
+
+		it( 'should paste as plain text when pasting with Cmd+Option+Shift+V', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, metaKey: true, altKey: true, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo **bar** baz[]</paragraph>' );
+		} );
+
+		it( 'should paste as plain text when another feature stops the keydown of Ctrl+Shift+V', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.editing.view.document.on( 'keydown', evt => evt.stop(), { priority: 'high' } );
+
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo **bar** baz[]</paragraph>' );
+		} );
+
+		it( 'should paste as plain text when another feature handles the paste event of Ctrl+Shift+V by itself', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.editing.view.document.once( 'paste', evt => {
+				fireClipboardInput( editor, 'foo **bar** baz', 'paste' );
+				evt.stop();
+			}, { priority: 'high' } );
+
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo **bar** baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when pasting with Ctrl+V', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when the Shift key alone is pressed before paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.shift, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when pasting with Shift+Insert', () => {
+			const INSERT_KEY_CODE = 45;
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: INSERT_KEY_CODE, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when the last key pressed before paste was an unrelated key with Shift', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.a, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when the last key pressed before paste was Shift+V', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when the last key pressed before paste was another key with Ctrl+Shift', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.a, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when another key is pressed after Ctrl+Shift+V and before paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pressKey( editor, { keyCode: keyCodes.a } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when a key of Ctrl+Shift+V was released without a paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			releaseKey( editor, { keyCode: keyCodes.shift, ctrlKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when another feature stops the keyup of a key of Ctrl+Shift+V released without a paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.editing.view.document.on( 'keyup', evt => evt.stop(), { priority: 'high' } );
+
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			releaseKey( editor, { keyCode: keyCodes.shift, ctrlKey: true } );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should not keep the plain-text mode after the paste is done', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'x' );
+			pasteText( editor, 'foo **bar** baz' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>xfoo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should not keep the plain-text mode for a clipboard input fired after the plain-text paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'x' );
+			fireClipboardInput( editor, 'foo **bar** baz', 'paste' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>xfoo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should not keep the plain-text mode after another feature stopped the plain-text paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.plugins.get( ClipboardPipeline ).once( 'inputTransformation', evt => evt.stop(), { priority: 'high' } );
+
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'x' );
+			fireClipboardInput( editor, 'foo **bar** baz', 'paste' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should not keep the plain-text mode after another feature stopped the paste event of the plain-text paste', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.editing.view.document.once( 'paste', evt => evt.stop(), { priority: 'high' } );
+
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'x' );
+			releaseKey( editor, { keyCode: keyCodes.shift, ctrlKey: true } );
+			fireClipboardInput( editor, 'foo **bar** baz', 'drop' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should not keep the plain-text mode after the plain-text paste in the read-only mode', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.enableReadOnlyMode( 'test' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'x' );
+			editor.disableReadOnlyMode( 'test' );
+
+			fireClipboardInput( editor, 'foo **bar** baz', 'paste' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
+		} );
+
+		it( 'should convert markdown when dropping content after a plain-text paste that did not reach the conversion', () => {
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+
+			editor.enableReadOnlyMode( 'test' );
+			pressKey( editor, { keyCode: keyCodes.v, ctrlKey: true, shiftKey: true } );
+			pasteText( editor, 'x' );
+			editor.disableReadOnlyMode( 'test' );
+
+			fireClipboardInput( editor, 'foo **bar** baz', 'drop' );
+
+			expect( _getModelData( editor.model ) ).toEqual( '<paragraph>foo <$text bold="true">bar</$text> baz[]</paragraph>' );
 		} );
 	} );
 	describe( 'text/html', () => {
@@ -145,10 +335,13 @@ describe( 'PasteFromMarkdownExperimental', () => {
 		} );
 	} );
 
-	function pressShiftKey( editor ) {
+	function pressKey( editor, { keyCode, shiftKey = false, ctrlKey = false, metaKey = false, altKey = false } ) {
 		editor.editing.view.document.fire( 'keydown', {
-			keyCode: keyCodes.shift,
-			shiftKey: true,
+			keyCode,
+			shiftKey,
+			ctrlKey,
+			metaKey,
+			altKey,
 			preventDefault: () => {},
 			domTarget: global.document.body
 		} );
@@ -167,6 +360,26 @@ describe( 'PasteFromMarkdownExperimental', () => {
 			dataTransfer: createDataTransfer( { 'text/plain': text } ),
 			stopPropagation() {},
 			preventDefault() {}
+		} );
+	}
+
+	function releaseKey( editor, { keyCode, shiftKey = false, ctrlKey = false, metaKey = false, altKey = false } ) {
+		editor.editing.view.document.fire( 'keyup', {
+			keyCode,
+			shiftKey,
+			ctrlKey,
+			metaKey,
+			altKey,
+			preventDefault: () => {},
+			domTarget: global.document.body
+		} );
+	}
+
+	function fireClipboardInput( editor, text, method ) {
+		editor.editing.view.document.fire( 'clipboardInput', {
+			dataTransfer: createDataTransfer( { 'text/plain': text } ),
+			content: text,
+			method
 		} );
 	}
 
