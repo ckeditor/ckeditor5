@@ -200,6 +200,71 @@ describe( 'Table layout post-fixer', () => {
 		} );
 	} );
 
+	describe( 'on insert of an element containing tables', () => {
+		beforeEach( () => {
+			model.schema.register( 'container', {
+				allowWhere: '$block',
+				allowContentOf: '$root'
+			} );
+
+			editor.conversion.elementToElement( { model: 'container', view: 'div' } );
+		} );
+
+		it( 'should add missing columns to a table inside the inserted element', () => {
+			const parsed = _parseModel( '<container>' + modelTable( [
+				[ '00' ],
+				[ '10', '11' ]
+			] ) + '</container>', model.schema );
+
+			model.change( writer => {
+				writer.remove( writer.createRangeIn( root ) );
+				writer.insert( parsed, root );
+			} );
+
+			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup( '<container>' + modelTable( [
+				[ '00', '' ],
+				[ '10', '11' ]
+			] ) + '</container>' );
+		} );
+
+		it( 'should remove empty rows from a table inside the inserted element', () => {
+			const parsed = _parseModel( '<container>' + modelTable( [
+				[ ],
+				[ '10', '11' ]
+			] ) + '</container>', model.schema );
+
+			model.change( writer => {
+				writer.remove( writer.createRangeIn( root ) );
+				writer.insert( parsed, root );
+			} );
+
+			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup( '<container>' + modelTable( [
+				[ '10', '11' ]
+			] ) + '</container>' );
+		} );
+
+		it( 'should fix a table nested in a table cell of the inserted table', () => {
+			const parsed = _parseModel( modelTable( [
+				[ '00', modelTable( [
+					[ 'a' ],
+					[ 'b', 'c' ]
+				] ) ]
+			] ), model.schema );
+
+			model.change( writer => {
+				writer.remove( writer.createRangeIn( root ) );
+				writer.insert( parsed, root );
+			} );
+
+			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup( modelTable( [
+				[ '00', modelTable( [
+					[ 'a', '' ],
+					[ 'b', 'c' ]
+				] ) ]
+			] ) );
+		} );
+	} );
+
 	describe( 'on collaboration', () => {
 		it( 'should add missing cells to columns (remove column vs insert row)', () => {
 			testExternalChanges(
