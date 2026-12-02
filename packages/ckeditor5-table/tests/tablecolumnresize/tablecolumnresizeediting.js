@@ -21,6 +21,7 @@ import { LinkEditing } from '@ckeditor/ckeditor5-link';
 import { HighlightEditing } from '@ckeditor/ckeditor5-highlight';
 import { GeneralHtmlSupport } from '@ckeditor/ckeditor5-html-support';
 import { ClipboardPipeline } from '@ckeditor/ckeditor5-clipboard';
+import { BlockQuote } from '@ckeditor/ckeditor5-block-quote';
 
 import { focusEditor } from '@ckeditor/ckeditor5-widget/tests/widgetresize/_utils/utils.js';
 import { modelTable } from '../_utils/utils.js';
@@ -1104,6 +1105,39 @@ describe( 'TableColumnResizeEditing', () => {
 				editor.setData( '<figure class="table"><table class="ck-table-resized">xyz</table></figure>' );
 
 				expect( upcastSpy ).toHaveBeenCalled();
+			} );
+
+			describe( 'table nested in another element', () => {
+				let blockQuoteEditor;
+
+				beforeEach( async () => {
+					blockQuoteEditor = await createEditor( {}, [ BlockQuote ] );
+				} );
+
+				afterEach( async () => {
+					await blockQuoteEditor.destroy();
+				} );
+
+				it( 'should remove a leading empty row instead of placing it after the column group', () => {
+					blockQuoteEditor.setData(
+						'<blockquote><table><colgroup><col></colgroup><tr></tr><tr><td>a</td></tr></table></blockquote>'
+					);
+
+					expect( _getModelData( blockQuoteEditor.model, { withoutSelection: true } ) ).toBe(
+						'<blockQuote>' +
+							'<table>' +
+								'<tableRow>' +
+									'<tableCell>' +
+										'<paragraph>a</paragraph>' +
+									'</tableCell>' +
+								'</tableRow>' +
+								'<tableColumnGroup>' +
+									'<tableColumn columnWidth="100%"></tableColumn>' +
+								'</tableColumnGroup>' +
+							'</table>' +
+						'</blockQuote>'
+					);
+				} );
 			} );
 		} );
 
