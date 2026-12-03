@@ -177,7 +177,7 @@ export class DragDrop extends Plugin {
 	 */
 	private _blockMode: boolean = false;
 
-	/** Fallback block range for external drops that may contain only block objects. */
+	/** The adjusted insertion range for external drops. */
 	private _dropRange: ModelRange | null = null;
 
 	/**
@@ -463,21 +463,16 @@ export class DragDrop extends Plugin {
 				targetParent.is( 'element' ) &&
 				targetParent.isEmpty &&
 				editor.model.schema.isBlock( targetParent ) &&
-				editor.model.schema.checkChild( targetParent, '$text' );
+				editor.model.schema.checkChild( targetParent, '$text' ) &&
+				targetParent.name != 'codeBlock';
+			const isFileDrop = !isCurrentDrag &&
+				!!data.dataTransfer.files?.length &&
+				!data.dataTransfer.getData( 'text/html' );
 
 			this._dropRange = null;
 
-			if ( !isCurrentDrag && mode === 'block' && isEmptyTextBlock ) {
+			if ( isFileDrop && mode === 'block' && isEmptyTextBlock ) {
 				this._dropRange = editor.model.createRangeOn( targetParent );
-			} else if ( !isCurrentDrag && mode === undefined && !isEmptyTextBlock ) {
-				this._dropRange = dragDropTarget.getFinalDropRange(
-					data.target,
-					data.targetRanges,
-					clientX,
-					clientY,
-					true,
-					null
-				);
 			}
 
 			// Do not do anything if some content was dragged within the same document to the same position.
@@ -491,10 +486,20 @@ export class DragDrop extends Plugin {
 			}
 
 			// Override the target ranges with the one adjusted to the best one for a drop.
-			const insertionRange = !isCurrentDrag && mode === 'block' && isEmptyTextBlock && this._dropRange ?
-				this._dropRange : targetRange;
+			const insertionRange = this._dropRange ?? targetRange;
 
 			data.targetRanges = [ editor.editing.mapper.toViewRange( insertionRange ) ];
+
+			if ( !isCurrentDrag && mode === undefined && !isEmptyTextBlock ) {
+				this._dropRange = dragDropTarget.getFinalDropRange(
+					data.target,
+					data.targetRanges,
+					clientX,
+					clientY,
+					true,
+					null
+				);
+			}
 		}, { priority: 'high' } );
 	}
 

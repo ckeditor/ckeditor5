@@ -2579,7 +2579,7 @@ describe( 'Drag and Drop', () => {
 
 				fireDrop( createDataTransfer( { 'text/html': '<hr>' } ), model.createPositionAt( root.getChild( 0 ), 0 ) );
 
-				expect( _getModelData( model ) ).toBe( '[<horizontalLine></horizontalLine>]' );
+				expect( _getModelData( model ) ).toBe( '<paragraph></paragraph>[<horizontalLine></horizontalLine>]' );
 			} );
 
 			it( 'should replace an empty paragraph when dropping an external table', () => {
@@ -2619,7 +2619,18 @@ describe( 'Drag and Drop', () => {
 
 				fireDrop( dataTransferMock, model.createPositionAt( root.getChild( 0 ), 0 ) );
 
-				expect( _getModelData( model ) ).toBe( '[<horizontalLine></horizontalLine>]' );
+				expect( _getModelData( model ) ).toBe( '<heading1></heading1>[<horizontalLine></horizontalLine>]' );
+			} );
+
+			it( 'should preserve an empty heading when plain text is dropped in explicit block mode', () => {
+				model.schema.register( 'heading1', { inheritAllFrom: '$block' } );
+				editor.conversion.elementToElement( { model: 'heading1', view: 'h2' } );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'block' );
+
+				_setModelData( model, '<heading1>[]</heading1>' );
+				fireDrop( createDataTransfer( { 'text/plain': 'text' } ), model.createPositionAt( root.getChild( 0 ), 0 ) );
+
+				expect( _getModelData( model ) ).toBe( '<heading1></heading1><paragraph>text[]</paragraph>' );
 			} );
 
 			it( 'should replace an empty heading when dropping an external table', () => {
@@ -3234,7 +3245,7 @@ describe( 'Drag and Drop', () => {
 			...prepareEventData( modelPosition ),
 			method: 'drop',
 			dataTransfer: dataTransferMock,
-			content: dataTransferMock.getData( 'text/html' ),
+			content: dataTransferMock.getData( 'text/html' ) || dataTransferMock.getData( 'text/plain' ),
 			stopPropagation: () => {},
 			preventDefault: () => {}
 		} );

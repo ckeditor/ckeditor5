@@ -48,6 +48,11 @@ describe( 'Image upload drag and drop', () => {
 		model = editor.model;
 		doc = model.document;
 		viewDocument = editor.editing.view.document;
+
+		model.schema.register( 'heading1', { inheritAllFrom: '$block' } );
+		model.schema.register( 'codeBlock', { inheritAllFrom: '$block' } );
+		editor.conversion.elementToElement( { model: 'heading1', view: 'h2' } );
+		editor.conversion.elementToElement( { model: 'codeBlock', view: 'pre' } );
 	} );
 
 	afterEach( () => editor.destroy() );
@@ -92,4 +97,58 @@ describe( 'Image upload drag and drop', () => {
 			`[<imageBlock uploadId="${ id }" uploadStatus="reading"></imageBlock>]<paragraph>after</paragraph>`
 		);
 	} );
+
+	it( 'replaces an empty heading when an image file is dropped in explicit block mode', () => {
+		const fileMock = createNativeFileMock();
+		const dataTransfer = new ViewDataTransfer( { files: [ fileMock ], types: [ 'Files' ], getData: () => '' } );
+		const getExternalDropPositioningMode = vi.fn().mockReturnValue( 'block' );
+		editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getExternalDropPositioningMode );
+		_setModelData( model, '<heading1>[]</heading1><paragraph>after</paragraph>' );
+
+		fireExternalFileDrop( dataTransfer, doc.getRoot().getChild( 0 ) );
+
+		const id = fileRepository.getLoader( fileMock ).id;
+		expect( _getModelData( model ) ).toBe(
+			`[<imageBlock uploadId="${ id }" uploadStatus="reading"></imageBlock>]<paragraph>after</paragraph>`
+		);
+	} );
+
+	it( 'keeps an empty code block when an image file is dropped in explicit block mode', () => {
+		const fileMock = createNativeFileMock();
+		const dataTransfer = new ViewDataTransfer( { files: [ fileMock ], types: [ 'Files' ], getData: () => '' } );
+		editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'block' );
+		_setModelData( model, '<codeBlock>[]</codeBlock><paragraph>after</paragraph>' );
+
+		fireExternalFileDrop( dataTransfer, doc.getRoot().getChild( 0 ) );
+
+		const id = fileRepository.getLoader( fileMock ).id;
+		expect( _getModelData( model ) ).toBe(
+			`[<imageBlock uploadId="${ id }" uploadStatus="reading"></imageBlock>]<codeBlock></codeBlock><paragraph>after</paragraph>`
+		);
+	} );
+
+	function fireExternalFileDrop( dataTransfer, modelElement ) {
+		const targetRange = model.createRange( model.createPositionAt( modelElement, 0 ) );
+		const targetViewRange = editor.editing.mapper.toViewRange( targetRange );
+		const targetViewElement = editor.editing.mapper.toViewElement( modelElement );
+		const domEvent = { clientX: 0, clientY: 0 };
+
+		viewDocument.fire( 'dragover', {
+			target: targetViewElement,
+			dropRange: targetViewRange,
+			dataTransfer,
+			domEvent,
+			preventDefault() {},
+			stopPropagation() {}
+		} );
+
+		viewDocument.fire( 'drop', {
+			target: targetViewElement,
+			dropRange: targetViewRange,
+			dataTransfer,
+			domEvent,
+			preventDefault() {},
+			stopPropagation() {}
+		} );
+	}
 } );
