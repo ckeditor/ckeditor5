@@ -5,13 +5,14 @@
 
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
 import { ArticlePluginSet } from '@ckeditor/ckeditor5-core/tests/_utils/articlepluginset.js';
+import { TodoList } from '@ckeditor/ckeditor5-list';
 import { BalloonToolbar } from '../../src/toolbar/balloon/balloontoolbar.js';
 
 ClassicEditor
 	.create( {
 		attachTo: document.querySelector( '#editor' ) as HTMLElement,
 		image: { toolbar: [ 'toggleImageCaption', 'imageTextAlternative' ] },
-		plugins: [ ArticlePluginSet, BalloonToolbar ],
+		plugins: [ ArticlePluginSet, TodoList, BalloonToolbar ],
 		toolbar: [ 'bold', 'italic', 'link', 'undo', 'redo' ],
 		balloonToolbar: [ 'bold', 'italic', 'link' ]
 	} )

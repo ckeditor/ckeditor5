@@ -33,7 +33,8 @@ import {
 	Observer,
 	type ModelDocumentSelection,
 	type ModelDocumentSelectionChangeRangeEvent,
-	type ModelSchema
+	type ModelSchema,
+	type ViewRange
 } from '@ckeditor/ckeditor5-engine';
 
 import { debounce } from 'es-toolkit/compat';
@@ -329,22 +330,26 @@ export class BalloonToolbar extends Plugin {
 			// computed and hence, the target is defined as a function instead of a static value.
 			// https://github.com/ckeditor/ckeditor5-ui/issues/195
 			target: () => {
-				const range = isBackward ? viewSelection.getFirstRange() : viewSelection.getLastRange();
-				const rangeRects = Rect.getDomRangeRects( view.domConverter.viewRangeToDom( range! ) );
-
-				// Select the proper range rect depending on the direction of the selection.
 				if ( isBackward ) {
-					return rangeRects[ 0 ];
-				} else {
-					// Ditch the zero-width "orphan" rect in the next line for the forward selection if there's
-					// another one preceding it. It is not rendered as a selection by the web browser anyway.
-					// https://github.com/ckeditor/ckeditor5-ui/issues/308
-					if ( rangeRects.length > 1 && rangeRects[ rangeRects.length - 1 ].width === 0 ) {
-						rangeRects.pop();
-					}
-
-					return rangeRects[ rangeRects.length - 1 ];
+					return Rect.getDomRangeRects( view.domConverter.viewRangeToDom( viewSelection.getFirstRange()! ) )[ 0 ];
 				}
+
+				// Unless the range end is moved, the target is the view selection, as it can differ from the mapped
+				// model selection, for example, for a selected table cell or widget.
+				const rangeBeforeNextBlocks = getRangeBeforeNextBlocks( editor );
+				const range = rangeBeforeNextBlocks || viewSelection.getLastRange()!;
+				const rangeRects = Rect.getDomRangeRects( view.domConverter.viewRangeToDom( range ) );
+
+				// Ditch the zero-width "orphan" rect in the next line for the forward selection if there's
+				// another one preceding it. It is not rendered as a selection by the web browser anyway.
+				// https://github.com/ckeditor/ckeditor5-ui/issues/308
+				// A range whose end was moved has no such rect, and its last zero-width rect is not an orphan,
+				// for example, it is an empty last line of the selected block after a soft break.
+				if ( !rangeBeforeNextBlocks && rangeRects.length > 1 && rangeRects[ rangeRects.length - 1 ].width === 0 ) {
+					rangeRects.pop();
+				}
+
+				return rangeRects[ rangeRects.length - 1 ];
 			},
 			positions: this._getBalloonPositions( isBackward )
 		};
@@ -435,6 +440,27 @@ function selectionContainsOnlyMultipleSelectables( selection: ModelDocumentSelec
 
 		return element && schema.isSelectable( element );
 	} );
+}
+
+/**
+ * Returns the view range of the last range of the model selection, with its end moved back out of the elements that
+ * the range only enters at their start, or `null` when the end does not move or would not be after the range start. For example, for
+ * `<paragraph>[foo</paragraph><heading1>]bar</heading1>` it is the view range of `<paragraph>[foo</paragraph>]<heading1>bar</heading1>`.
+ *
+ * The view of the next block can start with an element, for example, formatted text, a bookmark or a to-do list checkbox.
+ * Browsers can include its boxes in the client rects of a range that ends at the start of that block, which would attach
+ * the balloon below that block.
+ */
+function getRangeBeforeNextBlocks( editor: Editor ): ViewRange | null {
+	const model = editor.model;
+	const range = model.document.selection.getLastRange()!;
+	const end = range.end.getLastMatchingPosition( ( { type } ) => type == 'elementStart', { direction: 'backward' } );
+
+	if ( end.isEqual( range.end ) || !end.isAfter( range.start ) ) {
+		return null;
+	}
+
+	return editor.editing.mapper.toViewRange( model.createRange( range.start, end ) );
 }
 
 /**

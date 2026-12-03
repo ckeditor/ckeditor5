@@ -16,7 +16,10 @@ import { Plugin } from '@ckeditor/ckeditor5-core';
 import { Bold, Italic, Underline } from '@ckeditor/ckeditor5-basic-styles';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { HorizontalLine } from '@ckeditor/ckeditor5-horizontal-line';
-import { TableEditing } from '@ckeditor/ckeditor5-table';
+import { TodoList } from '@ckeditor/ckeditor5-list';
+import { TableEditing, TableSelection } from '@ckeditor/ckeditor5-table';
+import { BlockQuote } from '@ckeditor/ckeditor5-block-quote';
+import { ShiftEnter } from '@ckeditor/ckeditor5-enter';
 import { MultiRootEditor } from '@ckeditor/ckeditor5-editor-multi-root';
 
 import { _setModelData, _stringifyView } from '@ckeditor/ckeditor5-engine';
@@ -51,7 +54,9 @@ describe( 'BalloonToolbar', () => {
 
 		return ClassicTestEditor
 			.create( editorElement, {
-				plugins: [ Paragraph, Bold, Italic, BalloonToolbar, HorizontalLine, TableEditing ],
+				plugins: [
+					Paragraph, Bold, Italic, BalloonToolbar, HorizontalLine, TableEditing, TableSelection, TodoList, BlockQuote, ShiftEnter
+				],
 				balloonToolbar: [ 'bold', 'italic' ]
 			} )
 			.then( newEditor => {
@@ -349,6 +354,157 @@ describe( 'BalloonToolbar', () => {
 
 			balloonToolbar.show();
 			expect( balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target() ).toEqual( forwardSelectionRect );
+		} );
+
+		it( 'should end the target range before the next block for the forward selection that ends at its start', () => {
+			_setModelData( model, '<paragraph>[bar</paragraph><paragraph>]biz</paragraph>' );
+
+			balloonToolbar.show();
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+
+			expect( _stringifyView( targetViewRange.root, targetViewRange, { ignoreRoot: true } ) ).toBe( '<p>{bar</p>]<p>biz</p>' );
+		} );
+
+		it( 'should end the target range before the next block that starts with an element for the forward selection', () => {
+			_setModelData( model, '<paragraph>[bar</paragraph><paragraph><$text italic="true">]biz</$text></paragraph>' );
+
+			balloonToolbar.show();
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+
+			expect( _stringifyView( targetViewRange.root, targetViewRange, { ignoreRoot: true } ) )
+				.toBe( '<p>{bar</p>]<p><i>biz</i></p>' );
+		} );
+
+		it( 'should end the target range before all the blocks it only enters at their start for the forward selection', () => {
+			_setModelData( model, '<paragraph>[bar</paragraph><blockQuote><paragraph>]biz</paragraph></blockQuote>' );
+
+			balloonToolbar.show();
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+
+			expect( _stringifyView( targetViewRange.root, targetViewRange, { ignoreRoot: true } ) )
+				.toBe( '<p>{bar</p>]<blockquote><p>biz</p></blockquote>' );
+		} );
+
+		it( 'should keep the end of the forward selection that ends after an element', () => {
+			_setModelData( model, '<paragraph>[bar</paragraph><horizontalLine></horizontalLine>]' );
+
+			balloonToolbar.show();
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+
+			expect( targetViewRange.end.isEqual( editingView.createPositionAt( editingView.document.getRoot(), 2 ) ) ).toBe( true );
+		} );
+
+		it( 'should use the collapsed view selection as the target range for the collapsed selection at the start of a block', () => {
+			_setModelData( model, '<paragraph>bar</paragraph><paragraph>[]biz</paragraph>' );
+
+			balloonToolbar.show( true );
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+
+			expect( targetViewRange.isEqual( editingView.document.selection.getFirstRange() ) ).toBe( true );
+		} );
+
+		it( 'should use the view selection as the target range for the selection that ends at the start of an inline element', () => {
+			model.schema.register( 'inlineElement', {
+				allowWhere: '$text', allowChildren: '$text', allowAttributesOf: '$text', isInline: true
+			} );
+			editor.conversion.elementToElement( { model: 'inlineElement', view: 'span' } );
+
+			_setModelData( model, '<paragraph>[<inlineElement>]foo</inlineElement> bar</paragraph>' );
+
+			balloonToolbar.show();
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+
+			expect( targetViewRange.isEqual( editingView.document.selection.getLastRange() ) ).toBe( true );
+		} );
+
+		it( 'should use the collapsed view selection in the selected table cell as the target range', () => {
+			_setModelData( model,
+				'<table><tableRow><tableCell><paragraph>foo</paragraph><paragraph>bar</paragraph></tableCell></tableRow></table>'
+			);
+
+			const tableCell = model.document.getRoot().getNodeByPath( [ 0, 0, 0 ] );
+
+			editor.plugins.get( TableSelection ).setCellSelection( tableCell, tableCell );
+			balloonToolbar.show();
+			balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+
+			const { mock: { calls: viewRangeCalls } } = editingView.domConverter.viewRangeToDom;
+			const targetViewRange = viewRangeCalls[ viewRangeCalls.length - 1 ][ 0 ];
+			const viewTableCell = editor.editing.mapper.toViewElement( tableCell );
+
+			expect( targetViewRange.isCollapsed ).toBe( true );
+			expect( targetViewRange.start.isEqual( editingView.createPositionAt( viewTableCell, 0 ) ) ).toBe( true );
+		} );
+
+		describe( 'with the rects of the target range', () => {
+			beforeEach( () => {
+				editingView.domConverter.viewRangeToDom.mockRestore();
+
+				// The DOM root is the source element hidden by the editor UI, and the view root keeps its `display: none`.
+				editingView.change( writer => writer.removeStyle( 'display', editingView.document.getRoot() ) );
+			} );
+
+			it( 'should attach the #_balloon to the selected block for the forward selection that ends at a to-do list item start', () => {
+				_setModelData( model,
+					'<paragraph>[bar</paragraph>' +
+					'<paragraph listIndent="0" listItemId="a" listType="todo">]biz</paragraph>'
+				);
+
+				balloonToolbar.show();
+
+				const targetRect = balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+				const paragraphRect = new Rect( editingView.domConverter.mapViewToDom( editingView.document.getRoot().getChild( 0 ) ) );
+
+				expect( targetRect.bottom ).toBeLessThanOrEqual( paragraphRect.bottom );
+			} );
+
+			it( 'should attach the #_balloon to the selected to-do list item for the forward selection that ends at the next one', () => {
+				_setModelData( model,
+					'<paragraph listIndent="0" listItemId="a" listType="todo">[bar</paragraph>' +
+					'<paragraph listIndent="0" listItemId="b" listType="todo">]biz</paragraph>'
+				);
+
+				balloonToolbar.show();
+
+				const targetRect = balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+				const viewList = editingView.document.getRoot().getChild( 0 );
+				const firstItemRect = new Rect( editingView.domConverter.mapViewToDom( viewList.getChild( 0 ) ) );
+
+				expect( targetRect.bottom ).toBeLessThanOrEqual( firstItemRect.bottom );
+			} );
+
+			it( 'should attach the #_balloon to the empty last line of the block for the selection that ends at a block start', () => {
+				_setModelData( model, '<paragraph>[bar<softBreak></softBreak></paragraph><paragraph>]biz</paragraph>' );
+
+				balloonToolbar.show();
+
+				const targetRect = balloonAddSpy.mock.calls[ 0 ][ 0 ].position.target();
+				const domParagraph = editingView.domConverter.mapViewToDom( editingView.document.getRoot().getChild( 0 ) );
+				const firstLineRange = document.createRange();
+
+				firstLineRange.selectNodeContents( domParagraph.firstChild );
+
+				expect( targetRect.top ).toBeGreaterThanOrEqual( new Rect( firstLineRange ).bottom );
+				expect( targetRect.bottom ).toBeLessThanOrEqual( new Rect( domParagraph ).bottom );
+			} );
 		} );
 
 		it( 'should add #toolbarView to the #_balloon and attach the #_balloon to the selection for the backward selection', () => {

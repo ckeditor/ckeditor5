@@ -19,6 +19,22 @@
 				<li>
 					Toolbar should not display when selection is placed in the first block element.
 				</li>
+				<li>
+					Triple-click the paragraph above the "Heading that starts with italic text" heading, also in Firefox.
+					The toolbar should appear right below the selected paragraph, not below the heading.
+				</li>
+				<li>
+					Triple-click the paragraph above the to-do list. The toolbar should appear right below the selected paragraph,
+					not below the first to-do list item.
+				</li>
+				<li>
+					Triple-click the paragraph that ends with an empty line. The toolbar should appear below the empty line,
+					not at the end of the first line.
+				</li>
+				<li>
+					Click in "Cell A, line one." and Shift+click in "Cell A, line two." to select the whole cell.
+					The toolbar should appear below the cell, at its left edge.
+				</li>
 			</ol>
 		</ck-manual-header>
 
@@ -27,6 +43,23 @@
 			<p><em>This</em> is a <strong>first line</strong> of text.</p>
 			<p><em>This</em> is a <strong>second line</strong> of text.</p>
 			<p><em>This</em> is the <strong>end</strong> of text.</p>
+			<p>Triple-click this paragraph. It is followed by a heading that starts with italic text.</p>
+			<h2><em>Heading</em> that starts with italic text</h2>
+			<p>Triple-click this paragraph. It is followed by a to-do list.</p>
+			<ul class="todo-list">
+				<li><label class="todo-list__label"><input type="checkbox" disabled><span class="todo-list__label__description">A to-do list item.</span></label></li>
+			</ul>
+			<p>Triple-click this paragraph. It ends with an empty line.<br></p>
+			<p>A paragraph after the empty line.</p>
+			<figure class="table">
+				<table>
+					<tbody>
+						<tr><td><p>Cell A, line one.</p><p>Cell A, line two.</p></td><td>Cell B</td></tr>
+						<tr><td>Cell C</td><td>Cell D</td></tr>
+					</tbody>
+				</table>
+			</figure>
+			<p>The last paragraph.</p>
 		</div>
 
 		<style>
