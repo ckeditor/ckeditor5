@@ -1,19 +1,14 @@
 <style>
-	.doc.live-snippet {
-		margin: var(--spacing-7) 0 !important;
-		min-height: auto !important;
-		width: 100% !important;
-	}
-	.ui-balloon {
-		margin: 4em 0px 0.8em 0px;
-		text-align: center;
-	}
-	.ui-snippet-hidden {
-		display: none;
-	}
 	.ck.ck-balloon-panel {
 		z-index: var(--z-index-live-snippet);
 	}
+
+	/* Keeps the hover background of the button inside the rounded corners of the balloon. */
+	.ck.ck-balloon-panel.ui-balloon-panel {
+		padding: var(--ck-spacing-padding-tight);
+	}
 </style>
 
-<div class="ui-snippet ui-balloon">A balloon with a button inside.</div>
+<div class="ui-snippet ui-canvas ui-canvas_balloon no-transform">
+	<div class="ui-balloon">A balloon with a button inside.</div>
+</div>

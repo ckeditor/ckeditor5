@@ -3,9 +3,8 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { SwitchButtonView, ToolbarView, Locale } from 'ckeditor5';
-
-const locale = new Locale();
+import { SwitchButtonView } from 'ckeditor5';
+import './ui-canvas.css';
 
 const switchButton = new SwitchButtonView();
 switchButton.set( {
@@ -15,8 +14,6 @@ switchButton.set( {
 } );
 switchButton.on( 'execute', () => ( switchButton.isOn = !switchButton.isOn ) );
 
-const toolbarSwitch = new ToolbarView( locale );
-toolbarSwitch.items.add( switchButton );
-toolbarSwitch.render();
+switchButton.render();
 
-document.querySelector( '.ui-switch' ).append( toolbarSwitch.element );
+document.querySelector( '.ui-switch' ).append( switchButton.element );

@@ -1,0 +1,64 @@
+/*
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+/*
+ * Every icon of `@ckeditor/ckeditor5-icons` in one grid. The grid is its own frame, so the demo does not sit on the canvas
+ * of the other demos. The demo element also has the `no-transform` class of the documentation theme, so the grid stays
+ * in the text column.
+ */
+.ui-icon-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+	gap: var(--spacing-1);
+	margin: var(--spacing-7) 0;
+	padding: var(--spacing-1);
+	border: 1px solid var(--color-gray-500);
+	border-radius: var(--radius-2);
+	background: var(--color-gray-100);
+}
+
+.ui-icon-grid__cell {
+	position: relative;
+	display: grid;
+	place-items: center;
+	height: 40px;
+	border-radius: var(--radius-1-5);
+	color: var(--color-secondary-700);
+	transition: background-color 0.1s, color 0.1s;
+}
+
+/* 20px icons. The icons with their own `fill`, such as the warning, keep their colors, because the theme colors only the
+   paths without it. */
+.ui-icon-grid__cell .ck.ck-icon {
+	width: 20px;
+	height: 20px;
+}
+
+.ui-icon-grid__cell:hover {
+	background: var(--color-primary-100);
+	color: var(--color-primary-500);
+}
+
+.ui-icon-grid__tooltip {
+	position: absolute;
+	z-index: 5;
+	bottom: calc(100% + 6px);
+	left: 50%;
+	padding: 6px 8px;
+	border-radius: var(--radius-1);
+	background: var(--color-secondary-800);
+	color: var(--color-gray-100);
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+	/* The demo script sets the shift for a cell at an edge of the grid, so the tooltip stays inside it. */
+	transform: translateX(calc(-50% + var(--ui-icon-grid-tooltip-shift, 0px)));
+	pointer-events: none;
+}
+
+/* A hidden tooltip must not take space, or the tooltips of the cells at the edges would widen the page. */
+.ui-icon-grid__cell:not(:hover) .ui-icon-grid__tooltip {
+	display: none;
+}

@@ -8,6 +8,7 @@ import {
 	attachTourBalloon,
 	findToolbarItem
 } from '@snippets/index.js';
+import './ui-canvas.css';
 
 class MinimalisticModal extends Plugin {
 	get requires() {

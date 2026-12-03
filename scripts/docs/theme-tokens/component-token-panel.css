@@ -1,0 +1,475 @@
+/**
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+/*
+ * The styles of the theme token panels in the UI components guide. `panels/assets.cjs` inlines them once per page.
+ * The colors come from the documentation theme, with fallbacks for a page without it.
+ */
+
+.ck-token-panel {
+	--ck-token-panel-border: var(--color-gray-500, hsl(210 3% 85%));
+	--ck-token-panel-divider: var(--color-gray-400, hsl(210 5% 91%));
+	--ck-token-panel-subtle: var(--color-gray-200, hsl(210 17% 99%));
+	--ck-token-panel-text: var(--color-text-primary, hsl(220 100% 5%));
+	--ck-token-panel-muted: var(--color-text-secondary, hsl(214 4% 36%));
+	--ck-token-panel-accent: var(--color-primary-500, hsl(263 59% 52%));
+	--ck-token-panel-accent-strong: var(--color-primary-600, hsl(263 59% 40%));
+	--ck-token-panel-accent-tint: var(--color-primary-100, hsl(263 48% 95%));
+	--ck-token-panel-accent-line: var(--color-primary-300, hsl(262 51% 80%));
+	--ck-token-panel-focus: 0 0 0 0.2rem color-mix(in srgb, var(--ck-token-panel-accent) 20%, transparent);
+	--ck-token-panel-mono: var(--font-family-monospace, monospace);
+	--ck-token-panel-value-width: 260px;
+
+	margin: var(--spacing-4, 16px) 0 var(--spacing-7, 28px);
+	border: 1px solid var(--ck-token-panel-border);
+	border-radius: var(--radius-2, 8px);
+	background: var(--color-gray-100, hsl(0 0% 100%));
+}
+
+/* Text for screen readers and for the Markdown version of the page, such as the "Default value:" label of a row, and the
+live region that announces a copied token name. */
+.ck-token-panel__sep,
+.ck-token-panel-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+.ck-token-panel__summary {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-3, 12px);
+	padding: var(--spacing-3, 12px) var(--spacing-4, 16px);
+	border-radius: calc(var(--radius-2, 8px) - 1px);
+	color: var(--ck-token-panel-text);
+	font-weight: 500;
+	list-style: none;
+	cursor: pointer;
+	transition: background-color 0.1s;
+}
+
+.ck-token-panel__summary::-webkit-details-marker {
+	display: none;
+}
+
+.ck-token-panel__summary:hover {
+	background: var(--ck-token-panel-subtle);
+}
+
+/* The transparent outline shows only in forced-colors mode, which drops the box shadow and paints the outline. */
+.ck-token-panel__summary:focus-visible {
+	outline: 2px solid transparent;
+	outline-offset: -2px;
+	box-shadow: var(--ck-token-panel-focus);
+}
+
+.ck-token-panel[open] > .ck-token-panel__summary {
+	border-bottom: 1px solid var(--ck-token-panel-divider);
+	border-radius: calc(var(--radius-2, 8px) - 1px) calc(var(--radius-2, 8px) - 1px) 0 0;
+}
+
+.ck-token-panel__title {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2, 8px);
+}
+
+.ck-token-panel__summary:hover .ck-token-panel__title {
+	color: var(--ck-token-panel-accent);
+}
+
+.ck-token-panel__icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	color: var(--ck-token-panel-accent);
+}
+
+.ck-token-panel__scope {
+	padding: 0;
+	background: none;
+	color: var(--ck-token-panel-muted);
+	font: 400 13px var(--ck-token-panel-mono);
+}
+
+.ck-token-panel__count {
+	padding: 4px 8px;
+	border-radius: var(--radius-full, 9999px);
+	background: var(--ck-token-panel-accent-tint);
+	color: var(--ck-token-panel-accent-strong);
+	font-size: 12px;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.ck-token-panel__dots {
+	display: flex;
+	margin-left: auto;
+	padding-left: var(--spacing-2, 8px);
+}
+
+.ck-token-panel__dots i {
+	width: 14px;
+	height: 14px;
+	margin-left: -4px;
+	border: 2px solid var(--color-gray-100, hsl(0 0% 100%));
+	border-radius: 50%;
+	box-shadow: 0 0 0 1px hsl(220 100% 5% / 14%);
+}
+
+.ck-token-panel__chevron {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin-left: auto;
+	color: var(--ck-token-panel-muted);
+	transition: transform 0.15s ease;
+}
+
+.ck-token-panel__dots + .ck-token-panel__chevron {
+	margin-left: 0;
+}
+
+.ck-token-panel[open] .ck-token-panel__chevron {
+	transform: rotate(180deg);
+}
+
+.ck-token-panel__header,
+.ck-token-panel__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) var(--ck-token-panel-value-width);
+	column-gap: var(--spacing-6, 24px);
+	padding: var(--spacing-3, 12px) var(--spacing-4, 16px);
+}
+
+.ck-token-panel__header {
+	padding-block: var(--spacing-2, 8px);
+	border-bottom: 1px solid var(--ck-token-panel-divider);
+	background: var(--ck-token-panel-subtle);
+	color: var(--ck-token-panel-muted);
+	font-size: 12px;
+	font-weight: 500;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.ck-token-panel__row {
+	align-items: start;
+	scroll-margin-top: 120px;
+}
+
+.ck-token-panel__row + .ck-token-panel__row {
+	border-top: 1px solid var(--ck-token-panel-divider);
+}
+
+.ck-token-panel__row:hover {
+	background: var(--ck-token-panel-subtle);
+}
+
+.ck-token-panel__row:target {
+	background: var(--color-warning-100, hsl(37 100% 96%));
+}
+
+.ck-token-panel__token,
+.ck-token-panel__value {
+	min-width: 0;
+	margin: 0;
+}
+
+/* The head stays on one line, so the hidden actions never wrap into an empty line. A long name wraps instead. */
+.ck-token-panel__head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+
+.ck-token-panel__name {
+	min-width: 0;
+	padding: 0;
+	background: none;
+	color: var(--ck-token-panel-accent-strong);
+	font: 500 14px/1.45 var(--ck-token-panel-mono);
+	overflow-wrap: anywhere;
+}
+
+.ck-token-panel__state {
+	flex: none;
+	padding: 3px 7px;
+	border: 1px solid var(--ck-token-panel-border);
+	border-radius: var(--radius-full, 9999px);
+	color: var(--ck-token-panel-muted);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1;
+	white-space: nowrap;
+}
+
+.ck-token-panel__action {
+	flex: none;
+	display: inline-grid;
+	place-items: center;
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-1, 4px);
+	background: none;
+	color: var(--color-gray-700, hsl(180 0% 59%));
+	text-decoration: none;
+	cursor: pointer;
+	opacity: 0;
+	transition: opacity 0.1s;
+}
+
+.ck-token-panel__action svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* The actions show on a hovered row, and on their own when focused or right after a copy. */
+.ck-token-panel__row:hover .ck-token-panel__action,
+.ck-token-panel__row .ck-token-panel__action:focus-visible,
+.ck-token-panel__row .ck-token-panel__action_copied {
+	opacity: 1;
+}
+
+.ck-token-panel__row .ck-token-panel__action:hover {
+	background: var(--ck-token-panel-accent-tint);
+	color: var(--ck-token-panel-accent);
+}
+
+/* The transparent outline shows only in forced-colors mode, like the one of the panel header. */
+.ck-token-panel__row .ck-token-panel__action:focus-visible {
+	outline: 2px solid transparent;
+	box-shadow: var(--ck-token-panel-focus);
+}
+
+.ck-token-panel__row .ck-token-panel__action_copied {
+	color: var(--color-success-500, hsl(136 51% 43%));
+}
+
+.ck-token-panel__description {
+	display: block;
+	margin-top: 2px;
+	color: var(--ck-token-panel-muted);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.ck-token-panel__value {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+}
+
+.ck-token-panel__resolved {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2, 8px);
+	max-width: 100%;
+}
+
+.ck-token-panel__resolved code {
+	overflow: hidden;
+	padding: 0;
+	background: none;
+	color: var(--ck-token-panel-text);
+	font: 400 13px/20px var(--ck-token-panel-mono);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ck-token-panel__unset {
+	color: var(--ck-token-panel-muted);
+	font-size: 14px;
+}
+
+.ck-token-panel__source {
+	color: var(--ck-token-panel-muted);
+	font-size: 12px;
+	line-height: 18px;
+}
+
+.ck-token-panel__source code,
+.ck-token-panel__note code {
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--ck-token-panel-mono);
+	font-size: inherit;
+	overflow-wrap: anywhere;
+}
+
+.ck-token-panel__link {
+	color: var(--ck-token-panel-accent);
+	text-decoration: underline;
+	text-decoration-color: var(--ck-token-panel-accent-line);
+	text-underline-offset: 2px;
+}
+
+.ck-token-panel__link:hover {
+	text-decoration-color: var(--ck-token-panel-accent);
+}
+
+.ck-token-panel__link code {
+	color: inherit;
+}
+
+.ck-token-panel__swatch {
+	position: relative;
+	flex: none;
+	width: 16px;
+	height: 16px;
+	overflow: hidden;
+	border-radius: var(--radius-1, 4px);
+	background: repeating-conic-gradient(hsl(0 0% 90%) 0 25%, hsl(0 0% 100%) 0 50%) 0 0 / 8px 8px;
+}
+
+.ck-token-panel__swatch i {
+	position: absolute;
+	inset: 0;
+	border-radius: inherit;
+	box-shadow: inset 0 0 0 1px hsl(220 100% 5% / 15%);
+}
+
+.ck-token-panel__bar {
+	flex: none;
+	min-width: 2px;
+	max-width: 72px;
+	height: 8px;
+	border-radius: 2px;
+	background: var(--ck-token-panel-accent);
+}
+
+.ck-token-panel__corner {
+	flex: none;
+	width: 14px;
+	height: 14px;
+	border: 2px solid var(--ck-token-panel-accent);
+	border-bottom: 0;
+	border-left: 0;
+}
+
+.ck-token-panel__note,
+.ck-token-panel__footer {
+	margin: 0;
+	padding: 10px var(--spacing-4, 16px);
+	border-top: 1px solid var(--ck-token-panel-divider);
+	color: var(--ck-token-panel-muted);
+	font-size: 13px;
+}
+
+.ck-token-panel__footer {
+	border-radius: 0 0 calc(var(--radius-2, 8px) - 1px) calc(var(--radius-2, 8px) - 1px);
+	background: var(--ck-token-panel-subtle);
+}
+
+/* The popover that a source link opens, with the chain of the token. The page script creates it. */
+.ck-token-panel-popover {
+	position: absolute;
+	z-index: 150;
+	width: min(340px, calc(100vw - 16px));
+	padding: 14px var(--spacing-4, 16px);
+	border: 1px solid var(--color-gray-500, hsl(210 3% 85%));
+	border-radius: var(--radius-2, 8px);
+	background: var(--color-gray-100, hsl(0 0% 100%));
+	box-shadow: 0 0 4px hsl(0 0% 0% / 12%), 0 12px 28px -10px hsl(220 100% 5% / 25%);
+	font-size: 13px;
+}
+
+/* The popover takes the focus when it opens, so a screen reader reads it. Its border already shows where it is. */
+.ck-token-panel-popover:focus {
+	outline: 0;
+}
+
+.ck-token-panel-popover__title {
+	margin: 0 0 6px;
+	color: var(--color-text-secondary, hsl(214 4% 36%));
+	font-size: 12px;
+	font-weight: 500;
+}
+
+.ck-token-panel-popover__chain {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.ck-token-panel-popover__chain li {
+	position: relative;
+	margin: 0;
+	padding: 3px 0 3px 18px;
+	color: var(--color-text-secondary, hsl(214 4% 36%));
+	font: 400 12px/18px var(--font-family-monospace, monospace);
+	overflow-wrap: anywhere;
+}
+
+.ck-token-panel-popover__chain li::before {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: 5px;
+	border-left: 1px solid var(--color-gray-500, hsl(210 3% 85%));
+	content: "";
+}
+
+.ck-token-panel-popover__chain li::after {
+	position: absolute;
+	top: 9px;
+	left: 2px;
+	width: 7px;
+	height: 7px;
+	box-sizing: border-box;
+	border: 1px solid var(--color-primary-400, hsl(261 47% 66%));
+	border-radius: 50%;
+	background: var(--color-gray-100, hsl(0 0% 100%));
+	content: "";
+}
+
+.ck-token-panel-popover__chain li:first-child::before {
+	top: 12px;
+}
+
+.ck-token-panel-popover__chain li:last-child::before {
+	bottom: calc(100% - 12px);
+}
+
+.ck-token-panel-popover__chain li:last-child {
+	display: flex;
+	align-items: center;
+	gap: var(--spacing-2, 8px);
+	color: var(--color-text-primary, hsl(220 100% 5%));
+}
+
+.ck-token-panel-popover__link {
+	display: inline-block;
+	margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+	.ck-token-panel__header {
+		display: none;
+	}
+
+	.ck-token-panel__row {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: var(--spacing-2, 8px);
+	}
+
+	.ck-token-panel__dots {
+		display: none;
+	}
+}
+
+/* A device without hover, such as a phone or a tablet of any width, always shows the actions. */
+@media (hover: none) {
+	.ck-token-panel__row .ck-token-panel__action {
+		opacity: 1;
+	}
+}

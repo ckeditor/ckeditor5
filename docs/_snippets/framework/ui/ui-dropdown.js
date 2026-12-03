@@ -6,7 +6,6 @@
 import {
 	ButtonView,
 	SplitButtonView,
-	ToolbarView,
 	addListToDropdown,
 	addToolbarToDropdown,
 	createDropdown,
@@ -16,6 +15,7 @@ import {
 	Collection,
 	Locale
 } from 'ckeditor5';
+import './ui-canvas.css';
 
 const locale = new Locale();
 
@@ -69,8 +69,4 @@ splitButtonDropdown.render();
 
 const dropdowns = [ listDropdown, toolbarDropdown, splitButtonDropdown ];
 
-const toolbar = new ToolbarView( locale );
-dropdowns.forEach( dropdown => toolbar.items.add( dropdown ) );
-toolbar.render();
-
-document.querySelector( '.ui-dropdown' ).append( toolbar.element );
+document.querySelector( '.ui-dropdown' ).append( ...dropdowns.map( dropdown => dropdown.element ) );

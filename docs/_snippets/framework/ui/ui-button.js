@@ -7,13 +7,11 @@ import {
 	ClassicEditor,
 	Essentials,
 	IconCheck,
+	IconCancel,
 	ButtonView,
-	ToolbarView,
-	TooltipManager,
-	Locale
+	TooltipManager
 } from 'ckeditor5';
-
-const locale = new Locale();
+import './ui-canvas.css';
 
 const actionButton = new ButtonView();
 actionButton.set( {
@@ -23,13 +21,48 @@ actionButton.set( {
 } );
 actionButton.render();
 
-const roundedButton = new ButtonView();
-roundedButton.set( {
-	label: 'Rounded button',
-	withText: true,
-	class: 'ck-rounded-corners'
+const cancelButton = new ButtonView();
+cancelButton.set( {
+	label: 'Cancel',
+	withText: false,
+	icon: IconCancel,
+	class: 'ck-button-cancel',
+	tooltip: true
 } );
-roundedButton.render();
+cancelButton.render();
+
+const outlineButton = new ButtonView();
+outlineButton.set( {
+	label: 'Outline button',
+	withText: true,
+	class: 'ck-button_outline'
+} );
+outlineButton.render();
+
+const surfaceButton = new ButtonView();
+surfaceButton.set( {
+	label: 'Surface button',
+	withText: true,
+	isOn: true,
+	class: 'ck-button_surface'
+} );
+surfaceButton.render();
+
+const standardButton = new ButtonView();
+standardButton.set( {
+	label: 'OK',
+	withText: true,
+	class: 'ck-button_standard'
+} );
+standardButton.render();
+
+const smallButton = new ButtonView();
+smallButton.set( {
+	label: 'Small button',
+	withText: true,
+	class: 'ck-button_small'
+} );
+smallButton.render();
 
 const boldButton = new ButtonView();
 boldButton.set( {
@@ -44,7 +77,8 @@ saveButton.set( {
 	label: 'Save',
 	withText: false,
 	icon: IconCheck,
-	class: 'ck-button-save'
+	class: 'ck-button-save',
+	tooltip: true
 } );
 saveButton.render();
 
@@ -66,13 +100,12 @@ tooltipButton.set( {
 } );
 tooltipButton.render();
 
-const buttons = [ actionButton, roundedButton, boldButton, saveButton, keystrokeButton, tooltipButton ];
+const buttons = [
+	actionButton, saveButton, cancelButton, outlineButton, surfaceButton, standardButton, smallButton,
+	boldButton, keystrokeButton, tooltipButton
+];
 
-const toolbarButtons = new ToolbarView( locale );
-buttons.forEach( button => toolbarButtons.items.add( button ) );
-toolbarButtons.render();
-
-document.querySelector( '.ui-button' ).append( toolbarButtons.element );
+document.querySelector( '.ui-button' ).append( ...buttons.map( button => button.element ) );
 
 ClassicEditor
 	.create( {

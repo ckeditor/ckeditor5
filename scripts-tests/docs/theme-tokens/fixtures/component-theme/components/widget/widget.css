@@ -1,0 +1,43 @@
+/**
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+:root,
+:host {
+	--ck-widget-background: var(--ck-color-surface-action);
+	--ck-widget-padding: var(--ck-spacing-sm);
+	--ck-widget-border-radius: var(--ck-radius-control);
+	--ck-widget-gap: 2px 4px;
+	--ck-widget-focus-border-color: var(--ck-color-focus-border);
+	--ck-widget-active-border-color: initial;
+	--ck-widget-text-color: initial;
+	--ck-widget-hover-text-color: initial;
+	--ck-widget-outline: initial;
+	--ck-widget-on-border: initial;
+	--ck-widget-border: 1px solid transparent;
+}
+
+.ck.ck-widget {
+	--_ck-widget-state-border: initial;
+
+	padding: var(--ck-widget-padding);
+	border: var(--_ck-widget-state-border, var(--_ck-widget-context-border, var(--ck-widget-border)));
+	border-radius: var(--ck-widget-border-radius);
+	background: var(--ck-widget-background);
+	color: var(--ck-widget-text-color, var(--_ck-widget-fallback-text-color, inherit));
+	gap: var(--ck-widget-gap);
+	outline: var(--ck-widget-outline, none);
+
+	&:hover {
+		color: var(--ck-widget-hover-text-color, var(--ck-widget-text-color, var(--_ck-widget-fallback-text-color, inherit)));
+	}
+
+	&:active {
+		border-color: var(--ck-widget-active-border-color, var(--ck-widget-focus-border-color));
+	}
+
+	&.ck-on {
+		--_ck-widget-state-border: var(--ck-widget-on-border);
+	}
+}

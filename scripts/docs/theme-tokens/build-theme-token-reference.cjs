@@ -219,6 +219,9 @@ const FILTER =
 		'<p class="ck-token-ref__empty" hidden>No tokens match the filter.</p>' +
 	'</form>';
 
+// The deepest `var()` chain that `resolve()` follows. A longer chain is a cycle in the theme.
+const MAX_RESOLVE_DEPTH = 20;
+
 const COPY_ICON =
 	'<svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">' +
 		'<rect x="5" y="5" width="9" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/>' +
@@ -230,12 +233,15 @@ module.exports = function buildThemeTokenReference() {
 	return createThemeTokenReference( { themePath: THEME_PATH, layers: LAYERS } );
 };
 
-// The helpers are exported for the tests.
+// The helpers are exported for the tests and for the component token panels in `build-component-token-panel.cjs`.
 Object.assign( module.exports, {
 	THEME_PATH,
 	LAYERS,
+	MAX_RESOLVE_DEPTH,
+	COPY_ICON,
 	createThemeTokenReference,
 	collectDeclarations,
+	isTokenSet,
 	resolve,
 	simplifyCalc,
 	evaluateCalc,
@@ -248,7 +254,11 @@ Object.assign( module.exports, {
 	getFollowedTokens,
 	createFollowerIndex,
 	getAllFollowers,
-	splitDescription
+	splitDescription,
+	findClosingParenthesis,
+	findTopLevelComma,
+	getPageAsset,
+	escape
 } );
 
 /**
@@ -798,11 +808,21 @@ function collectDeclarations( themePath ) {
 }
 
 /**
+ * Whether a token has a value in the default theme: it is declared and not `initial`. Otherwise, a `var()` of the token
+ * takes its fallback, as the browser does.
+ */
+function isTokenSet( name, declarations ) {
+	const declared = declarations.get( name );
+
+	return declared !== undefined && declared !== 'initial';
+}
+
+/**
  * Replaces every `var(--name, fallback)` in the value with the declared value of `--name`, or with the fallback when
  * the name is not declared, as the browser does in the default theme.
  */
 function resolve( value, declarations, depth = 0 ) {
-	if ( depth > 20 ) {
+	if ( depth > MAX_RESOLVE_DEPTH ) {
 		return value;
 	}
 
@@ -824,9 +844,8 @@ function resolve( value, declarations, depth = 0 ) {
 		const comma = findTopLevelComma( inner );
 		const name = ( comma === -1 ? inner : inner.slice( 0, comma ) ).trim();
 		const fallback = comma === -1 ? '' : inner.slice( comma + 1 ).trim();
-		const declared = declarations.get( name );
 
-		result += resolve( declared !== undefined && declared !== 'initial' ? declared : fallback, declarations, depth + 1 );
+		result += resolve( isTokenSet( name, declarations ) ? declarations.get( name ) : fallback, declarations, depth + 1 );
 		index = end + 1;
 	}
 
@@ -846,9 +865,8 @@ function getReferencedTokens( value, declarations ) {
 		const inner = value.slice( start + 4, end );
 		const comma = findTopLevelComma( inner );
 		const name = ( comma === -1 ? inner : inner.slice( 0, comma ) ).trim();
-		const declared = declarations.get( name );
 
-		if ( declared !== undefined && declared !== 'initial' ) {
+		if ( isTokenSet( name, declarations ) ) {
 			names.push( name );
 		} else if ( comma !== -1 ) {
 			names.push( ...getReferencedTokens( inner.slice( comma + 1 ), declarations ) );

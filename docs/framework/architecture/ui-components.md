@@ -2,7 +2,7 @@
 category: framework-architecture
 meta-title: UI Components | CKEditor 5 Framework Documentation
 order: 50
-modified_at: 2024-01-03
+modified_at: 2026-11-30
 ---
 
 # UI components
@@ -81,6 +81,12 @@ Two positions describe the placement of the ballon. The first one describes the 
 
 There are two basic buttons in the CKEditor&nbsp;5 UI library: a standard button and a switch. You can instantiate the standard button with the {@link module:ui/button/buttonview~ButtonView `ButtonView`} class. By modifying the passed configuration, you can get different button variants and states. The {@link module:ui/button/buttonlabelview~ButtonLabelView `ButtonLabelView`} class is a default implementation of the button's label. It supports dynamic text via the {@link module:ui/button/buttonlabelview~ButtonLabelView#text `text`} property.
 
+The button variants and states below list the theme tokens that style them. A button token changes only buttons. Most button tokens default to a semantic token, such as {@link framework/theme-token-reference#\-\-ck-color-interactive-primary-surface `--ck-color-interactive-primary-surface`}, which also styles other components, like the primary buttons of dialogs and forms. Override the semantic token to change a role in the whole UI. Learn more in the {@link framework/theme-customization Theme customization} guide.
+
+{@exec ../scripts/docs/theme-tokens/panels/assets.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/button-all.cjs}
+
 ### Action
 
 To get an action button, add the `ck-button-action` class.
@@ -102,26 +108,136 @@ document.getElementById( 'button-action' ).append( actionButton.element );
 ```
 </code-switcher>
 
-### Rounded
+{@exec ../scripts/docs/theme-tokens/panels/button-action.cjs}
 
-To get a rounded button, add the `ck-rounded-corners` class.
+### Save and cancel
+
+To get a button that confirms or cancels a form, add the `ck-button-save` or `ck-button-cancel` class. These classes color the label and the icon.
+
+<code-switcher>
+```js
+import { ButtonView, IconCancel, IconCheck } from 'ckeditor5';
+
+const saveButton = new ButtonView();
+
+saveButton.set( {
+	label: 'Save',
+	withText: false,
+	icon: IconCheck,
+	class: 'ck-button-save',
+	tooltip: true
+} );
+saveButton.render();
+
+const cancelButton = new ButtonView();
+
+cancelButton.set( {
+	label: 'Cancel',
+	withText: false,
+	icon: IconCancel,
+	class: 'ck-button-cancel',
+	tooltip: true
+} );
+cancelButton.render();
+
+document.getElementById( 'button-save-cancel' ).append( saveButton.element, cancelButton.element );
+```
+</code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/button-save-cancel.cjs}
+
+### Outline
+
+To get a button with an accent-colored label and border, add the `ck-button_outline` class. Use it for a secondary action next to an action button.
 
 <code-switcher>
 ```js
 import { ButtonView } from 'ckeditor5';
 
-const roundedButton = new ButtonView();
+const outlineButton = new ButtonView();
 
-roundedButton.set( {
-	label: 'Rounded button',
+outlineButton.set( {
+	label: 'Outline button',
 	withText: true,
-	class: 'ck-rounded-corners'
+	class: 'ck-button_outline'
 } );
-roundedButton.render();
+outlineButton.render();
 
-document.getElementById( 'button-rounded' ).append( roundedButton.element );
+document.getElementById( 'button-outline' ).append( outlineButton.element );
 ```
 </code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/button-outline.cjs}
+
+### Surface
+
+To get a button that takes the canvas color when hovered, focused, pressed, or toggled on, add the `ck-button_surface` class. Use it on a tinted background. A toggled-on surface button also gets an accent border.
+
+<code-switcher>
+```js
+import { ButtonView } from 'ckeditor5';
+
+const surfaceButton = new ButtonView();
+
+surfaceButton.set( {
+	label: 'Surface button',
+	withText: true,
+	isOn: true,
+	class: 'ck-button_surface'
+} );
+surfaceButton.render();
+
+document.getElementById( 'button-surface' ).append( surfaceButton.element );
+```
+</code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/button-surface.cjs}
+
+### Standard
+
+To give a button with a text label a comfortable minimum width, add the `ck-button_standard` class. Forms, dialogs, and balloons use it for their buttons.
+
+<code-switcher>
+```js
+import { ButtonView } from 'ckeditor5';
+
+const standardButton = new ButtonView();
+
+standardButton.set( {
+	label: 'OK',
+	withText: true,
+	class: 'ck-button_standard'
+} );
+standardButton.render();
+
+document.getElementById( 'button-standard' ).append( standardButton.element );
+```
+</code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/button-standard.cjs}
+
+### Small
+
+To get a smaller button, add the `ck-button_small` class. It reduces the font size, the padding, and the minimum width. Its height follows the font size.
+
+<code-switcher>
+```js
+import { ButtonView } from 'ckeditor5';
+
+const smallButton = new ButtonView();
+
+smallButton.set( {
+	label: 'Small button',
+	withText: true,
+	class: 'ck-button_small'
+} );
+smallButton.render();
+
+document.getElementById( 'button-small' ).append( smallButton.element );
+```
+</code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/button-small.cjs}
 
 ### Bold
 
@@ -152,17 +268,17 @@ To get a button with an icon, import it first. Then set the `icon` property on t
 ```js
 import { ButtonView, IconCheck } from 'ckeditor5';
 
-const saveButton = new ButtonView();
+const iconButton = new ButtonView();
 
-saveButton.set( {
-	label: 'Save',
+iconButton.set( {
+	label: 'Check',
 	withText: false,
 	icon: IconCheck,
-	class: 'ck-button-save'
+	tooltip: true
 } );
-saveButton.render();
+iconButton.render();
 
-document.getElementById( 'button-icon' ).append( saveButton.element );
+document.getElementById( 'button-icon' ).append( iconButton.element );
 ```
 </code-switcher>
 
@@ -284,6 +400,8 @@ document.getElementById( 'button-disabled' ).append( disabledButton.element );
 ```
 </code-switcher>
 
+{@exec ../scripts/docs/theme-tokens/panels/button-disabled.cjs}
+
 #### On
 
 Some actions in the editor can constantly be active. To indicate them, you can set the {@link module:ui/button/button~Button#isOn `isOn`} property to `true`.
@@ -300,6 +418,8 @@ onButton.render();
 document.getElementById( 'button-on' ).append( onButton.element );
 ```
 </code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/button-on.cjs}
 
 ## Switch
 

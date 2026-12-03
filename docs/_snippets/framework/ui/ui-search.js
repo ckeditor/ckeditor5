@@ -4,6 +4,7 @@
  */
 
 import { ListView, SearchTextView, Locale } from 'ckeditor5';
+import './ui-canvas.css';
 
 const locale = new Locale();
 

@@ -4,12 +4,14 @@
  */
 
 import { BalloonPanelView, ButtonView } from 'ckeditor5';
+import './ui-canvas.css';
 
 const balloonButton = new ButtonView();
 balloonButton.set( { label: 'Balloon button', withText: true } );
 balloonButton.render();
 
 const balloon = new BalloonPanelView();
+balloon.class = 'ui-balloon-panel';
 balloon.render();
 balloon.content.add( balloonButton );
 

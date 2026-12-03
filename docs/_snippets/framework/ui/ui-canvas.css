@@ -1,0 +1,45 @@
+/*
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+/*
+ * The canvas of every demo in the UI components guide: a bordered box with a light dot grid
+ * and a minimum height, with the components centered on both axes. The demo element also has
+ * the `no-transform` class of the documentation theme, so the canvas stays in the text column.
+ */
+.ui-canvas {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--spacing-3);
+	align-items: center;
+	justify-content: center;
+	min-height: 152px;
+	margin: var(--spacing-7) 0;
+	padding: var(--spacing-8) var(--spacing-6);
+	border: 1px solid var(--color-gray-500);
+	border-radius: var(--radius-2);
+	/* The dots take the border color, so both follow the increased contrast mode of the documentation theme. */
+	background: var(--color-gray-100) radial-gradient(circle, var(--color-gray-500) 1px, transparent 1.2px) 0 0 / 16px 16px;
+}
+
+/* A component that should take the width of the canvas, such as the search field. */
+.ui-canvas_wide > * {
+	flex: 1 1 100%;
+	max-width: 520px;
+}
+
+/*
+ * The balloon is pinned above its target (`northArrowSouth`), outside the flow of the canvas.
+ * The top padding adds the balloon with a single button and the gap to its target (about 48px) to the regular
+ * padding of the canvas.
+ */
+.ui-canvas_balloon {
+	padding-top: calc(var(--spacing-8) + 48px);
+}
+
+/* An editor fills the canvas instead of being centered in it. */
+.ui-canvas_editor {
+	display: block;
+	padding: var(--spacing-6);
+}

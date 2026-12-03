@@ -3,9 +3,8 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { ButtonView, ToolbarView, Locale } from 'ckeditor5';
-
-const locale = new Locale();
+import { ButtonView } from 'ckeditor5';
+import './ui-canvas.css';
 
 const enabledButton = new ButtonView();
 enabledButton.set( {
@@ -29,8 +28,4 @@ onButton.render();
 
 const buttons = [ enabledButton, disabledButton, onButton ];
 
-const toolbarButtonStates = new ToolbarView( locale );
-buttons.forEach( button => toolbarButtonStates.items.add( button ) );
-toolbarButtonStates.render();
-
-document.querySelector( '.ui-button-states' ).append( toolbarButtonStates.element );
+document.querySelector( '.ui-button-states' ).append( ...buttons.map( button => button.element ) );

@@ -5,11 +5,11 @@
 
 import {
 	LabeledFieldView,
-	ToolbarView,
 	createLabeledInputNumber,
 	createLabeledInputText,
 	Locale
 } from 'ckeditor5';
+import './ui-canvas.css';
 
 const locale = new Locale();
 
@@ -23,8 +23,4 @@ numberInput.render();
 
 const inputs = [ textInput, numberInput ];
 
-const toolbarInputs = new ToolbarView( locale );
-inputs.forEach( input => toolbarInputs.items.add( input ) );
-toolbarInputs.render();
-
-document.querySelector( '.ui-input' ).append( toolbarInputs.element );
+document.querySelector( '.ui-input' ).append( ...inputs.map( input => input.element ) );

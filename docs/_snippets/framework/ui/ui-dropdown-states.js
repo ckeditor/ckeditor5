@@ -3,7 +3,8 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { ButtonView, ToolbarView, addToolbarToDropdown, createDropdown, Locale } from 'ckeditor5';
+import { ButtonView, addToolbarToDropdown, createDropdown, Locale } from 'ckeditor5';
+import './ui-canvas.css';
 
 const locale = new Locale();
 
@@ -30,8 +31,4 @@ disabledDropdown.render();
 
 const dropdowns = [ enabledDropdown, disabledDropdown ];
 
-const toolbar = new ToolbarView( locale );
-dropdowns.forEach( dropdown => toolbar.items.add( dropdown ) );
-toolbar.render();
-
-document.querySelector( '.ui-dropdown-states' ).append( toolbar.element );
+document.querySelector( '.ui-dropdown-states' ).append( ...dropdowns.map( dropdown => dropdown.element ) );

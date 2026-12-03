@@ -4,6 +4,7 @@
  */
 
 import { SpinnerView } from 'ckeditor5';
+import './ui-canvas.css';
 
 const spinner = new SpinnerView();
 

@@ -3,11 +3,30 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { IconView, ToolbarView, Locale } from 'ckeditor5';
+import { IconView } from 'ckeditor5';
 import * as icons from 'ckeditor5';
+import './ui-icons.css';
 
-const locale = new Locale();
-const toolbarIcons = new ToolbarView( locale );
+const grid = document.querySelector( '.ui-icons' );
+
+// A tooltip is centered over its cell. For a cell at an edge of the grid, it moves inward to stay inside the grid.
+grid.addEventListener( 'mouseover', event => {
+	const tooltip = event.target.closest( '.ui-icon-grid__cell' )?.querySelector( '.ui-icon-grid__tooltip' );
+
+	if ( !tooltip ) {
+		return;
+	}
+
+	tooltip.style.removeProperty( '--ui-icon-grid-tooltip-shift' );
+
+	const tooltipRect = tooltip.getBoundingClientRect();
+	const gridRect = grid.getBoundingClientRect();
+	const shift = Math.max( gridRect.left - tooltipRect.left, 0 ) || Math.min( gridRect.right - tooltipRect.right, 0 );
+
+	if ( shift ) {
+		tooltip.style.setProperty( '--ui-icon-grid-tooltip-shift', `${ shift }px` );
+	}
+} );
 
 Object
 	.entries( icons )
@@ -18,14 +37,26 @@ Object
 	 * reason, we need to filter out only the icons.
 	 */
 	.filter( ( [ key, value ] ) => key.startsWith( 'Icon' ) && typeof value === 'string' && value.startsWith( '<svg' ) )
-	.forEach( ( [ , value ] ) => {
+	.sort( ( [ a ], [ b ] ) => a.localeCompare( b ) )
+	.forEach( ( [ name, value ] ) => {
 		const icon = new IconView();
 
 		icon.content = value;
 		icon.render();
-		toolbarIcons.items.add( icon );
+
+		// `IconView` hides its SVG from screen readers, so the cell carries the name of the icon. The cell is not
+		// focusable, because clicking an icon does nothing. The tooltip is a visual help for the pointer only.
+		const cell = document.createElement( 'div' );
+		const tooltip = document.createElement( 'span' );
+
+		cell.className = 'ui-icon-grid__cell';
+		cell.setAttribute( 'role', 'img' );
+		cell.setAttribute( 'aria-label', name );
+
+		tooltip.className = 'ui-icon-grid__tooltip';
+		tooltip.setAttribute( 'aria-hidden', 'true' );
+		tooltip.textContent = name;
+
+		cell.append( icon.element, tooltip );
+		grid.append( cell );
 	} );
-
-toolbarIcons.render();
-
-document.querySelector( '.ui-icons' ).append( toolbarIcons.element );

@@ -4,6 +4,7 @@
  */
 
 import { ButtonView, ToolbarSeparatorView, ToolbarView, Locale } from 'ckeditor5';
+import './ui-canvas.css';
 
 const locale = new Locale();
 

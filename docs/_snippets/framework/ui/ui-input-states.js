@@ -3,7 +3,8 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { LabeledFieldView, ToolbarView, createLabeledInputText, Locale } from 'ckeditor5';
+import { LabeledFieldView, createLabeledInputText, Locale } from 'ckeditor5';
+import './ui-canvas.css';
 
 const locale = new Locale();
 
@@ -17,8 +18,4 @@ disabledInput.render();
 
 const inputStates = [ enabledInput, disabledInput ];
 
-const toolbarInputStates = new ToolbarView( locale );
-inputStates.forEach( input => toolbarInputStates.items.add( input ) );
-toolbarInputStates.render();
-
-document.querySelector( '.ui-input-states' ).append( toolbarInputStates.element );
+document.querySelector( '.ui-input-states' ).append( ...inputStates.map( input => input.element ) );

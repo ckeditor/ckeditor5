@@ -1,0 +1,13 @@
+/**
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+:root,
+:host {
+	--ck-color-base-action: hsl(228 63% 56%);
+	--ck-color-surface-action: var(--ck-color-base-action);
+	--ck-color-focus-border: var(--ck-color-base-action);
+	--ck-spacing-sm: 4px;
+	--ck-radius-control: 4px;
+}

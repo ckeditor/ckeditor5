@@ -4,6 +4,7 @@
  */
 
 import { TextareaView } from 'ckeditor5';
+import './ui-canvas.css';
 
 const textarea = new TextareaView();
 
