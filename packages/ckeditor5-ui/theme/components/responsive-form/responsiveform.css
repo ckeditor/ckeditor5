@@ -6,9 +6,16 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of a responsive form. On narrow screens, the form has no padding.
+	 */
 	--ck-responsive-form-padding: var(--ck-spacing-padding-comfortable);
 
 	/* Border */
+	/**
+	 * The divider lines that set the action buttons of a responsive form apart from the fields and from each
+	 * other on narrow screens, and in a vertical form.
+	 */
 	--ck-responsive-form-divider-border: var(--ck-border-divider);
 }
 

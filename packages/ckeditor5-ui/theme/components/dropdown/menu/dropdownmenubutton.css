@@ -6,6 +6,9 @@
 
 :root,
 :host {
+	/**
+	 * The corner radius of a button that opens a nested menu in a dropdown menu.
+	 */
 	--ck-dropdown-menu-button-border-radius: var(--ck-list-item-button-border-radius);
 }
 

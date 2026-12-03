@@ -6,9 +6,12 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The height of a form header, such as the header of a dialog or of a form in a balloon.
+	 */
 	/* One line of the header label + the header's top/bottom padding, so the header is exactly as tall
 	   as its content needs (no centering slack) while staying a real length that dialog height calcs
-	   can subtract. Mirrors the block values in --ck-form-header-padding. Legacy theme sets 3em. */
+	   can subtract. Mirrors the block values in --ck-form-header-padding. Legacy theme sets 3.384em. */
 	--ck-form-header-height: calc(
 		var(--ck-form-header-label-font-size) * var(--ck-line-height-base)
 		+ var(--ck-spacing-padding-comfortable)
@@ -16,21 +19,45 @@
 	);
 
 	/* Spacing */
+	/**
+	 * The top and bottom padding of a form header, for themes that build `--ck-form-header-padding` from it.
+	 * The default theme does not read it, so set `--ck-form-header-padding` instead.
+	 */
 	--ck-form-header-padding-block: var(--ck-spacing-padding-compact);
-	/* top / inline / bottom / inline. The block (top + bottom) values also drive --ck-form-header-height. */
+
+	/**
+	 * The padding of a form header. When you change its top or bottom value, change `--ck-form-header-height`
+	 * to match.
+	 */
+	/* top / inline / bottom / inline. */
 	--ck-form-header-padding: var(--ck-spacing-padding-comfortable) var(--ck-spacing-padding-comfortable) var(--ck-spacing-padding-compact) var(--ck-spacing-padding-comfortable);
-	/* Opt-in: set to a value to override the inline-start padding of the header when the back button is visible. */
+
+	/**
+	 * The inline-start padding of a form header while its back button is visible. Set it to `initial` to use the
+	 * smaller `--ck-spacing-padding`, as in the legacy theme.
+	 */
 	--ck-form-header-with-back-button-padding-inline-start: var(--ck-spacing-padding-comfortable);
 
 	/* Typography */
+	/**
+	 * The font size of the label of a form header.
+	 */
 	--ck-form-header-label-font-size: var(--ck-font-size-normal, var(--ck-font-size-base));
 
 	/* Color */
-	/* Read through the `background` shorthand, so a gradient or pattern works too. */
+	/**
+	 * The background of a form header. It is read through the `background` shorthand, so a gradient or an image works
+	 * too.
+	 * @pair --ck-form-header-text-color
+	 */
 	--ck-form-header-background: transparent;
-	/* Text color of the whole header: the label, the header icon, and the buttons directly inside the header (for
-	   example the close button of a dialog or the back button of a form). Declared `initial` and read with
-	   `--ck-color-text` as the fallback, so overrides of `--ck-color-text` keep reaching the header. */
+
+	/**
+	 * The color of the label, the icon, and the buttons directly inside a form header, such as the close button
+	 * of a dialog or the back button of a form.
+	 */
+	/* Declared `initial` and read with `--ck-color-text` as the fallback, so overrides of `--ck-color-text` keep
+	   reaching the header. */
 	--ck-form-header-text-color: initial;
 }
 

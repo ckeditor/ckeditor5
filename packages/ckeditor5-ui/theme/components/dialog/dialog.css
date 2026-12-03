@@ -6,34 +6,76 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The maximum height of a dialog.
+	 */
 	--ck-dialog-max-height: 90vh;
+
+	/**
+	 * The maximum width of a dialog.
+	 */
 	--ck-dialog-max-width: 100vw;
 
 	/* Radius */
+	/**
+	 * The corner radius of a dialog.
+	 */
 	--ck-dialog-border-radius: var(--ck-border-radius-surface);
 
 	/* Border */
+	/**
+	 * The whole border of a dialog, as a `border` shorthand.
+	 */
 	--ck-dialog-border: var(--ck-border-width-surface) solid var(--ck-color-border-container);
 
 	/* Shadow */
+	/**
+	 * The shadow of a dialog.
+	 */
 	--ck-dialog-shadow: var(--ck-shadow-surface-floating);
 
 	/* Color */
+	/**
+	 * The background of a dialog.
+	 * @pair --ck-color-text-primary
+	 */
 	--ck-dialog-background-color: var(--ck-color-surface-container);
+
+	/**
+	 * The scrim that dims the page behind a modal dialog.
+	 */
 	--ck-dialog-overlay-background-color: var(--ck-color-surface-overlay);
-	/* Dialog header background. Declared `initial` and read with `--ck-form-header-background` as fallback, so it
-	   follows the form header unless set on its own. */
+
+	/**
+	 * The background of the header of a dialog.
+	 * @pair --ck-form-header-text-color
+	 */
+	/* Declared `initial` and read with `--ck-form-header-background` as fallback, so it follows the form header
+	   unless set on its own. */
 	--ck-dialog-header-background: initial;
 
 	/* Spacing */
-	/* Dialog-scoped header padding: the header's own (tight) vertical padding + the overlay inline padding,
-	   so its left/right aligns with the content and actions areas. */
+	/**
+	 * The padding of the header of a dialog. Keep its inline padding equal to the padding of the content and
+	 * the action area, so their left and right edges stay aligned.
+	 */
 	--ck-dialog-header-padding: var(--ck-form-header-padding);
-	/* Padding for dialog content views. Consumed by padded content forms (e.g. .ck-media-form),
-	   not applied to the .ck-dialog__content container so full-bleed content stays flush. */
+
+	/**
+	 * The padding of the content of a dialog, such as a form. Content that needs padding applies it on its own,
+	 * so content that fills the whole dialog can stay flush with its edges.
+	 */
+	/* Consumed by padded content forms (e.g. .ck-media-form), not applied to the .ck-dialog__content container. */
 	--ck-dialog-content-padding: var(--ck-spacing-padding-comfortable);
+
+	/**
+	 * The padding of the action area at the bottom of a dialog, which holds buttons such as "Cancel" and "Save".
+	 */
 	--ck-dialog-actions-padding: var(--ck-spacing-padding-compact) var(--ck-spacing-padding-comfortable) var(--ck-spacing-padding-comfortable) var(--ck-spacing-padding-comfortable);
-	/* Spacing between action (footer) buttons. */
+
+	/**
+	 * The gap between the buttons in the action area of a dialog.
+	 */
 	--ck-dialog-actions-gap: var(--ck-spacing-gap-comfortable);
 }
 

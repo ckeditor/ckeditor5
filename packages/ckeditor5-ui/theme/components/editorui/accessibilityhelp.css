@@ -7,15 +7,38 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The maximum height of the scrollable content of the accessibility help dialog.
+	 */
 	--ck-accessibility-help-dialog-max-height: 400px;
+
+	/**
+	 * The maximum width of the scrollable content of the accessibility help dialog.
+	 */
 	--ck-accessibility-help-dialog-max-width: 600px;
+
+	/**
+	 * The thickness of the dividers between the keystroke rows in the accessibility help dialog.
+	 */
 	--ck-accessibility-help-dialog-item-divider-width: 1px;
 
 	/* Color */
-	/* The color of the dividers between the keystroke rows. Declared `initial` and read with `--ck-color-divider` as
-	   fallback at the point of use, so a scoped override of the divider color reaches the dialog too. */
+	/**
+	 * The color of the dividers between the keystroke rows in the accessibility help dialog.
+	 */
+	/* Declared `initial` and read with `--ck-color-divider` as fallback at the point of use, so a scoped override
+	   of the divider color reaches the dialog too. */
 	--ck-accessibility-help-dialog-border-color: initial;
+
+	/**
+	 * The background of keystrokes and code samples in the accessibility help dialog.
+	 * @pair --ck-color-text-primary
+	 */
 	--ck-accessibility-help-dialog-code-background-color: hsl(0deg 0% 92.94%);
+
+	/**
+	 * The color of the shadow under keystrokes in the accessibility help dialog, which makes them look like keys.
+	 */
 	--ck-accessibility-help-dialog-kbd-shadow-color: hsl(0deg 0% 61%);
 }
 

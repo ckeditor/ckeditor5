@@ -6,6 +6,9 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The width and height of a loading spinner, such as the one in a toolbar button that is loading.
+	 */
 	--ck-toolbar-spinner-size: 18px;
 }
 

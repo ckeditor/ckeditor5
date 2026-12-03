@@ -7,34 +7,75 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of an item in a list, such as an option in a dropdown list or an item in a menu.
+	 */
 	--ck-list-item-button-padding: var(--ck-spacing-control-padding-block) calc(2 * var(--ck-spacing-control-padding-inline));
 
 	/* Radius */
+	/**
+	 * The corner radius of an item in a list. It does not apply to the items of a list dropdown, such as the heading
+	 * options, which use `--ck-list-dropdown-button-border-radius`, or to the items of a menu bar menu, which use
+	 * `--ck-menu-bar-list-item-button-border-radius`, and `--ck-menu-bar-button-border-radius` for the buttons that
+	 * open a submenu.
+	 */
 	--ck-list-item-button-border-radius: var(--ck-border-radius-control);
 
-	/* Border of a list item (dropdown lists, dropdown menus, and menu bar menus), as a shorthand like
-	   `--ck-button-border`. Declared `initial`, so a list item keeps the button border. An item in the "on" state
-	   reads `--ck-button-on-border` first. The top-level items of the menu bar are part of the bar, not of a list,
-	   so they keep the button border. */
+	/**
+	 * The whole border of an item in a list, such as an item in a dropdown list, a dropdown menu, or a menu bar menu,
+	 * as a `border` shorthand like `--ck-button-border`. An item that is on (`.ck-on`), whether toggled on or open,
+	 * uses `--ck-button-on-border` instead, when it is set. The top-level items of the menu bar are part of the bar,
+	 * not of a list, so it does not apply to them.
+	 */
+	/* Declared `initial`, so a list item keeps the button border. */
 	--ck-list-item-button-border: initial;
 
-	/* Label/icon color in the rest and hover states. Declared `initial` and read at the point of use with the current
-	   value as fallback, so the default is unchanged. The hover color falls back to the resting color, so a single
-	   override carries over to the engaged states. */
+	/**
+	 * The color of the label and the icon of an item in a list at rest.
+	 */
+	/* This token and the hover text color are declared `initial` and read at the point of use with the current value as
+	   fallback, so the default is unchanged. The hover color falls back to the resting color, so a single override
+	   carries over to the engaged states. */
 	--ck-list-item-button-text-color: initial;
+
+	/**
+	 * The color of the label and the icon of a hovered item in a list.
+	 */
 	--ck-list-item-button-hover-text-color: initial;
 
-	/* Background, hover background, and text color of an open item: a non-toggleable `.ck-on` item, for example
-	   an open menu in the menu bar or in a dropdown menu. Declared `initial` and read with the hover values as
-	   fallbacks, so an open item looks hovered by default. The hover background falls back to the open background,
-	   so setting the open background and text color styles the open item with and without the pointer. */
+	/**
+	 * The background of an open item in a list: an item that is on (`.ck-on`) but cannot be toggled, such as an open
+	 * menu in the menu bar or in a dropdown menu. Set it with `--ck-list-item-button-open-text-color` to style an open
+	 * item as a selected state instead of a hovered one.
+	 * @pair --ck-list-item-button-open-text-color
+	 */
+	/* The three open item tokens are declared `initial` and read with the hover values as fallbacks, so an open item
+	   looks hovered by default. The hover background falls back to the open background, so setting the open
+	   background and text color styles the open item with and without the pointer. */
 	--ck-list-item-button-open-background: initial;
+
+	/**
+	 * The background of a hovered open item in a list.
+	 * @pair --ck-list-item-button-open-text-color
+	 */
 	--ck-list-item-button-open-hover-background: initial;
+
+	/**
+	 * The color of the label and the icon of an open item in a list.
+	 */
 	--ck-list-item-button-open-text-color: initial;
 
-	/* Text color and hover background of a toggleable item in the "on" state (for example a checked option). Declared
-	   `initial` and read with the resting text color and the regular hover background as fallbacks. */
+	/**
+	 * The color of the label and the icon of a toggled-on item, such as a checked option, while it is not hovered.
+	 */
+	/* This token and the "on" hover background are declared `initial` and read with the resting text color and the
+	   regular hover background as fallbacks. */
 	--ck-list-item-button-on-text-color: initial;
+
+	/**
+	 * The background of a hovered toggled-on item, such as a checked option.
+	 * @pair --ck-list-item-button-hover-text-color
+	 */
 	--ck-list-item-button-on-hover-background: initial;
 }
 

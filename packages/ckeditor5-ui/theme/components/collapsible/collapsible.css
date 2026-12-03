@@ -6,13 +6,26 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of a collapsible section.
+	 */
 	--ck-collapsible-padding: var(--ck-spacing-padding);
+
+	/**
+	 * The padding of the content that a collapsible section shows below its button when it is expanded.
+	 */
 	--ck-collapsible-children-padding: var(--ck-spacing-padding-comfortable) 0 0;
 
 	/* Radius */
+	/**
+	 * The corner radius of the button that expands and collapses a collapsible section.
+	 */
 	--ck-collapsible-button-border-radius: var(--ck-border-radius-control);
 
 	/* Typography */
+	/**
+	 * The font weight of the label of the button that expands and collapses a collapsible section.
+	 */
 	--ck-collapsible-button-font-weight: var(--ck-font-weight-ui-strong);
 }
 

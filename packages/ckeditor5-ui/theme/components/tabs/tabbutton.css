@@ -6,55 +6,183 @@
 :root,
 :host {
 	/* Sizing */
+	/**
+	 * The width and height of a tab with only an icon. A tab with a text label grows with its content and uses
+	 * this size as its minimum width.
+	 */
 	--ck-tab-button-size: 36px;
-	/* Two margins by role: the larger one (-bar) holds the active-indicator bar, the smaller one (-gap)
-	   is the space between adjacent tabs. Left/right tabs put the bar margin inline (defaults below);
-	   top tabs swap them (see .ck-tab-button_top). */
+
+	/**
+	 * The margin on the side of a tab that holds the indicator bar. It is larger than the gap between tabs.
+	 */
 	--ck-tab-button-margin-bar: var(--ck-spacing-gap);
+
+	/**
+	 * The margin on the sides of a tab that face the adjacent tabs.
+	 */
 	--ck-tab-button-margin-gap: var(--ck-spacing-gap-compact);
+
+	/**
+	 * The top and bottom margin of a tab. To change the spacing of tabs, set `--ck-tab-button-margin-bar` or
+	 * `--ck-tab-button-margin-gap` instead.
+	 */
+	/* Tabs on the left or the right use the gap margin here, and tabs on the top use the bar margin. */
 	--ck-tab-button-margin-block: var(--ck-tab-button-margin-gap);
+
+	/**
+	 * The start and end margin of a tab. To change the spacing of tabs, set `--ck-tab-button-margin-bar` or
+	 * `--ck-tab-button-margin-gap` instead.
+	 */
+	/* Tabs on the left or the right use the bar margin here, and tabs on the top use the gap margin. */
 	--ck-tab-button-margin-inline: var(--ck-tab-button-margin-bar);
+
+	/**
+	 * The size of the icon in a tab.
+	 */
 	--ck-tab-button-icon-size: 20px;
+
+	/**
+	 * The corner radius of a tab.
+	 */
 	/* Follows the core radius scale. Intentionally rounder than --ck-border-radius-control (which is
 	   tighter), to keep the distinct tab-button shape. */
 	--ck-tab-button-border-radius: var(--ck-border-radius, var(--ck-radius-base));
+
+	/**
+	 * The border width of a tab. The border is transparent and shows only on a focused tab.
+	 */
 	--ck-tab-button-border-width: var(--ck-border-width-control);
-	/* Inline padding for labeled tabs (those that size to content via .ck-button_with-text). */
+
+	/**
+	 * The start and end padding of a tab with a text label.
+	 */
 	--ck-tab-button-with-text-padding-inline: var(--ck-spacing-padding-compact);
 
 	/* Color */
+	/**
+	 * The background of a tab that is not active, hovered, or focused.
+	 * @pair --ck-tab-button-icon-color
+	 * @pair --ck-button-default-text-color
+	 */
 	--ck-tab-button-background: transparent;
+
+	/**
+	 * The background of the active tab, the one whose panel is shown.
+	 * @pair --ck-tab-button-active-icon-color
+	 * @pair --ck-tab-button-active-text-color
+	 */
 	--ck-tab-button-active-background: var(--ck-color-interactive-primary-surface-muted);
-	/* Hover background of an inactive tab. Declared `initial` and read with the active background as fallback (no
-	   visual change), so hovering an inactive tab can be themed independently of the active tab. */
+
+	/**
+	 * The background of a hovered tab that is not active. Set it to style the hover state apart from the active tab.
+	 * @pair --ck-tab-button-icon-color
+	 * @pair --ck-button-default-hover-text-color
+	 */
+	/* Declared `initial` and read with the active background as fallback (no visual change). */
 	--ck-tab-button-hover-background: initial;
+
+	/**
+	 * The color of the icon of a tab that is not active.
+	 */
 	--ck-tab-button-icon-color: var(--ck-color-base-text-light);
-	/* Accent used for the active icon, the active indicator and the hover/focus border. */
+
+	/**
+	 * The color of the icon of the active tab, which is also the accent color of tabs.
+	 */
 	--ck-tab-button-active-icon-color: var(--ck-color-text-accent);
-	/* The focus border color and the label color of the active tab. Declared `initial` and read with the active icon
-	   color as fallback (no visual change), so they can be themed apart from the accent. */
+
+	/**
+	 * The border color of a focused tab. Set it to style the focus border apart from the accent color of tabs.
+	 */
+	/* Declared `initial` and read with the active icon color as fallback (no visual change). */
 	--ck-tab-button-focus-border-color: initial;
+
+	/**
+	 * The color of the label of the active tab. Set it to style the label apart from the accent color of tabs.
+	 */
+	/* Declared `initial` and read with the active icon color as fallback (no visual change). */
 	--ck-tab-button-active-text-color: initial;
-	/* Backgrounds shown while focused, and while focused and hovered at once. */
+
+	/**
+	 * The background of a focused tab.
+	 * @pair --ck-tab-button-icon-color
+	 * @pair --ck-button-default-text-color
+	 * @pair --ck-tab-button-active-icon-color
+	 * @pair --ck-tab-button-active-text-color
+	 */
 	--ck-tab-button-focus-background: var(--ck-color-base-background);
+
+	/**
+	 * The background of a tab that is focused and hovered at once.
+	 * @pair --ck-tab-button-icon-color
+	 * @pair --ck-button-default-hover-text-color
+	 * @pair --ck-tab-button-active-icon-color
+	 * @pair --ck-tab-button-active-text-color
+	 */
 	--ck-tab-button-focus-hover-background: var(--ck-color-interactive-hover-surface-strong);
 
-	/* Active indicator: the bar on the tab's outer edge, growing from hidden to hover to active. */
+	/* Active indicator: grows from hidden to hover to active. */
+	/**
+	 * The thickness of the indicator bar that marks the active tab, on the edge of a tab that faces the tab panel.
+	 */
 	--ck-tab-button-indicator-width: 3px;
+
+	/**
+	 * The corner radius of the indicator bar of a tab.
+	 */
 	--ck-tab-button-indicator-radius: var(--ck-border-radius-control-small);
+
+	/**
+	 * The length of the indicator bar of a hovered tab that is not active.
+	 */
 	--ck-tab-button-indicator-hover-height: 16px;
+
+	/**
+	 * The length of the indicator bar of the active tab.
+	 */
 	--ck-tab-button-indicator-active-height: 28px;
+
+	/**
+	 * The color of the indicator bar of a hovered tab that is not active.
+	 */
 	/* Intentionally hardcoded: a light tint of the accent color with no semantic equivalent yet. */
 	--ck-tab-button-indicator-hover-color: hsl(228 63% 86%);
+
+	/**
+	 * The color of the indicator bar of the active tab.
+	 */
 	/* Follows the active icon color, so overriding the accent retints both the icon and the bar. */
 	--ck-tab-button-indicator-active-color: var(--ck-tab-button-active-icon-color);
 
 	/* Small variant (opt in with .ck-tab-button_small). */
+	/**
+	 * The width and height of a tab with only an icon in the small variant (`.ck-tab-button_small`).
+	 */
 	--ck-tab-button-size-small: 28px;
+
+	/**
+	 * The margin on the side of a tab that holds the indicator bar in the small variant (`.ck-tab-button_small`).
+	 */
 	--ck-tab-button-margin-bar-small: 5px;
+
+	/**
+	 * The margin on the sides of a tab that face the adjacent tabs in the small variant (`.ck-tab-button_small`).
+	 */
 	--ck-tab-button-margin-gap-small: var(--ck-spacing-gap-tight);
+
+	/**
+	 * The thickness of the indicator bar in the small variant (`.ck-tab-button_small`).
+	 */
 	--ck-tab-button-indicator-width-small: 2px;
+
+	/**
+	 * The length of the indicator bar of a hovered tab that is not active in the small variant (`.ck-tab-button_small`).
+	 */
 	--ck-tab-button-indicator-hover-height-small: 14px;
+
+	/**
+	 * The length of the indicator bar of the active tab in the small variant (`.ck-tab-button_small`).
+	 */
 	--ck-tab-button-indicator-active-height-small: 24px;
 }
 
@@ -121,7 +249,7 @@
 	}
 
 	/* Hover grows the indicator to its hover size only on inactive tabs; an active (.ck-on) tab keeps
-	   its active-size indicator on hover and merely gains the border. */
+	   its active-size indicator on hover. */
 	&:not(.ck-disabled):not(.ck-on):hover {
 		--ck-tab-button-indicator-length: var(--ck-tab-button-indicator-hover-height);
 		--ck-tab-button-indicator-color: var(--ck-tab-button-indicator-hover-color);

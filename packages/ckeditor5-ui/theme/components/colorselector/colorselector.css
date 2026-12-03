@@ -6,16 +6,31 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of a color selector.
+	 */
 	--ck-color-selector-padding: var(--ck-spacing-padding-compact);
+
+	/**
+	 * The padding of the part of a color selector that shows the color grids and the buttons to remove the color
+	 * and to open the color picker.
+	 */
 	--ck-color-selector-grids-fragment-padding: var(--ck-spacing-padding-compact);
+
+	/**
+	 * The padding around the color picker of a color selector.
+	 */
 	--ck-color-selector-color-picker-padding: var(--ck-spacing-padding);
+
+	/**
+	 * The padding of the bar with the save and cancel buttons below the color picker of a color selector.
+	 */
 	--ck-color-selector-action-bar-padding: 0 var(--ck-spacing-padding) var(--ck-spacing-padding);
 
-	/* Radius */
-	/* Uniform (fully rounded) corners by default; set this to initial to restore the attached-corner (squared connecting edge) look, as the legacy theme does. */
-	--ck-color-selector-uniform-border-radius: var(--ck-border-radius-uniform);
-
 	/* Border */
+	/**
+	 * The divider line above the button that opens the color picker of a color selector.
+	 */
 	--ck-color-selector-color-picker-border-top: var(--ck-border-divider);
 }
 

@@ -7,11 +7,21 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The width of a default-width form (`.ck-form_default-width`).
+	 */
 	--ck-form-default-width: var(--ck-width-md);
 
 	/* Spacing */
+	/**
+	 * The padding of a form.
+	 */
 	--ck-form-padding: 0;
-	/* Bottom breathing room below the form's last child, for themes that zero the container padding. */
+
+	/**
+	 * The bottom padding of the last element of a form. It keeps space at the bottom of the form in themes that
+	 * remove the padding of the form container.
+	 */
 	--ck-form-content-padding-bottom: var(--ck-spacing-padding-comfortable);
 }
 

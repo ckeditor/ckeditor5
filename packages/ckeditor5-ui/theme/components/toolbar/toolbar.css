@@ -6,29 +6,71 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The inline gap between toolbar items.
+	 */
 	--ck-toolbar-item-gap-inline: var(--ck-spacing-gap-compact);
+
+	/**
+	 * The padding of a toolbar. Vertical and compact toolbars have no padding.
+	 */
 	--ck-toolbar-padding: 0 var(--ck-spacing-padding-compact);
 
 	/* Radius */
+	/**
+	 * The corner radius of a toolbar.
+	 */
 	--ck-toolbar-border-radius: var(--ck-border-radius-surface);
+
+	/**
+	 * The corner radius of the items in a vertical toolbar.
+	 */
 	--ck-toolbar-vertical-button-border-radius: var(--ck-border-radius-control);
 
 	/* Color */
+	/**
+	 * The background of a toolbar.
+	 * @pair --ck-color-text-primary
+	 * @pair --ck-button-default-text-color
+	 */
 	--ck-toolbar-background-color: var(--ck-color-surface-container);
+
+	/**
+	 * The border color of a toolbar.
+	 */
 	--ck-toolbar-border-color: var(--ck-color-border-container);
 
 	/* Border */
+	/**
+	 * The whole border of a toolbar, as a `border` shorthand. To change only the color, set `--ck-toolbar-border-color`
+	 * instead.
+	 */
 	/* Override-only: the border is composed at the point of use, so a legacy color or a part set on a narrower selector applies. */
 	--ck-toolbar-border: initial;
+
+	/**
+	 * The thickness of the separators between toolbar items.
+	 */
 	--ck-toolbar-separator-width: var(--ck-border-width-divider);
 
-	/* Border and radius of the toolbar's own item buttons, in every toolbar (editor, balloon, widget and form toolbars,
-	   and toolbars in dropdown panels, which also inherit a value set on an outer toolbar). Declared `initial`, so the
-	   buttons keep `--ck-button-border` and `--ck-button-border-radius` until set. Lists in dropdown panels are not
-	   affected. An open dropdown or split button in a toolbar uses the radius too, ahead of
+	/**
+	 * The whole border of the item buttons in toolbars, as a `border` shorthand. It applies to toolbars such as the
+	 * editor toolbar, balloon and widget toolbars, form toolbars, and toolbars in dropdown panels. Lists in dropdown
+	 * panels are not affected.
+	 */
+	/* Declared `initial`, so the buttons keep `--ck-button-border` until set. A toolbar in a dropdown panel also
+	   inherits a value set on an outer toolbar. */
+	--ck-toolbar-button-border: initial;
+
+	/**
+	 * The corner radius of the item buttons in toolbars, such as the editor toolbar, balloon and widget toolbars, form
+	 * toolbars, and toolbars in dropdown panels. It also rounds the corners of a compact toolbar. Lists in dropdown
+	 * panels are not affected.
+	 */
+	/* Declared `initial`, so the buttons keep `--ck-button-border-radius` until set. A toolbar in a dropdown panel also
+	   inherits a value set on an outer toolbar. An open dropdown or split button in a toolbar uses it ahead of
 	   `--ck-dropdown-panel-uniform-button-border-radius`. Compact toolbars fall back to `--ck-border-radius-control`
 	   for their outer corners, as before. */
-	--ck-toolbar-button-border: initial;
 	--ck-toolbar-button-border-radius: initial;
 }
 

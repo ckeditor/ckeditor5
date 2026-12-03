@@ -7,26 +7,65 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The maximum width of the text in a multi-line tooltip. Longer text wraps to the next line.
+	 */
 	--ck-tooltip-max-width: 200px;
 
 	/* Spacing */
+	/**
+	 * The padding of a tooltip.
+	 */
 	--ck-tooltip-padding: 0 var(--ck-spacing-padding-snug) var(--ck-spacing-padding-tight) var(--ck-spacing-padding-snug);
+
+	/**
+	 * The padding of the text in a multi-line tooltip, added to the padding of the tooltip.
+	 */
 	--ck-tooltip-multiline-padding: 0 var(--ck-spacing-padding-compact);
 
 	/* Border */
+	/**
+	 * The whole border of a tooltip, as a `border` shorthand.
+	 */
 	--ck-tooltip-border: 0px solid transparent;
+
+	/**
+	 * The corner radius of a tooltip.
+	 */
 	--ck-tooltip-border-radius: var(--ck-radius-md);
 
 	/* Color */
+	/**
+	 * The background of a tooltip and its arrow.
+	 * @pair --ck-tooltip-text-color
+	 */
 	--ck-tooltip-background-color: var(--ck-color-surface-inverse);
+
+	/**
+	 * The color of the text of a tooltip.
+	 */
 	--ck-tooltip-text-color: var(--ck-color-text-inverse);
 
 	/* Typography */
+	/**
+	 * The font size of the text of a tooltip.
+	 */
 	--ck-tooltip-text-font-size: var(--ck-font-size-tiny, var(--ck-font-size-xs));
 
 	/* Arrow */
+	/**
+	 * Half of the width of the tooltip arrow at its base.
+	 */
 	--ck-tooltip-arrow-half-width: 4px;
+
+	/**
+	 * The height of the tooltip arrow.
+	 */
 	--ck-tooltip-arrow-height: 4px;
+
+	/**
+	 * How far the arrow moves toward the tooltip, so that it joins the tooltip without a gap.
+	 */
 	--ck-tooltip-arrow-offset: 1px;
 }
 

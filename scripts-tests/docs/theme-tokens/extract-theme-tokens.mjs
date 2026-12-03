@@ -79,11 +79,11 @@ describe( 'extractThemeTokens()', () => {
 		expect( getToken( shape, '--ck-spacing-control-large' ) ).toMatchObject( { description: null, pairs: [], deprecated: null } );
 	} );
 
-	describe( 'line breaks', () => {
+	describe( 'the shapes of a doc comment that the check also reads', () => {
 		let directory;
 
 		beforeEach( () => {
-			directory = mkdtempSync( path.join( tmpdir(), 'theme-token-line-breaks-' ) );
+			directory = mkdtempSync( path.join( tmpdir(), 'theme-token-doc-comments-' ) );
 		} );
 
 		afterEach( () => {
@@ -108,6 +108,23 @@ describe( 'extractThemeTokens()', () => {
 			const { tokens } = extractSource( ':root {\r\t/**\r\t * A token.\r\t * @pair --ck-color-text-x\r\t */\r\t--ck-a: red;\r}\r' );
 
 			expect( tokens[ 0 ] ).toMatchObject( { description: 'A token.', pairs: [ '--ck-color-text-x' ] } );
+		} );
+
+		it( 'gives no description for an empty or tags-only doc comment, which the check does not count as one', () => {
+			const { description, tokens } = extractSource( [
+				'/**',
+				' */',
+				':root {',
+				'	/**',
+				'	 * @pair --ck-color-text-x',
+				'	 */',
+				'	--ck-a: red;',
+				'}',
+				''
+			].join( '\n' ) );
+
+			expect( description ).toBe( null );
+			expect( tokens[ 0 ] ).toMatchObject( { description: null, pairs: [ '--ck-color-text-x' ] } );
 		} );
 	} );
 } );

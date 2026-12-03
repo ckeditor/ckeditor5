@@ -5,29 +5,75 @@
 
 :root,
 :host {
+	/**
+	 * The width of the toggle of a switch button, the track that the handle moves along.
+	 */
 	/* 34px at 13px font-size */
 	--ck-switch-button-toggle-width: 2.6153846154em;
+
+	/**
+	 * The size of the handle of a switch button, the part that moves inside the toggle.
+	 */
 	/* 14px at 13px font-size */
 	--ck-switch-button-toggle-inner-size: calc(1.0769230769em + 1px);
+
+	/**
+	 * The distance that the handle moves when the switch button is turned on. Keep it equal to the toggle width minus
+	 * the handle size and the toggle border, so the handle stops at the edge of the toggle.
+	 */
 	/* 2px is border */
 	--ck-switch-button-translation: calc(
 		var(--ck-switch-button-toggle-width) -
 		var(--ck-switch-button-toggle-inner-size) -
 		2px
 	);
+
+	/**
+	 * The ring around the handle of a hovered toggle.
+	 */
 	/* Backward compatibility: reads the legacy `--ck-color-switch-button-inner-shadow` first if overridden. */
 	--ck-switch-button-inner-hover-shadow: 0 0 0 5px var(--ck-color-switch-button-inner-shadow, var(--ck-color-shadow-inner));
 
 	/* Radius */
+	/**
+	 * The corner radius of the toggle of a switch button.
+	 */
 	--ck-switch-button-toggle-border-radius: var(--ck-border-radius-control);
+
+	/**
+	 * The corner radius of the handle of a switch button.
+	 */
 	/* Slightly tighter than the outer toggle radius so the inner handle reads as concentric. */
 	--ck-switch-button-toggle-inner-border-radius: calc(.9 * var(--ck-switch-button-toggle-border-radius));
 
 	/* Color */
+	/**
+	 * The background of the toggle while the switch button is off.
+	 * @pair --ck-switch-button-inner-background-color
+	 */
 	--ck-switch-button-off-background-color: var(--ck-color-text-secondary);
+
+	/**
+	 * The background of a hovered toggle while the switch button is off.
+	 * @pair --ck-switch-button-inner-background-color
+	 */
 	--ck-switch-button-off-hover-background-color: var(--ck-color-base-text-light);
+
+	/**
+	 * The background of the toggle while the switch button is on.
+	 * @pair --ck-switch-button-inner-background-color
+	 */
 	--ck-switch-button-on-background-color: var(--ck-color-button-action-background, var(--ck-button-action-background-color));
+
+	/**
+	 * The background of a hovered toggle while the switch button is on.
+	 * @pair --ck-switch-button-inner-background-color
+	 */
 	--ck-switch-button-on-hover-background-color: var(--ck-color-interactive-primary-surface-hover);
+
+	/**
+	 * The color of the handle of a switch button.
+	 */
 	--ck-switch-button-inner-background-color: var(--ck-color-surface-canvas);
 }
 

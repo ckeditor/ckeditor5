@@ -6,22 +6,52 @@
 :root,
 :host {
 	/* Radius */
+	/**
+	 * The corner radius of a balloon panel.
+	 */
 	--ck-balloon-panel-border-radius: var(--ck-border-radius-surface);
 
 	/* Border */
+	/**
+	 * The whole border of a balloon panel, as a `border` shorthand. To change only the color, set
+	 * `--ck-balloon-panel-border-color` instead.
+	 */
 	/* Override-only: the border is composed at the point of use, so a legacy color or a part set on a narrower selector applies. */
 	--ck-balloon-panel-border: initial;
 
 	/* Color */
+	/**
+	 * The background of a balloon panel and of its arrow.
+	 * @pair --ck-color-text-primary
+	 */
 	--ck-balloon-panel-background-color: var(--ck-color-surface-container);
+
+	/**
+	 * The border color of a balloon panel and of its arrow.
+	 */
 	--ck-balloon-panel-border-color: var(--ck-color-border-container);
 
 	/* State / meta */
+	/**
+	 * Whether a balloon panel shows an arrow that points at its target. Set it to `block` to show the arrow.
+	 */
 	--ck-balloon-panel-arrow-display: none;
 
-	/* Backward compatibility: these tokens were removed but may be overridden by consumers. */
+	/* Backward compatibility: legacy names that the arrow still reads, so overrides of them keep working. */
+	/**
+	 * Half of the width of the base of the balloon panel arrow.
+	 */
 	--ck-balloon-arrow-half-width: 8px;
+
+	/**
+	 * The height of the balloon panel arrow, from its base to its tip.
+	 */
 	--ck-balloon-arrow-height: 10px;
+
+	/**
+	 * The distance between the border of the balloon panel arrow and its fill, which sets the visible width of
+	 * the arrow border.
+	 */
 	--ck-balloon-arrow-offset: 2px;
 }
 

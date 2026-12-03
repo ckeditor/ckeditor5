@@ -39,11 +39,15 @@ const GAP_PATTERN = /^(\s|\/\*\*\/|\/\*(?!\*)([^*]|\*(?!\/))*\*\/)*$/;
 /**
  * Parses a theme file and returns:
  *
- * * `docComments`: the doc comments (`/** … *\/`), each with its `value`, `start`, `end`, `line`, and `target`, the start
- *   offset of the declaration or the rule that it describes, or `null` when it describes nothing;
+ * * `docComments`: the doc comments (`/** … *\/`), each with its `value`, `start`, `end`, `line`, `target`, the start
+ *   offset of the declaration or the rule that it describes, or `null` when it describes nothing, and `targetDeclaration`,
+ *   the declaration that it describes, or `null` when it describes a rule or nothing;
  * * `declarations`: every declaration, with its `property`, `start`, `end`, `line`, and `value`, and the flags `isToken`
  *   and `isInRootRule`;
- * * `rootRule`: the `start` offset and the `line` of the first top-level `:root, :host` rule, or `null`.
+ * * `rootTokens`: the declarations of the tokens in the top-level `:root, :host` rules, each with its `docComment`,
+ *   or `null`;
+ * * `rootRule`: the `start` offset, the `line`, and the `docComment` (the file description, or `null`) of the first
+ *   top-level `:root, :host` rule, or `null` when the file has no such rule.
  *
  * A token is declared in the top-level `:root, :host` rules (direct children of the stylesheet), outside the at-rules
  * nested in them, such as `@media`, which hold conditional overrides. A license header in the doc comment form, which
@@ -90,11 +94,35 @@ export function parseThemeFile( source ) {
 		}
 	} );
 
+	const declarationsByOffset = new Map( declarations.map( declaration => [ declaration.start, declaration ] ) );
 	const docComments = comments
 		.filter( comment => comment.value.startsWith( '*' ) && !isLicenseHeader( comment.value ) )
-		.map( comment => ( { ...comment, target: findCommentTarget( comment, targets, source ) } ) );
+		.map( comment => {
+			const target = findCommentTarget( comment, targets, source );
 
-	return { docComments, declarations, rootRule };
+			return { ...comment, target, targetDeclaration: declarationsByOffset.get( target ) || null };
+		} );
+	// The doc comments by the start offset of the declaration or the rule that they describe.
+	const docCommentsByTarget = new Map( docComments
+		.filter( comment => comment.target !== null )
+		.map( comment => [ comment.target, comment ] ) );
+	const rootTokens = declarations
+		.filter( declaration => declaration.isToken && declaration.isInRootRule )
+		.map( declaration => ( { ...declaration, docComment: docCommentsByTarget.get( declaration.start ) || null } ) );
+
+	if ( rootRule ) {
+		rootRule.docComment = docCommentsByTarget.get( rootRule.start ) || null;
+	}
+
+	return { docComments, declarations, rootTokens, rootRule };
+}
+
+/**
+ * Checks whether a doc comment describes something: it exists and has text besides its tags. An empty doc comment, or one
+ * with tags only, is not a description. The check requires a description and the reference shows it, so both use this rule.
+ */
+export function hasDescription( docComment ) {
+	return !!docComment && !!parseDocComment( docComment.value ).text;
 }
 
 /**

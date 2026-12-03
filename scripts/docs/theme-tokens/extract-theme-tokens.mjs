@@ -10,38 +10,31 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { parseDocComment, parseThemeFile } from './theme-token-doc-comments.mjs';
+import { hasDescription, parseDocComment, parseThemeFile } from './theme-token-doc-comments.mjs';
 
 /**
- * Returns the file description and the tokens of the given CSS file.
+ * Returns the file description and the tokens of the given CSS file. A description is `null` when there is no doc comment
+ * or when the doc comment has no text, as the check counts it.
  */
 export function extractThemeTokens( filePath ) {
-	const { docComments, declarations, rootRule } = parseThemeFile( readFileSync( filePath, 'utf-8' ) );
-	// The doc comments by the start offset of the declaration or the rule that they describe.
-	const descriptions = new Map( docComments
-		.filter( comment => comment.target !== null )
-		.map( comment => [ comment.target, comment ] ) );
-	const fileDescription = rootRule && descriptions.get( rootRule.start );
+	const { rootTokens, rootRule } = parseThemeFile( readFileSync( filePath, 'utf-8' ) );
 
 	return {
-		description: fileDescription ? parseDocComment( fileDescription.value ).text : null,
-		tokens: declarations
-			.filter( declaration => declaration.isToken && declaration.isInRootRule )
-			.map( declaration => {
-				const docComment = descriptions.get( declaration.start );
-				const { text, pairs, deprecated } = docComment ?
-					parseDocComment( docComment.value ) :
-					{ text: null, pairs: [], deprecated: null };
+		description: rootRule && hasDescription( rootRule.docComment ) ? parseDocComment( rootRule.docComment.value ).text : null,
+		tokens: rootTokens.map( token => {
+			const { text, pairs, deprecated } = token.docComment ?
+				parseDocComment( token.docComment.value ) :
+				{ text: null, pairs: [], deprecated: null };
 
-				return {
-					name: declaration.property,
-					// Multi-line values are joined into one line, because indented lines would become code blocks in Markdown.
-					value: declaration.value.replace( /\s+/g, ' ' ).trim(),
-					line: declaration.line,
-					description: text,
-					pairs,
-					deprecated
-				};
-			} )
+			return {
+				name: token.property,
+				// Multi-line values are joined into one line, because indented lines would become code blocks in Markdown.
+				value: token.value.replace( /\s+/g, ' ' ).trim(),
+				line: token.line,
+				description: hasDescription( token.docComment ) ? text : null,
+				pairs,
+				deprecated
+			};
+		} )
 	};
 }

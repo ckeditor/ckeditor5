@@ -6,38 +6,92 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding between the border of an editing area and its content.
+	 */
 	--ck-editor-editable-padding: 1em;
 
-	/* Radius. `--ck-editor-outer-radius` is the single knob for the editor's outer shell roundness;
-	 * the frame and sticky-panel radii derive from it under `.ck-rounded-corners` (see below). Defaults
-	 * are `0` (square), so the editor stays square when the rounded-corners switch is off. */
+	/* Radius */
+	/**
+	 * The corner radius of the outer shell of the editor, such as the editing area and the toolbar area above it.
+	 * Every editor redeclares it on its `.ck-rounded-corners` element, so a `:root` override has no effect.
+	 * Set it on `.ck-rounded-corners` in a style sheet loaded after the editor styles.
+	 */
+	/* The single knob for the roundness of the outer shell: the frame and sticky panel radii derive from it under
+	 * `.ck-rounded-corners` (see below). Defaults are `0` (square), so the editor stays square when the rounded
+	 * corners switch is off. */
 	--ck-editor-outer-radius: 0;
+
+	/**
+	 * The radius of the top corners of the toolbar area of the classic editor while it is stuck to the top of
+	 * the viewport. Keep it `0`, so the border of the editing area does not show behind the corners, or set it
+	 * to round them anyway.
+	 */
 	--ck-editor-sticky-panel-outer-radius: 0;
+
+	/**
+	 * The corner radius of the main editing roots. In the classic editor, it rounds only the bottom corners,
+	 * because the toolbar area rounds the top ones. It follows `--ck-editor-outer-radius`, which is usually
+	 * the one to set. Every editor redeclares it on its `.ck-rounded-corners` element, so a `:root` override has
+	 * no effect. Set it on `.ck-rounded-corners` in a style sheet loaded after the editor styles.
+	 */
 	--ck-editor-frame-border-radius: 0;
+
+	/**
+	 * The radius of the top corners of the toolbar area of the classic editor, which holds the menu bar and
+	 * the toolbar. It follows `--ck-editor-outer-radius`, which is usually the one to set. Every editor redeclares
+	 * it on its `.ck-rounded-corners` element, so a `:root` override has no effect. Set it on `.ck-rounded-corners`
+	 * in a style sheet loaded after the editor styles.
+	 */
 	--ck-editor-sticky-panel-border-radius: 0;
 
 	/* Border */
+	/**
+	 * The whole border of the toolbar area of the classic editor and of the line between its menu bar and its toolbar,
+	 * as a `border` shorthand. To change only the color, set `--ck-editor-frame-border-color` instead.
+	 */
 	--ck-editor-frame-border: var(--ck-border-width-surface) solid var(--ck-editor-frame-border-color);
 
 	/* Color */
+	/**
+	 * The border color of the editor frame, such as the toolbar area and the editing area of the classic editor
+	 * at rest, and the editor in the fullscreen mode.
+	 */
 	--ck-editor-frame-border-color: var(--ck-color-border-container);
-	/* Border color of the main editing roots at rest in the inline, balloon, decoupled, and multi-root editors.
-	   Secondary editors (comment inputs, sub-editors) keep a transparent border. The classic editor draws the frame
-	   with `--ck-editor-frame-border-color` instead, which also borders its toolbar. */
+
+	/**
+	 * The border color of the main editing roots at rest in the inline, balloon, decoupled, and multi-root editors.
+	 * The classic editor uses `--ck-editor-frame-border-color` instead, which also borders its toolbar.
+	 */
+	/* Secondary editors (comment inputs, sub-editors) keep a transparent border. */
 	--ck-editor-editable-border-color: transparent;
-	/* Background of the editing area (the main editing roots of every editor type). Read through the `background`
-	   shorthand, so a gradient or an image works too. Declared `initial`: the classic editor and the fullscreen page
-	   fall back to the canvas color, and the other editor types stay transparent. */
+
+	/**
+	 * The background of the editing area of the main editing roots of every editor type. It is read through the
+	 * `background` shorthand, so a gradient or an image works too.
+	 */
+	/* Declared `initial`: the classic editor and the fullscreen page fall back to the canvas color, and the other
+	   editor types stay transparent. */
 	--ck-editor-editable-background: initial;
-	/* Background of the text selection in an editing area that does not have focus. */
+
+	/**
+	 * The background of the text selection in an editing area that does not have focus.
+	 */
 	--ck-editor-editable-blurred-selection-background: hsl(0 0% 85%);
 
 	/* State / meta */
+	/**
+	 * The border color of a focused editing area. Nested editables, such as table cells and image captions, do not
+	 * use it.
+	 */
 	--ck-editor-editable-focus-border-color: var(--ck-interactive-focus-border-color);
-	/* Shadow of a focused editing area that is not a nested editable, and of the source editing textarea that replaces
-	   it. Declared `initial` and read with `--ck-inset-shadow-sm` as fallback. Backward compatibility: reads the legacy
-	   `--ck-inner-shadow` first if overridden. The comment input sets the legacy name to `none` in its scope, so it has
-	   no focus shadow. */
+
+	/**
+	 * The shadow of a focused editing area that is not a nested editable.
+	 */
+	/* The source editing textarea that replaces the editing area uses it too. Declared `initial` and read with
+	   `--ck-inset-shadow-sm` as fallback. Backward compatibility: reads the legacy `--ck-inner-shadow` first if
+	   overridden. The comment input sets the legacy name to `none` in its scope, so it has no focus shadow. */
 	--ck-editor-editable-focus-shadow: initial;
 }
 

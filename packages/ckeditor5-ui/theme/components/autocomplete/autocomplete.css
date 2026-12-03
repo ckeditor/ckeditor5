@@ -6,18 +6,38 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The maximum height of the autocomplete results panel. Longer results scroll.
+	 */
 	--ck-autocomplete-results-max-height: 200px;
 
 	/* Radius */
-	/* Uniform (fully rounded) corners by default; set this to initial to restore the attached-corner (squared connecting edge) look, as the legacy theme does. */
+	/**
+	 * The corner radius of the autocomplete results panel once it is placed above or below the field, the same on all
+	 * corners. Set it to `initial` to square the corners that touch the field, as in the legacy theme.
+	 */
 	--ck-autocomplete-results-uniform-border-radius: var(--ck-border-radius-uniform);
+
+	/**
+	 * The corner radius of the autocomplete results panel, which the placed panel overrides. The panel is always placed
+	 * above or below the field, so setting it has no effect. Set `--ck-autocomplete-results-uniform-border-radius`
+	 * instead.
+	 */
 	--ck-autocomplete-results-border-radius: var(--ck-border-radius-surface-attached);
 
 	/* Border */
-	/* Override-only: the border is composed at the point of use, so a legacy color or a part set on a narrower selector applies. */
+	/**
+	 * The whole border of the autocomplete results panel, as a `border` shorthand.
+	 */
+	/* Override-only: the border is composed at the point of use, so a legacy color or a part set on a narrower selector applies.
+	   When unset, the border uses the dropdown panel border color, `--ck-dropdown-panel-border-color`. */
 	--ck-autocomplete-results-border: initial;
 
 	/* Color */
+	/**
+	 * The background of the autocomplete results panel.
+	 * @pair --ck-color-text-primary
+	 */
 	--ck-autocomplete-results-background-color: var(--ck-color-surface-container);
 }
 

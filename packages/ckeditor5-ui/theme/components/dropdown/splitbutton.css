@@ -5,16 +5,46 @@
 
 :root,
 :host {
-	/* Split button hover/focus colors and the arrow's top/bottom border width, overridable from `:root`. The color
-	   tokens are declared `initial` and read at the point of use with the existing value as fallback (no visual change). */
+	/* The color tokens are declared `initial` and read at the point of use with the existing value as fallback
+	   (no visual change). */
+
+	/**
+	 * The background of the action button and the arrow button of a hovered split button, and of the action
+	 * button of an open one, whose arrow button uses the background of a toggled-on button. The button under
+	 * the pointer keeps its own hover background.
+	 * @pair --ck-button-default-text-color
+	 */
 	--ck-split-button-hover-background: initial;
+
+	/**
+	 * The color of the separator between the action button and the arrow button of a hovered or open split button.
+	 */
 	--ck-split-button-hover-border-color: initial;
+
+	/**
+	 * The color of the separator between the action button and the arrow button of a hovered or open split button
+	 * when the arrow button is focused.
+	 */
 	--ck-split-button-focus-border-color: initial;
+
+	/**
+	 * The width of the top and bottom borders of the arrow button of a split button, so that the separator spans
+	 * the full height of the button. A focused arrow button keeps its full focus border.
+	 */
 	--ck-split-button-arrow-border-block-width: 0px;
-	/* Width of the arrow's inner start border, next to the action button. Set it to `0` to avoid a doubled line when
-	   the buttons are outlined. The default follows `--ck-button-border-width`, so it goes out of sync when only the
-	   `--ck-button-border` or `--ck-toolbar-button-border` shorthand sets another width. */
+
+	/**
+	 * The width of the start border of the arrow button of a split button, next to the action button.
+	 * Set it to `0` to avoid a doubled line when the buttons are outlined. A focused arrow button keeps its full
+	 * focus border.
+	 * It does not follow a border width set only through the `--ck-button-border` or `--ck-toolbar-button-border`
+	 * shorthand, so set it as well in that case.
+	 */
 	--ck-split-button-arrow-border-inline-start-width: var(--ck-button-border-width);
+
+	/**
+	 * The thickness of the separator between the action button and the arrow button of a hovered or open split button.
+	 */
 	--ck-split-button-separator-width: var(--ck-border-width-divider);
 }
 

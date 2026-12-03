@@ -6,7 +6,11 @@
 :root,
 :host {
 	/* Size */
-	/* Applied as the min-width of menu panels with items (see menubarmenupanel.css), so it can be capped by the panel max-width. */
+	/**
+	 * The minimum width of a menu bar menu with items. The maximum width of the menu panel takes precedence,
+	 * so the items do not stick out of the panel on narrow screens.
+	 */
+	/* Applied as the min-width of menu panels with items (see menubarmenupanel.css), not to the items. */
 	--ck-menu-bar-menu-item-min-width: 18em;
 }
 

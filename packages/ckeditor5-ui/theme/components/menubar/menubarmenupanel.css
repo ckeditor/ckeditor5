@@ -6,14 +6,32 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The maximum width of a menu bar menu panel. It does not limit panels with content that cannot shrink,
+	 * such as a color grid.
+	 */
 	--ck-menu-bar-panel-max-width: 75vw;
 
 	/* Radius */
-	/* Uniform (fully rounded) corners by default; set this to initial to restore the attached-corner (squared connecting edge) look, as the legacy theme does. */
+	/**
+	 * The corner radius of a menu bar menu panel that is aligned with an edge of the button that opens it, the same on
+	 * all corners. The top-level menu buttons in the bar use it too, so their shape does not change when a menu opens.
+	 * Set it to `initial` to square the panel corner that touches the button and the bottom corners of the top-level
+	 * menu buttons, as in the legacy theme.
+	 */
 	--ck-menu-bar-panel-uniform-border-radius: var(--ck-radius-md);
+
+	/**
+	 * The corner radius of a menu bar menu panel that is not aligned with an edge of the button that opens it.
+	 * An aligned panel uses `--ck-menu-bar-panel-uniform-border-radius` instead.
+	 */
 	--ck-menu-bar-panel-border-radius: var(--ck-radius-md);
 
 	/* State / meta */
+	/**
+	 * The border color of a menu bar item focused with the keyboard, such as a top-level menu button or an item
+	 * in a menu.
+	 */
 	--ck-menu-bar-item-focus-border-color: var(--ck-interactive-focus-border-color);
 }
 

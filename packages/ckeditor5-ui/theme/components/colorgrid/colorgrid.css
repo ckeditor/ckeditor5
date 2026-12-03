@@ -7,23 +7,51 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The width and height of a color tile in a color grid.
+	 */
 	--ck-color-grid-tile-size: 24px;
 
 	/* Spacing */
+	/**
+	 * The gap between the color tiles of a color grid.
+	 */
 	--ck-color-grid-gap: var(--ck-spacing-gap-tight);
+
+	/**
+	 * The margin around a color grid.
+	 */
 	--ck-color-grid-margin: 0;
+
+	/**
+	 * The padding of a color grid. A grid that is the last visible element of its panel has no bottom padding.
+	 */
 	--ck-color-grid-padding: var(--ck-spacing-padding) 0;
 
 	/* Radius */
+	/**
+	 * The corner radius of a color tile.
+	 */
 	--ck-color-grid-tile-border-radius: var(--ck-radius-sm);
 
 	/* Color */
+	/**
+	 * The color of the check icon on the color tile of the selected color.
+	 */
 	--ck-color-grid-check-icon-color: hsl(212 81% 46%);
 
 	/* Motion */
+	/**
+	 * The transform of a hovered or focused color tile, such as a small scale-up. Use `none` to keep the tiles
+	 * in place.
+	 */
 	--ck-color-grid-tile-hover-transform: none;
 
 	/* State / meta */
+	/**
+	 * The stacking order (`z-index`) of a hovered or focused color tile. Set it to a positive value, such as `1`,
+	 * when `--ck-color-grid-tile-hover-transform` makes the tile larger, so that it shows above its neighbors.
+	 */
 	--ck-color-grid-tile-hover-layer: auto;
 }
 

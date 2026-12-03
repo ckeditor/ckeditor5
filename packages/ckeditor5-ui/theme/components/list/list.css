@@ -6,33 +6,89 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The minimum width of a list item.
+	 */
 	--ck-list-item-min-width: 10em;
 
 	/* Spacing */
+	/**
+	 * The padding inside a list, between its edges and its items.
+	 */
 	--ck-list-padding: var(--ck-spacing-padding-compact);
+
+	/**
+	 * The space around the button of a list item, inside the item.
+	 */
 	--ck-list-item-outer-padding: var(--ck-spacing-padding-tight);
-	/* Negative inline margin that bleeds the separator across the list's inline padding to both edges. */
+
+	/**
+	 * The inline margin of a separator in a list. Keep it equal to the inline padding of the list with a negative sign,
+	 * so that the separator reaches both edges of the list.
+	 */
 	--ck-list-separator-inline-margin: calc(-1 * var(--ck-spacing-padding-compact));
 
 	/* Radius */
+	/**
+	 * The corner radius of a list.
+	 */
 	--ck-list-border-radius: var(--ck-border-radius-surface);
 
 	/* Color */
+	/**
+	 * The background of a list and its items, including a toggled-on item.
+	 * @pair --ck-color-text-primary
+	 * @pair --ck-list-item-button-text-color
+	 * @pair --ck-list-item-button-on-text-color
+	 * @pair --ck-button-default-text-color
+	 */
 	--ck-list-background-color: var(--ck-color-surface-control);
+
+	/**
+	 * The background of a hovered list item.
+	 * @pair --ck-color-text-primary
+	 * @pair --ck-list-item-button-hover-text-color
+	 * @pair --ck-list-item-button-open-text-color
+	 * @pair --ck-button-default-hover-text-color
+	 */
+	/* An open item, such as an open submenu, also uses it while `--ck-list-item-button-open-background` is not set. */
 	--ck-list-button-hover-background-color: var(--ck-color-button-default-hover-background, var(--ck-button-default-hover-background-color));
-	/* The selected item is a solid fill under inverse text, so it reads the primary surface (fill) role, not a text role.
-	   It has the same value as the selected text color in the default theme, and follows the primary color
-	   (`--ck-color-base-action`). */
+
+	/**
+	 * The background of a toggled-on list item that is a plain button, not a list item button, also when it is hovered.
+	 * @pair --ck-list-button-on-text-color
+	 */
+	/* The toggled-on item is a solid fill under inverse text, so it reads the primary surface (fill) role, not a text
+	   role. It has the same value as the selected text role (`--ck-color-interactive-selected-text`) in the default
+	   theme, and follows the primary color (`--ck-color-base-action`). */
 	--ck-list-button-on-background-color: var(--ck-color-button-on-color, var(--ck-color-interactive-primary-surface));
+
+	/**
+	 * The color of the label and the icon of a toggled-on list item that is a plain button, not a list item button.
+	 */
 	--ck-list-button-on-text-color: var(--ck-color-interactive-primary-text);
-	/* Border color of a focused selected item built from a plain button (not a list item button). Declared `initial`
-	   and read with `--ck-color-surface-control` as fallback, so by default the border blends with the list background
-	   and the focus shows as the shadow only. */
+
+	/**
+	 * The border color of a focused toggled-on list item that is a plain button, not a list item button.
+	 */
+	/* Declared `initial` and read with `--ck-color-surface-control` as fallback, so by default the border blends with
+	   the list background and the focus shows as the shadow only. */
 	--ck-list-button-on-focus-border-color: initial;
+
+	/**
+	 * The color of the separators in a list and of the borders between groups of list items.
+	 */
 	--ck-list-divider-color: var(--ck-color-divider);
+
+	/**
+	 * The thickness of a separator in a list.
+	 */
 	--ck-list-separator-height: var(--ck-border-width-divider);
 
 	/* Typography */
+	/**
+	 * The font size of the label of a group of items in a list.
+	 */
 	--ck-list-group-label-font-size: var(--ck-font-size-small, var(--ck-font-size-sm));
 }
 

@@ -6,38 +6,99 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The base width of a text field, used as its minimum width.
+	 */
+	/* Other components size related parts from it, such as the link and bookmark previews in their toolbars. */
 	--ck-input-width: 18em;
 
 	/* Spacing */
+	/**
+	 * The padding of a text field.
+	 */
 	--ck-input-padding: var(--ck-spacing-padding-compact) var(--ck-spacing-padding);
 
 	/* Typography */
+	/**
+	 * The font size of the text in a text field.
+	 */
 	--ck-input-font-size: var(--ck-font-size-control);
 
 	/* Radius */
+	/**
+	 * The corner radius of a text field.
+	 */
 	--ck-input-border-radius: var(--ck-border-radius-control);
 
 	/* Color */
+	/**
+	 * The background of a text field.
+	 * @pair --ck-input-text-color
+	 */
 	--ck-input-background-color: var(--ck-color-surface-control);
+
+	/**
+	 * The border color of a text field.
+	 */
 	--ck-input-border-color: var(--ck-color-border-control);
+
+	/**
+	 * The border color of a text field in the error state, such as a field with an invalid value.
+	 */
 	--ck-input-error-border-color: var(--ck-color-feedback-error);
+
+	/**
+	 * The color of the text in a text field.
+	 */
 	--ck-input-text-color: var(--ck-color-text-primary);
+
+	/**
+	 * The background of a read-only text field, such as the field of a disabled form control.
+	 * @pair --ck-input-disabled-text-color
+	 */
 	--ck-input-disabled-background-color: var(--ck-color-interactive-disabled-surface);
+
+	/**
+	 * The border color of a read-only text field.
+	 */
 	--ck-input-disabled-border-color: var(--ck-color-border-control);
+
+	/**
+	 * The color of the text in a read-only text field.
+	 */
+	/* The labeled field also uses it for the label of a disabled field and of an empty field without focus. */
 	--ck-input-disabled-text-color: var(--ck-color-text-disabled);
 
 	/* Border */
+	/**
+	 * The whole border of a text field, as a `border` shorthand. To change only the color, set `--ck-input-border-color`
+	 * instead. It does not change the border of a read-only field.
+	 */
 	/* Override-only: the border is composed at the point of use, so a legacy color or a part set on a narrower selector applies. */
 	--ck-input-border: initial;
 
 	/* State / meta */
+	/**
+	 * The border color of a focused text field.
+	 */
 	--ck-input-focus-border-color: var(--ck-interactive-focus-border-color);
 
 	/* Compatibility */
+	/**
+	 * An alias of `--ck-input-width`. Setting it has no effect.
+	 * @deprecated --ck-input-width
+	 */
 	--ck-input-text-width: var(--ck-input-width);
 
 	/* Small variant (opt in with .ck-input_small). */
+	/**
+	 * The minimum height of a small text field (`.ck-input_small`).
+	 */
 	--ck-input-min-height-small: calc(1.75 * var(--ck-font-size-normal, var(--ck-font-size-base)));
+
+	/**
+	 * The padding of a small text field (`.ck-input_small`).
+	 */
 	--ck-input-padding-small: var(--ck-spacing-padding-tight) var(--ck-spacing-padding-snug);
 }
 

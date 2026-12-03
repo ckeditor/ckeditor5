@@ -5,6 +5,9 @@
 
 :root,
 :host {
+	/**
+	 * The padding of a vertical toolbar in the panel of a toolbar dropdown.
+	 */
 	--ck-toolbar-dropdown-vertical-padding: var(--ck-spacing-padding-compact);
 }
 

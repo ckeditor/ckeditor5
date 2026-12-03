@@ -6,27 +6,68 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The width of the arrow icon that opens a dropdown or a nested menu.
+	 */
 	--ck-dropdown-arrow-size: calc(0.5 * var(--ck-icon-size));
 
 	/* Spacing */
-	/* Space between the dropdown label and its arrow, the same in both text directions. */
+	/**
+	 * The gap between the label of a dropdown button and its arrow. It is the same in both text directions.
+	 */
 	--ck-dropdown-arrow-gap: var(--ck-spacing-control-padding-inline);
+
+	/**
+	 * The padding inside a dropdown panel.
+	 */
 	--ck-dropdown-panel-padding: 0;
 
 	/* Radius */
-	/* Uniform (fully rounded) corners by default; set this to initial to restore the attached-corner (squared connecting edge) look, as the legacy theme does. */
+	/**
+	 * The corner radius of a dropdown panel that is aligned with an edge of its button, the same on all corners. Set it
+	 * to `initial` to square the corner that touches the button, as in the legacy theme.
+	 */
 	--ck-dropdown-panel-uniform-border-radius: var(--ck-border-radius-uniform);
-	/* The radius of an open dropdown button. Defaults to the button radius (the same value as the control radius), so
-	   overriding `--ck-button-border-radius` on `:root` also reaches open dropdowns. */
+
+	/**
+	 * The corner radius of the button of an open dropdown or split button. Set it to `initial` to square the bottom
+	 * corners that touch the panel, as in the legacy theme. In a toolbar, `--ck-toolbar-button-border-radius` takes
+	 * precedence when it is set.
+	 */
+	/* Follows the button radius, so an override of `--ck-button-border-radius` on `:root` also reaches open dropdowns. */
 	--ck-dropdown-panel-uniform-button-border-radius: var(--ck-button-border-radius);
+
+	/**
+	 * The corner radius of a dropdown panel that is not aligned with an edge of its button, such as a panel centered
+	 * below the button. An aligned panel uses `--ck-dropdown-panel-uniform-border-radius` instead.
+	 */
 	--ck-dropdown-panel-border-radius: var(--ck-border-radius-surface-attached);
 
 	/* Color */
+	/**
+	 * The background of a dropdown panel, such as the panel of a toolbar dropdown or a menu bar menu.
+	 * @pair --ck-color-text-primary
+	 */
 	--ck-dropdown-panel-background-color: var(--ck-color-surface-container);
+
+	/**
+	 * The border color of a dropdown panel, such as the panel of a toolbar dropdown or a menu bar menu.
+	 */
 	--ck-dropdown-panel-border-color: var(--ck-color-border-container);
+
+	/**
+	 * The background of a list placed directly in a dropdown panel.
+	 * To change the background of the panel, set `--ck-dropdown-panel-background-color` instead, because a list
+	 * background covers the rounded corners of the panel.
+	 * @pair --ck-color-text-primary
+	 */
 	--ck-dropdown-list-background-color: transparent;
 
 	/* Border */
+	/**
+	 * The whole border of a dropdown panel, as a `border` shorthand. To change only the color, set
+	 * `--ck-dropdown-panel-border-color` instead.
+	 */
 	/* Override-only: the border is composed at the point of use, so a legacy color or a part set on a narrower selector applies. */
 	--ck-dropdown-panel-border: initial;
 }

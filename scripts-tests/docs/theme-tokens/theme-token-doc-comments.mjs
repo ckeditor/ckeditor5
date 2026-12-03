@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+	hasDescription,
 	isMultiLineComment,
 	matchTagNames,
 	matchTokenTags,
@@ -48,7 +49,7 @@ const SOURCE = [
 ].join( '\n' );
 
 describe( 'parseThemeFile()', () => {
-	const { docComments, declarations, rootRule } = parseThemeFile( SOURCE );
+	const { docComments, declarations, rootTokens, rootRule } = parseThemeFile( SOURCE );
 
 	it( 'reads the declarations with their values and tells the tokens of the root rules', () => {
 		expect( declarations.map( ( { property, value, isToken, isInRootRule } ) => [ property, value, isToken, isInRootRule ] ) )
@@ -72,6 +73,24 @@ describe( 'parseThemeFile()', () => {
 
 	it( 'gives no target to a doc comment that describes nothing', () => {
 		expect( docComments.at( -1 ).target ).toBe( null );
+		expect( docComments.at( -1 ).targetDeclaration ).toBe( null );
+	} );
+
+	it( 'gives each doc comment the declaration that it describes, but not the rule', () => {
+		const [ file, background ] = docComments;
+
+		expect( file.targetDeclaration ).toBe( null );
+		expect( background.targetDeclaration ).toBe( declarations[ 0 ] );
+	} );
+
+	it( 'returns the tokens of the root rules and the root rule with their doc comments', () => {
+		const [ file, background ] = docComments;
+
+		expect( rootTokens.map( ( { property, docComment } ) => [ property, docComment ] ) ).toEqual( [
+			[ '--ck-background', background ],
+			[ '--ck-undescribed', null ]
+		] );
+		expect( rootRule.docComment ).toBe( file );
 	} );
 
 	it( 'skips only a doc comment that starts with `@license`', () => {
@@ -162,6 +181,19 @@ describe( 'parseDocComment()', () => {
 	it( 'gives nothing for a tag without a name', () => {
 		expect( parseDocComment( '*\n * A token.\n * @pair\n * @deprecated\n ' ) )
 			.toEqual( { text: 'A token.', pairs: [], deprecated: null } );
+	} );
+} );
+
+describe( 'hasDescription()', () => {
+	it( 'takes a doc comment with text as a description', () => {
+		expect( hasDescription( { value: '*\n * A token.\n * @pair --ck-a\n ' } ) ).toBe( true );
+	} );
+
+	it( 'does not take a missing, empty, or tags-only doc comment as a description', () => {
+		expect( hasDescription( null ) ).toBe( false );
+		expect( hasDescription( { value: '*\n ' } ) ).toBe( false );
+		expect( hasDescription( { value: '*\n *\n *\n ' } ) ).toBe( false );
+		expect( hasDescription( { value: '*\n * @pair --ck-a\n * @deprecated --ck-b\n ' } ) ).toBe( false );
 	} );
 } );
 

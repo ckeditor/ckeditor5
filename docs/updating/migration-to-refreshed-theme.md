@@ -890,7 +890,6 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 
 	/* Component / Color Selector */
 	--ck-color-selector-padding: 0;
-	--ck-color-selector-uniform-border-radius: var(--ck-border-radius-uniform);
 	--ck-color-selector-color-picker-border-top: var(--ck-border-divider);
 	--ck-color-selector-grids-fragment-padding: 0;
 	--ck-color-selector-color-picker-padding: 8px;

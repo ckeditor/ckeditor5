@@ -6,15 +6,39 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of a form row. The bottom padding of one row and the top padding of the next one add up to
+	 * the space between stacked rows.
+	 */
 	/* Symmetric 6px (snug) top/bottom so stacked rows sum to a 12px gap between them while a standalone
 	   row stays balanced — this token is shared across many forms. */
 	--ck-form-row-padding: var(--ck-spacing-padding-snug) var(--ck-spacing-padding-comfortable);
+
+	/**
+	 * The top padding of a form row that needs extra space above its content (`.ck-form__row_large-top-padding`).
+	 */
 	--ck-form-row-edge-padding-top: var(--ck-spacing-padding-spacious);
+
+	/**
+	 * The bottom padding of a form row that needs extra space below its content (`.ck-form__row_large-bottom-padding`).
+	 * It does not apply to the last row of a form.
+	 */
 	--ck-form-row-edge-padding-bottom: var(--ck-spacing-padding);
+
+	/**
+	 * The gap above a form row that is set apart from the row before it (`.ck-form__row_large-top-margin`).
+	 */
 	--ck-form-row-edge-gap-top: var(--ck-spacing-gap-comfortable);
+
+	/**
+	 * The gap below a form row that is set apart from the row after it (`.ck-form__row_large-bottom-margin`).
+	 */
 	--ck-form-row-edge-gap-bottom: var(--ck-spacing-gap-comfortable);
 
 	/* Typography */
+	/**
+	 * The font size of the label shown above the controls of a form row.
+	 */
 	--ck-form-row-label-font-size: var(--ck-font-size-md);
 }
 

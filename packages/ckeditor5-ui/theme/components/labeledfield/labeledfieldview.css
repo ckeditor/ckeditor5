@@ -6,11 +6,26 @@
 :root,
 :host {
 	/* Color */
+	/**
+	 * The background of the floating label of a labeled field while the label sits on the top border of the field.
+	 * It hides the border behind the label text, so keep it the same as the background of the field.
+	 * @pair --ck-color-text-primary
+	 * @pair --ck-color-text-error
+	 * @pair --ck-input-disabled-text-color
+	 */
 	--ck-labeled-field-label-background-color: var(--ck-color-surface-control);
-	/* Aligns the resting label's left edge with the field text, which uses the same inline padding. */
+
+	/**
+	 * The distance between the start edge of a labeled field and its floating label. Keep it equal to the inline
+	 * padding of the field, so that the label lines up with the text in the field.
+	 */
 	--ck-labeled-field-label-start-gap: var(--ck-spacing-padding);
 
 	/* Typography */
+	/**
+	 * The font size of the floating label of a labeled field. The label is scaled down while it sits on the top
+	 * border of the field.
+	 */
 	--ck-labeled-field-label-font-size: var(--ck-font-size-md);
 }
 

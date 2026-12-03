@@ -449,6 +449,24 @@ describe( 'scripts/check-css-token-docs', () => {
 		expect( process.exit ).not.toHaveBeenCalled();
 	} );
 
+	it( 'resolves the tags against the base packages given by an absolute path', async () => {
+		process.argv.push( '--base-packages', '/repo/external/packages' );
+
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': ':root {\n\t/**\n\t * Text.\n' +
+					'\t * @pair --ck-base-background\n\t */\n\t--ck-example: red;\n}\n'
+			},
+			basePackages: {
+				'ckeditor5-base/theme/base.css': ':root {\n\t--ck-base-background: white;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expect( process.exit ).not.toHaveBeenCalled();
+	} );
+
 	it( 'does not validate the files of the base packages', async () => {
 		process.argv.push( '--base-packages', 'external/packages' );
 
@@ -476,6 +494,33 @@ describe( 'scripts/check-css-token-docs', () => {
 		await run();
 
 		expect( process.exit ).not.toHaveBeenCalled();
+	} );
+
+	it( 'fails when no theme style sheets are found in the validated packages', async () => {
+		setup();
+
+		await run();
+
+		expectError( 'No theme style sheets were found in "packages". Run the check from the repository root.' );
+	} );
+
+	it( 'fails when no theme style sheets are found in the base packages', async () => {
+		process.argv.push( '--base-packages', 'external/missing' );
+
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': ':root {\n\t--ck-example: red;\n}\n'
+			},
+			basePackages: {
+				'ckeditor5-base/theme/base.css': ':root {\n\t--ck-base: white;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expectError(
+			'No theme style sheets were found in the base packages "external/missing". Check the --base-packages path.'
+		);
 	} );
 
 	it( 'reports the problems of many files in the order of their paths', async () => {
@@ -554,7 +599,11 @@ describe( 'scripts/check-css-token-docs', () => {
 
 		await run();
 
-		expectError( '"--ck-color-base-border" has no description (packages/ckeditor5-ui/theme/globals/colors/_foundation.css:10)' );
+		expectError(
+			'"--ck-color-base-border" has no description (packages/ckeditor5-ui/theme/globals/colors/_foundation.css:10). ' +
+			'Add a doc comment above it, or, if it is a step of the scale that the file description explains, ' +
+			'add it to the `steps` of the file in FILES_WITHOUT_TOKEN_DESCRIPTIONS.'
+		);
 		expect( console.log ).not.toHaveBeenCalledWith( expect.stringContaining( '"--ck-color-base-background" has no description' ) );
 	} );
 
@@ -753,6 +802,22 @@ describe( 'scripts/check-css-token-docs', () => {
 		expectError(
 			'packages/ckeditor5-ui/theme/globals/_semantic-example.css:1: the file has no description. ' +
 			'Add a doc comment above its first ":root, :host" rule, or list the file in FILES_WITHOUT_DOC_COMMENTS with the reason.'
+		);
+	} );
+
+	it( 'fails when the file description of a new file in the globals of ckeditor5-ui is empty', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-ui/theme/globals/_semantic-example.css':
+					'/**\n */\n:root,\n:host {\n\t/**\n\t * A token.\n\t */\n\t--ck-example: 1px;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expectError(
+			'packages/ckeditor5-ui/theme/globals/_semantic-example.css:3: the file has no description. ' +
+			'Write the description in the doc comment above its first ":root, :host" rule, which has no text.'
 		);
 	} );
 
@@ -1202,10 +1267,93 @@ describe( 'scripts/check-css-token-docs', () => {
 		expect( console.log ).not.toHaveBeenCalledWith( expect.stringContaining( '_hidden.css' ) );
 	} );
 
-	it( 'does not require doc comments in a file with tokens outside the globals of ckeditor5-ui', async () => {
+	it( 'fails when a token in a component file of ckeditor5-ui has no description', async () => {
 		setup( {
 			packages: {
-				'ckeditor5-ui/theme/components/example/example.css': ':root,\n:host {\n\t--ck-example: 1px;\n}\n'
+				'ckeditor5-ui/theme/components/example/example.css': [
+					':root,',
+					':host {',
+					'	/**',
+					'	 * Described.',
+					'	 */',
+					'	--ck-example-background: white;',
+					'	--ck-example-border: 1px solid;',
+					'}',
+					''
+				].join( '\n' )
+			}
+		} );
+
+		await run();
+
+		expectError(
+			'"--ck-example-border" has no description (packages/ckeditor5-ui/theme/components/example/example.css:7). ' +
+			'Add a doc comment above it.'
+		);
+		expect( console.log ).not.toHaveBeenCalledWith( expect.stringContaining( '"--ck-example-background" has no description' ) );
+		// A component file has no file description to explain the steps of a scale, so the hint does not name them.
+		expect( console.log ).not.toHaveBeenCalledWith( expect.stringContaining( 'example.css:7). Add a doc comment above it, or' ) );
+	} );
+
+	it( 'fails when the doc comment of a token in a component file of ckeditor5-ui is empty or has tags only', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-ui/theme/components/example/example.css': [
+					':root,',
+					':host {',
+					'	/**',
+					'	 */',
+					'	--ck-example-background: white;',
+					'',
+					'	/**',
+					'	 * @deprecated --ck-example-background',
+					'	 */',
+					'	--ck-example-color: var(--ck-example-background);',
+					'}',
+					''
+				].join( '\n' )
+			}
+		} );
+
+		await run();
+
+		expectError(
+			'"--ck-example-background" has no description (packages/ckeditor5-ui/theme/components/example/example.css:5). ' +
+			'Its doc comment has no text. Write the description in it.'
+		);
+		expectError(
+			'"--ck-example-color" has no description (packages/ckeditor5-ui/theme/components/example/example.css:10). ' +
+			'Its doc comment has no text besides the tags. Write the description in it.'
+		);
+	} );
+
+	it( 'does not require a file description in a component file of ckeditor5-ui', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-ui/theme/components/example/example.css': [
+					':root,',
+					':host {',
+					'	/**',
+					'	 * Described.',
+					'	 */',
+					'	--ck-example-background: white;',
+					'}',
+					''
+				].join( '\n' )
+			}
+		} );
+
+		await run();
+
+		// The maps of exceptions name files that the mocked file system does not have, so only the messages about this file
+		// are checked.
+		expect( console.log ).not.toHaveBeenCalledWith( expect.stringContaining( 'example.css' ) );
+	} );
+
+	it( 'does not require doc comments in a file of ckeditor5-ui outside the globals and the components', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-ui/theme/mixins/example.css': ':root,\n:host {\n\t--ck-example: 1px;\n}\n'
 			}
 		} );
 

@@ -6,6 +6,9 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The minimum width of an item in a dropdown menu.
+	 */
 	--ck-dropdown-menu-menu-item-min-width: 18em;
 }
 

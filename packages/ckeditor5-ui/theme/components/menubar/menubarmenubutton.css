@@ -6,6 +6,10 @@
 :root,
 :host {
 	/* Radius */
+	/**
+	 * The corner radius of a button that opens a submenu in a menu bar menu. The top-level menu buttons in the bar
+	 * use `--ck-menu-bar-panel-uniform-border-radius` instead.
+	 */
 	--ck-menu-bar-button-border-radius: var(--ck-border-radius-control);
 }
 

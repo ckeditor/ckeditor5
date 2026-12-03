@@ -6,11 +6,18 @@
 :root,
 :host {
 	/* Radius */
-	/* Uniform (fully rounded) corners by default; set this to initial to restore the attached-corner (squared connecting edge) look, as the legacy theme does. */
+	/**
+	 * The corner radius of a list in a dropdown panel, the same on all corners. Set it to `initial` to square the
+	 * top-left corner that touches the dropdown button, as in the legacy theme.
+	 */
 	--ck-list-dropdown-uniform-border-radius: var(--ck-border-radius-uniform);
 
-	/* Unifies every item button's border-radius (first, last, and middle) to a uniform radius by default;
-	set this to initial for the attached-corner partials on first/last items, as the legacy theme does. */
+	/**
+	 * The corner radius of every item button in a list in a dropdown panel, including the first and the last item. Set
+	 * it to `initial` to leave the middle items square. The first and the last item then follow
+	 * `--ck-list-dropdown-uniform-border-radius`, so set both tokens to `initial` to round only the outer corners of
+	 * the first and the last item to match the list, as in the legacy theme.
+	 */
 	--ck-list-dropdown-button-border-radius: var(--ck-border-radius-control);
 }
 

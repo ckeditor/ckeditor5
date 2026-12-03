@@ -3,7 +3,7 @@ category: framework-deep-dive-ui
 meta-title: Theme token naming | CKEditor 5 Framework Documentation
 meta-description: Learn how to name and describe foundation, semantic, and component CSS variables in the CKEditor 5 UI theme and apply the conventions consistently.
 order: 20
-modified_at: 2026-11-09
+modified_at: 2026-11-30
 ---
 
 # Theme token naming
@@ -223,6 +223,7 @@ Use the `@pair` tag to name the content drawn on a background, such as text or i
 
 * Do not use `@pair` for other relations, such as a border around a surface. Describe them in a sentence.
 * Put the tag on the background token only. Tools show the pair on both tokens, so the content token does not get a tag back.
+* A component background pairs with the component token that colors its content, such as `--ck-button-action-background-color` with `--ck-button-action-text-color`. A container without a content color of its own, such as a dialog, a dropdown panel, or a balloon, pairs with `--ck-color-text-primary`, because the UI text is drawn in it.
 * A background can have more than one `@pair` tag.
 * Name all content meant to be drawn on the background, even if only some packages draw it.
 * A parent is not a pair. A token that follows another token does not get `@pair` for it.

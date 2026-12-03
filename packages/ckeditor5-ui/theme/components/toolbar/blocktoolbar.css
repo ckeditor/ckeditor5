@@ -6,6 +6,9 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The size of the block toolbar button. It sets the font size of the button, and the icon scales with it.
+	 */
 	/* Backward compatibility: reads the legacy `--ck-font-size-normal` first if overridden. */
 	--ck-block-toolbar-button-size: var(--ck-font-size-normal, var(--ck-font-size-base));
 }

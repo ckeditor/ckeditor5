@@ -6,6 +6,9 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The size of the loading spinner that replaces the icon of an item button in a dropdown menu.
+	 */
 	--ck-dropdown-menu-list-item-spinner-size: 20px;
 }
 

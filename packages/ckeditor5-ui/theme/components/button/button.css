@@ -21,109 +21,328 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of a button without a text label, such as an icon button in a toolbar.
+	 */
 	--ck-button-padding: var(--ck-spacing-control-padding-block);
-	/* Padding of a button with a text label. */
+
+	/**
+	 * The padding of a button with a text label.
+	 */
 	--ck-button-with-text-padding: var(--ck-spacing-padding-compact) var(--ck-spacing-padding-comfortable);
 
 	/* Typography */
-	/* Font size of the whole button: the label inherits it and the SVG icon scales with it
-	   (via em-based icon sizing). Defaults to `inherit` for fluid UI scaling.
-	   NOTE: a label-only token (e.g. --ck-button-label-font-size) may be reintroduced later
+	/**
+	 * The font size of a button. The label uses it and the icon scales with it, so they change size together.
+	 */
+	/* NOTE: a label-only token (e.g. --ck-button-label-font-size) may be reintroduced later
 	   if text-only sizing (without touching the icon) is needed. */
 	--ck-button-font-size: var(--ck-font-size-md);
 
 	/* Radius */
+	/**
+	 * The corner radius of a button.
+	 */
 	--ck-button-border-radius: var(--ck-border-radius-control);
 
-	/* Border. The shorthand is composed from the parts here, so it stays readable with `var()`. Override a part or the
-	   whole shorthand on `:root`; in a narrower scope, override the shorthand (a scoped part is not recomposed). */
+	/* Border. The shorthand is composed from the parts here, so it stays readable with `var()`. */
+	/**
+	 * The border width of a button. Override it on `:root` only. In a narrower scope, override `--ck-button-border`.
+	 */
 	--ck-button-border-width: var(--ck-border-width-control);
+
+	/**
+	 * The border style of a button. Override it on `:root` only. In a narrower scope, override `--ck-button-border`.
+	 */
 	--ck-button-border-style: solid;
+
+	/**
+	 * The border color of a button at rest. Override it on `:root` only. In a narrower scope, override
+	 * `--ck-button-border`.
+	 */
 	--ck-button-border-color: transparent;
+
+	/**
+	 * The whole border of a button, as a `border` shorthand. On `:root`, set it or one of `--ck-button-border-width`,
+	 * `--ck-button-border-style`, and `--ck-button-border-color`. In a narrower scope, set the whole shorthand, because
+	 * the parts are not composed again there.
+	 */
 	--ck-button-border: var(--ck-button-border-width) var(--ck-button-border-style) var(--ck-button-border-color);
-	/* Border of a toggled-on button (`.ck-on`), as a shorthand like `--ck-button-border`. Declared `initial`, so an on
-	   button keeps the resting border (`--ck-button-border`, or `--ck-toolbar-button-border` in a toolbar). A focused
-	   on button keeps the width and style of this border, in the focus border color. */
+
+	/**
+	 * The whole border of a toggled-on button (`.ck-on`), as a `border` shorthand like `--ck-button-border`. A focused
+	 * toggled-on button keeps the width and style of this border, in the focus border color.
+	 */
+	/* Declared `initial`, so an on button keeps the resting border (`--ck-button-border`, or
+	   `--ck-toolbar-button-border` in a toolbar). */
 	--ck-button-on-border: initial;
 
 	/* Color */
+	/**
+	 * The background of a button at rest.
+	 * @pair --ck-button-default-text-color
+	 */
 	--ck-button-default-background-color: transparent;
+
+	/**
+	 * The background of a hovered button.
+	 * @pair --ck-button-default-hover-text-color
+	 * @pair --ck-button-default-text-color
+	 * @pair --ck-list-item-button-text-color
+	 */
+	/* A focused button or item in a dropdown menu also uses it, with its resting text color, hence the pairs with
+	   the resting text colors. */
 	--ck-button-default-hover-background-color: var(--ck-color-interactive-hover-surface);
+
+	/**
+	 * The background of a pressed button.
+	 * @pair --ck-button-default-active-text-color
+	 */
 	--ck-button-default-active-background-color: var(--ck-color-interactive-active-surface);
+
+	/**
+	 * The background of a disabled button. Toggled-on and action buttons have their own disabled backgrounds.
+	 * @pair --ck-button-default-text-color
+	 */
 	--ck-button-default-disabled-background-color: transparent;
+
+	/**
+	 * The background of a toggled-on button (`.ck-on`), such as the bold button while the selection is bold.
+	 * @pair --ck-button-on-text-color
+	 */
 	--ck-button-on-background-color: var(--ck-color-interactive-selected-surface);
+
+	/**
+	 * The background of a hovered toggled-on button.
+	 * @pair --ck-button-on-text-color
+	 */
 	--ck-button-on-hover-background-color: var(--ck-color-interactive-selected-surface-hover);
+
+	/**
+	 * The background of a pressed toggled-on button.
+	 * @pair --ck-button-on-text-color
+	 */
 	--ck-button-on-active-background-color: var(--ck-color-interactive-selected-surface-hover);
+
+	/**
+	 * The background of a disabled toggled-on button.
+	 * @pair --ck-button-on-text-color
+	 */
 	/* Intentionally hardcoded: a blue-grey tint of the "on" state. The neutral `--ck-color-interactive-disabled-surface`
 	of disabled form controls does not match it. */
 	--ck-button-on-disabled-background-color: hsl(211 15% 95%);
+
+	/**
+	 * The color of the label and the icon of a toggled-on button.
+	 */
 	--ck-button-on-text-color: var(--ck-color-interactive-selected-text);
+
+	/**
+	 * The background of an action button (`.ck-button-action`), the button of the main action in a form or a dialog,
+	 * such as the button that inserts a link or a media embed.
+	 * @pair --ck-button-action-text-color
+	 */
 	--ck-button-action-background-color: var(--ck-color-interactive-primary-surface);
+
+	/**
+	 * The background of a hovered action button.
+	 * @pair --ck-button-action-text-color
+	 */
 	--ck-button-action-hover-background-color: var(--ck-color-interactive-primary-surface-hover);
+
+	/**
+	 * The background of a pressed action button.
+	 * @pair --ck-button-action-text-color
+	 */
 	--ck-button-action-active-background-color: var(--ck-color-interactive-primary-surface-hover);
+
+	/**
+	 * The background of a disabled action button.
+	 * @pair --ck-button-action-text-color
+	 */
 	--ck-button-action-disabled-background-color: var(--ck-color-interactive-primary-surface-disabled);
-	/* The disabled action button reads its state from the faded background, so its label/icon stay fully opaque. */
+
+	/**
+	 * The opacity of the label and the icon of a disabled action button. Keep it high, because the faded background
+	 * already shows the state.
+	 */
 	--ck-button-action-opacity-disabled: 1;
+
+	/**
+	 * The color of the label and the icon of an action button.
+	 */
 	--ck-button-action-text-color: var(--ck-color-interactive-primary-text);
+
+	/**
+	 * The color of the label and the icon of a save button (`.ck-button-save`), such as the check mark button
+	 * in a form.
+	 */
 	--ck-button-save-color: var(--ck-color-feedback-success);
+
+	/**
+	 * The color of the label and the icon of a cancel button (`.ck-button-cancel`), such as the cross button
+	 * in a form.
+	 */
 	--ck-button-cancel-color: var(--ck-color-feedback-error);
 
 	/* Spacing */
+	/**
+	 * The gap between the icon and the label of a button with a text label.
+	 */
 	--ck-button-icon-gap: var(--ck-spacing-gap-compact);
 
 	/* State / meta */
+	/**
+	 * The border color of a focused button.
+	 */
 	--ck-button-focus-border-color: var(--ck-interactive-focus-border-color);
-	/* Border color of a pressed button (`:active`). Declared `initial` and read with `--ck-button-focus-border-color` as
-	   fallback, so a pressed button shows the focus border color, also when that is overridden in a narrower scope. */
+
+	/**
+	 * The border color of a pressed button (`:active`).
+	 */
+	/* Declared `initial` and read with `--ck-button-focus-border-color` as fallback, so a pressed button shows the focus
+	   border color, also when that is overridden in a narrower scope. */
 	--ck-button-active-border-color: initial;
-	/* Shadow of a focused or pressed button, and of a disabled one. Declared `initial` and read with
+
+	/**
+	 * The shadow of a focused or pressed button.
+	 */
+	/* This token and `--ck-button-disabled-focus-shadow` are declared `initial` and read with
 	   `--ck-interactive-focus-shadow` and `--ck-interactive-focus-disabled-shadow` as fallbacks, so an override of the
 	   role, also a scoped one, still reaches buttons. Backward compatibility: reads the legacy `--ck-focus-outer-shadow`
 	   and `--ck-focus-disabled-outer-shadow` first if overridden. */
 	--ck-button-focus-shadow: initial;
+
+	/**
+	 * The shadow of a focused or pressed disabled button. Keep it fainter than `--ck-button-focus-shadow`.
+	 */
 	--ck-button-disabled-focus-shadow: initial;
-	/* Outline of a button focused from the keyboard, and its offset. Declared `initial`, so there is no outline by
-	   default. The outline follows `:focus-visible`, while the focus border and shadow follow `:focus`, so it does not
-	   show after a mouse click. Components that hide the focus look on purpose (menus that move focus on hover) hide
-	   the outline too. */
+
+	/**
+	 * The outline of a button focused with the keyboard (`:focus-visible`). It does not show after a mouse click,
+	 * while the focus border and shadow do.
+	 */
+	/* This token and `--ck-button-focus-outline-offset` are declared `initial`, so there is no outline by default.
+	   Components that hide the focus look on purpose (menus that move focus on hover) hide the outline too. */
 	--ck-button-focus-outline: initial;
+
+	/**
+	 * The offset of the outline of a button focused with the keyboard.
+	 */
 	--ck-button-focus-outline-offset: initial;
+
+	/**
+	 * The opacity of the label and the icon of a disabled button.
+	 */
 	/* Backward compatibility: reads the legacy `--ck-disabled-opacity` first if overridden. */
 	--ck-button-opacity-disabled: var(--ck-disabled-opacity, var(--ck-opacity-disabled));
 
-	/* Minimum width for standard (form/dialog/balloon) action buttons. Defaults to the icon-button
-	   min size for backward compatibility; widened in the new theme. Opt in with .ck-button_standard. */
+	/**
+	 * The minimum width of a standard button (`.ck-button_standard`), such as an action button in a form, a dialog,
+	 * or a balloon.
+	 */
 	--ck-button-standard-min-width: 60px;
 
 	/* Small button variant (opt in with .ck-button_small). */
+	/**
+	 * The font size of a small button (`.ck-button_small`). The label uses it and the icon scales with it.
+	 */
 	--ck-button-small-font-size: var(--ck-font-size-small, var(--ck-font-size-sm));
+
+	/**
+	 * The minimum width of a small button (`.ck-button_small`) with a text label.
+	 */
 	--ck-button-small-min-width: 40px;
+
+	/**
+	 * The padding of a small button (`.ck-button_small`) with a text label.
+	 */
 	--ck-button-small-padding: var(--ck-spacing-padding-tight) var(--ck-spacing-padding);
-	/* Padding of an icon-only small button. 3px so a 16px icon plus the 1px border lands on a 24px square. */
+
+	/**
+	 * The padding of a small button (`.ck-button_small`) without a text label. With a 16px icon and the border, the button is
+	 * a 24px square.
+	 */
 	--ck-button-small-icon-padding: 3px;
-	/* Corner radius for the small variant (uses the standard control radius). */
+
+	/**
+	 * The corner radius of a small button (`.ck-button_small`).
+	 */
 	--ck-button-small-border-radius: var(--ck-border-radius-control);
 
-	/* Resting label + icon color of the default variant, and its hover/active states. Declared `initial` and read
-	   at the point of use with the button's previous color as fallback (see `.ck.ck-button`), so the default is
-	   unchanged. On a button the color recolors both the label and icons that use `currentColor`. */
+	/**
+	 * The color of the label and the icon of a button at rest. It does not apply to buttons with their own colors, such
+	 * as toggled-on, action, save, cancel, outline, and list item buttons. It also recolors other icons in the button
+	 * that use `currentColor`.
+	 */
+	/* This token and the hover and active text color tokens are declared `initial` and read at the point of use with
+	   the button's previous color as fallback (see `.ck.ck-button`), so the default is unchanged. */
 	--ck-button-default-text-color: initial;
+
+	/**
+	 * The color of the label and the icon of a hovered button.
+	 */
 	--ck-button-default-hover-text-color: initial;
+
+	/**
+	 * The color of the label and the icon of a pressed button.
+	 */
 	--ck-button-default-active-text-color: initial;
 
 	/* Surface (.ck-button_surface) and outline (.ck-button_outline) variants. Declared here rather than on the variant
 	   element, so `:root` and ancestor overrides reach them. */
+	/**
+	 * The background of a surface button (`.ck-button_surface`) while it is hovered, focused, pressed, or toggled on.
+	 * Use the variant for buttons on a tinted background that should lift to the surface color on interaction.
+	 * @pair --ck-button-default-text-color
+	 * @pair --ck-button-default-hover-text-color
+	 * @pair --ck-button-default-active-text-color
+	 * @pair --ck-button-on-text-color
+	 */
 	--ck-button-surface-background: var(--ck-color-surface-canvas);
+
+	/**
+	 * The border color of a toggled-on surface button. It does not show while the button is focused.
+	 */
 	--ck-button-surface-border-color: var(--ck-color-border-accent);
+
+	/**
+	 * The color of the label, the icon, and the border of an outline button (`.ck-button_outline`).
+	 */
 	/* The outline label is accent-colored text on the canvas, not a fill, so it reads the accent text role rather than
 	   the primary surface. */
 	--ck-button-outline-color: var(--ck-color-text-accent);
+
+	/**
+	 * The background of an outline button at rest and while disabled.
+	 * @pair --ck-button-outline-color
+	 */
 	--ck-button-outline-background: var(--ck-color-surface-canvas);
+
+	/**
+	 * The background of a hovered outline button.
+	 * @pair --ck-button-outline-color
+	 */
 	--ck-button-outline-hover-background: var(--ck-color-interactive-hover-surface);
+
+	/**
+	 * The background of a pressed or toggled-on outline button.
+	 * @pair --ck-button-outline-color
+	 */
 	--ck-button-outline-active-background: var(--ck-color-interactive-selected-surface);
+
+	/**
+	 * The background of a hovered outline button that is pressed or toggled on.
+	 * @pair --ck-button-outline-color
+	 */
 	--ck-button-outline-active-hover-background: var(--ck-color-interactive-selected-surface-hover);
-	/* Outline border color. Declared `initial` and read with `--ck-button-outline-color` as fallback at the point of use,
-	   so an override of the accent, also a scoped one, recolors the border too. */
+
+	/**
+	 * The border color of an outline button, when it should differ from the label. It does not show while the button
+	 * is focused.
+	 */
+	/* Declared `initial` and read with `--ck-button-outline-color` as fallback at the point of use, so an override of
+	   the accent, also a scoped one, recolors the border too. */
 	--ck-button-outline-border-color: initial;
 }
 

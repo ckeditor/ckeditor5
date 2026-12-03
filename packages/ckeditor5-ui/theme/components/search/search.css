@@ -7,10 +7,21 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of the message that a search shows instead of its results, such as when nothing was found.
+	 */
 	--ck-search-results-info-padding: var(--ck-spacing-gap) var(--ck-spacing-padding-comfortable);
 
 	/* Typography */
+	/**
+	 * The font size of the first, bold line of the message that a search shows instead of its results.
+	 */
 	--ck-search-results-info-primary-font-size: var(--ck-font-size-md);
+
+	/**
+	 * The font size of the second line of the message that a search shows instead of its results, which gives
+	 * more details, such as a hint to try another phrase.
+	 */
 	--ck-search-results-info-secondary-font-size: var(--ck-font-size-small, var(--ck-font-size-sm));
 }
 

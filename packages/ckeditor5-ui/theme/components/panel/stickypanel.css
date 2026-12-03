@@ -6,11 +6,17 @@
 
 :root,
 :host {
-	/* Unset by default, so consumers fall back to their own radii. Set to a radius value to force uniform corners. */
+	/**
+	 * The corner radius of a sticky panel while it is stuck to the viewport. Set it to give all its corners the same
+	 * radius.
+	 */
+	/* Unset by default, so consumers fall back to their own radii. */
 	--ck-sticky-panel-uniform-border-radius: initial;
 
-	/* Shadow of the panel content at rest, for example the classic editor toolbar area. The stuck panel keeps its own
-	   floating shadow. */
+	/**
+	 * The shadow of the content of a sticky panel at rest, such as the toolbar area of the classic editor.
+	 * The stuck panel keeps its own floating shadow.
+	 */
 	--ck-sticky-panel-content-shadow: none;
 }
 

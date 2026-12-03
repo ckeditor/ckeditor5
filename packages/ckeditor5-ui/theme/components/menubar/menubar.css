@@ -6,11 +6,22 @@
 :root,
 :host {
 	/* Spacing */
+	/**
+	 * The padding of the menu bar.
+	 */
 	--ck-menu-bar-padding: var(--ck-spacing-padding-compact);
+
+	/**
+	 * The gap between the top-level menu buttons in the menu bar.
+	 */
 	--ck-menu-bar-gap: var(--ck-spacing-gap-compact);
 
-	/* Menu bar background. Declared `initial` and read with the global canvas surface as fallback (no visual change),
-	   so the menu bar can be given its own color from `:root` without retargeting every canvas surface. */
+	/**
+	 * The background of the menu bar. Set it to give the menu bar its own background without changing
+	 * `--ck-color-surface-canvas` for every surface.
+	 * @pair --ck-color-text-primary
+	 */
+	/* Declared `initial` and read with the global canvas surface as fallback (no visual change). */
 	--ck-menu-bar-background: initial;
 }
 

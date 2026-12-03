@@ -7,11 +7,23 @@
 :root,
 :host {
 	/* Size */
+	/**
+	 * The maximum height of a nested menu panel in a dropdown menu. A longer menu scrolls.
+	 */
 	--ck-dropdown-menu-panel-max-height: 314px;
 
 	/* Radius */
-	/* Uniform (fully rounded) corners by default; set this to initial to restore the attached-corner (squared connecting edge) look, as the legacy theme does. */
+	/**
+	 * The corner radius of a nested menu panel in a dropdown menu that is aligned with an edge of the button that opens
+	 * it, the same on all corners. Set it to `initial` to square the corner that touches the button, as in the legacy
+	 * theme.
+	 */
 	--ck-dropdown-menu-panel-uniform-border-radius: var(--ck-border-radius-uniform);
+
+	/**
+	 * The corner radius of a nested menu panel in a dropdown menu that is not aligned with an edge of the button
+	 * that opens it. An aligned panel uses `--ck-dropdown-menu-panel-uniform-border-radius` instead.
+	 */
 	--ck-dropdown-menu-panel-border-radius: var(--ck-border-radius-surface-attached);
 }
 

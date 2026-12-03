@@ -6,6 +6,9 @@
 :root,
 :host {
 	/* Radius */
+	/**
+	 * The corner radius of an item button in a menu bar menu.
+	 */
 	--ck-menu-bar-list-item-button-border-radius: var(--ck-border-radius-control);
 }
 
