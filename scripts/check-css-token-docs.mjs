@@ -10,6 +10,7 @@
  * 1. A doc comment (`/** … *\/`) describes the declaration or the rule that follows it. Only whitespace and plain
  *    comments can be between them, so a doc comment followed by anything else, such as `;`, `}`, or another doc
  *    comment, describes nothing and is an error. The same association decides which token or file has a description.
+ *    A license header in the doc comment form, whose first line starts with the `@license` tag, is not a doc comment.
  * 2. A doc comment must not be placed inside a value, because comments inside values are kept in the built styles.
  * 3. A doc comment must use the multi-line form, also for a single sentence.
  * 4. A doc comment above a token is read only in the top-level `:root, :host` rules (direct children of the
@@ -32,6 +33,9 @@
  *
  * Rules 7 to 11 apply to the files of `ckeditor5-ui`, so they are checked only when the validated packages include it.
  *
+ * The doc comments are read with `scripts/docs/theme-tokens/theme-token-doc-comments.mjs`, which the extractor of the
+ * theme token reference also uses, so the reference shows the descriptions that this check validates.
+ *
  * Options:
  *   --base-packages <path>  Path to another packages directory whose tokens can be named by tags, while its
  *                           own files are not validated by this run. Used by repositories that build on top of the
@@ -42,8 +46,14 @@ import { globSync, readFileSync } from 'node:fs';
 import { styleText } from 'node:util';
 import upath from 'upath';
 import minimist from 'minimist';
-import { generate, parse, walk } from '@eslint/css-tree';
 import { PACKAGES_DIRECTORY } from './release/utils/constants.mjs';
+import {
+	TOKEN_TAG_EXAMPLES,
+	isMultiLineComment,
+	matchTagNames,
+	matchTokenTags,
+	parseThemeFile
+} from './docs/theme-tokens/theme-token-doc-comments.mjs';
 
 // The directory, relative to the packages directory, whose files with tokens must have doc comments.
 const DESCRIBED_DIRECTORY = 'ckeditor5-ui/theme/globals/';
@@ -65,7 +75,7 @@ const FILES_WITHOUT_DOC_COMMENTS = new Map( [
  * Files in `ckeditor5-ui/theme/globals/`, relative to the packages directory, that must have a file description, but
  * whose scale steps do not need one. Unlike `FILES_WITHOUT_DOC_COMMENTS`, an entry does not exempt the whole file:
  * `steps` is a pattern that lists the exempted steps, so every other token of the file still needs a doc comment.
- * The check matches the whole token name against it (see `matchesSteps()`), so a top-level alternation cannot exempt
+ * The check matches the whole token name against it (see `ANCHORED_STEPS`), so a top-level alternation cannot exempt
  * a token that only starts or ends with a step.
  */
 const FILES_WITHOUT_TOKEN_DESCRIPTIONS = new Map( [
@@ -107,21 +117,13 @@ const FILES_WITHOUT_TOKEN_DESCRIPTIONS = new Map( [
 	} ]
 ] );
 
-// The tags whose value is the name of a token, with an example of each.
-const TOKEN_TAG_EXAMPLES = {
-	pair: '@pair --ck-color-text-primary',
-	deprecated: '@deprecated --ck-spacing-md'
-};
-
-// Built from the examples, so that a tag added there is also validated. A tag such as `@pair-foo` does not match.
-const TOKEN_TAG_PATTERN = new RegExp( `^\\s*\\*?\\s*@(${ Object.keys( TOKEN_TAG_EXAMPLES ).join( '|' ) })(?![\\w-])(.*)$`, 'gm' );
-
-// Any tag at the start of a line, so that a misspelled tag is reported instead of skipped.
-const TAG_PATTERN = /^\s*\*?\s*@([\w-]+)/gm;
-
-// What can be between a doc comment and the declaration or the rule it describes: whitespace and plain comments.
-// The body of a plain comment cannot contain `*\/`, so the pattern does not join two comments with code between them.
-const GAP_PATTERN = /^(\s|\/\*(?!\*)([^*]|\*(?!\/))*\*\/)*$/;
+// The `steps` patterns of `FILES_WITHOUT_TOKEN_DESCRIPTIONS`, wrapped in anchors, by the file. They are built once from the
+// hardcoded map, so no input of the script, such as a command line argument, takes part in a pattern. Each pattern is
+// reused, so the `g` and `y` flags are dropped: they would make `test()` continue from the previous match.
+const ANCHORED_STEPS = new Map( [ ...FILES_WITHOUT_TOKEN_DESCRIPTIONS ].map( ( [ id, { steps } ] ) => [
+	id,
+	new RegExp( `^(?:${ steps.source })$`, steps.flags.replace( /[gy]/g, '' ) )
+] ) );
 
 const { 'base-packages': basePackages } = minimist( process.argv.slice( 2 ), {
 	string: [ 'base-packages' ]
@@ -169,60 +171,24 @@ function collectFiles( packagesDir ) {
 
 function analyzeFile( file, { validate } ) {
 	const source = readFileSync( file.path, 'utf-8' );
-	const comments = [];
-	const declarations = [];
-	// The declarations and the rules that a doc comment can describe, by their start offset.
-	const targets = new Map();
-	const topLevelRootRules = new Set();
+	const { docComments, declarations, rootRule } = parseThemeFile( source );
+	// The declarations by their start offset, to tell which target of a doc comment is a token.
+	const declarationsByOffset = new Map( declarations.map( declaration => [ declaration.start, declaration ] ) );
+	// The tags with a token name of each doc comment, read once for both loops below.
+	const tagsByComment = new Map( docComments.map( comment => [ comment, matchTokenTags( comment.value ) ] ) );
 
-	const ast = parse( source, {
-		positions: true,
-		parseCustomProperty: true,
-		onComment: ( value, loc ) => comments.push( { value, start: loc.start.offset, end: loc.end.offset, line: loc.start.line } )
-	} );
-
-	// The walker visits a rule before its children, and `this.rule` is the closest rule that contains the visited node.
-	walk( ast, function( node ) {
-		if ( node.type === 'Declaration' ) {
-			const isToken = node.property.startsWith( '--' );
-			const declaration = {
-				property: node.property,
-				start: node.loc.start.offset,
-				end: node.loc.end.offset,
-				line: node.loc.start.line,
-				isToken,
-				// A declaration in an at-rule nested in a root rule, such as `@media`, is a conditional override,
-				// not the declaration of the token.
-				isInRootRule: !this.atrule && !!this.rule && topLevelRootRules.has( this.rule )
-			};
-
-			if ( isToken ) {
-				declaredTokens.add( node.property );
-			}
-
-			declarations.push( declaration );
-			targets.set( declaration.start, declaration );
+	for ( const declaration of declarations ) {
+		if ( declaration.isToken ) {
+			declaredTokens.add( declaration.property );
 		}
-
-		if ( node.type === 'Rule' || node.type === 'Atrule' ) {
-			targets.set( node.loc.start.offset, { isToken: false } );
-
-			const isTopLevel = !!this.stylesheet && !this.rule && !this.atrule;
-
-			if ( isTopLevel && node.type === 'Rule' && node.prelude.type === 'SelectorList' && isRootSelectorList( node.prelude ) ) {
-				topLevelRootRules.add( node );
-			}
-		}
-	} );
-
-	const docComments = comments.filter( comment => comment.value.startsWith( '*' ) );
+	}
 
 	for ( const comment of docComments ) {
 		const location = formatLocation( file.path, comment.line );
-		const matches = [ ...comment.value.matchAll( TOKEN_TAG_PATTERN ) ];
+		const matches = tagsByComment.get( comment );
 
-		for ( const [ , tag, value ] of matches ) {
-			tokenTags.push( { tag, value: value.trim(), location, validate } );
+		for ( const { tag, value } of matches ) {
+			tokenTags.push( { tag, value, location, validate } );
 		}
 
 		if ( !validate ) {
@@ -230,11 +196,11 @@ function analyzeFile( file, { validate } ) {
 		}
 
 		// A token has a single replacement.
-		if ( matches.filter( ( [ , tag ] ) => tag === 'deprecated' ).length > 1 ) {
+		if ( matches.filter( ( { tag } ) => tag === 'deprecated' ).length > 1 ) {
 			errors.push( `The doc comment in ${ location } has more than one @deprecated tag.` );
 		}
 
-		for ( const [ , tag ] of comment.value.matchAll( TAG_PATTERN ) ) {
+		for ( const tag of matchTagNames( comment.value ) ) {
 			if ( !Object.hasOwn( TOKEN_TAG_EXAMPLES, tag ) ) {
 				const knownTags = Object.keys( TOKEN_TAG_EXAMPLES ).map( name => `@${ name }` ).join( ', ' );
 
@@ -258,31 +224,29 @@ function analyzeFile( file, { validate } ) {
 			continue;
 		}
 
-		if ( !comment.value.includes( '\n' ) ) {
+		if ( !isMultiLineComment( comment.value ) ) {
 			errors.push( `The doc comment in ${ location } must use the multi-line form.` );
 		}
 
-		const targetOffset = findCommentTarget( comment, [ ...targets.keys() ], source );
-
-		if ( targetOffset === null ) {
+		if ( comment.target === null ) {
 			errors.push( `The doc comment in ${ location } does not describe anything. Put a declaration or a rule below it.` );
 			continue;
 		}
 
-		const target = targets.get( targetOffset );
+		// A rule has no entry in the map, so it is described, but it is not a token.
+		const declaration = declarationsByOffset.get( comment.target );
+		const isTokenDeclaration = !!declaration?.isToken;
 
-		describedOffsets.add( targetOffset );
+		describedOffsets.add( comment.target );
 
-		const isTokenDeclaration = target.isToken;
-
-		if ( isTokenDeclaration && !target.isInRootRule ) {
+		if ( isTokenDeclaration && !declaration.isInRootRule ) {
 			errors.push(
-				`The doc comment in ${ location } describes "${ target.property }" outside the top-level ` +
+				`The doc comment in ${ location } describes "${ declaration.property }" outside the top-level ` +
 				'":root, :host" rules, where tools do not read it. Describe the token where it is declared on ":root, :host".'
 			);
 		}
 
-		const tags = new Set( [ ...comment.value.matchAll( TOKEN_TAG_PATTERN ) ].map( ( [ , tag ] ) => `@${ tag }` ) );
+		const tags = new Set( tagsByComment.get( comment ).map( ( { tag } ) => `@${ tag }` ) );
 
 		if ( tags.size && !isTokenDeclaration ) {
 			errors.push(
@@ -291,8 +255,6 @@ function analyzeFile( file, { validate } ) {
 			);
 		}
 	}
-
-	const rootRule = [ ...topLevelRootRules ][ 0 ];
 
 	if ( !rootRule ) {
 		return;
@@ -308,18 +270,18 @@ function analyzeFile( file, { validate } ) {
 		return;
 	}
 
-	if ( !describedOffsets.has( rootRule.loc.start.offset ) ) {
+	if ( !describedOffsets.has( rootRule.start ) ) {
 		errors.push(
-			`${ formatLocation( file.path, rootRule.loc.start.line ) }: the file has no description. ` +
+			`${ formatLocation( file.path, rootRule.line ) }: the file has no description. ` +
 			'Add a doc comment above its first ":root, :host" rule, or list the file in FILES_WITHOUT_DOC_COMMENTS ' +
 			'with the reason.'
 		);
 	}
 
-	const steps = FILES_WITHOUT_TOKEN_DESCRIPTIONS.get( file.id )?.steps;
+	const steps = ANCHORED_STEPS.get( file.id );
 
 	for ( const token of rootTokens ) {
-		if ( token.isDescribed || ( steps && matchesSteps( token.property, steps ) ) ) {
+		if ( token.isDescribed || ( steps && steps.test( token.property ) ) ) {
 			continue;
 		}
 
@@ -329,34 +291,6 @@ function analyzeFile( file, { validate } ) {
 			'add it to the `steps` of the file in FILES_WITHOUT_TOKEN_DESCRIPTIONS.'
 		);
 	}
-}
-
-/**
- * Finds the start offset of the declaration or the rule that the given doc comment describes: the first one that
- * starts at the end of the comment or after it, with only whitespace and plain comments between them. Returns `null`
- * when the comment is followed by anything else, such as `;`, the end of a block, another doc comment, or the end of
- * the file.
- */
-function findCommentTarget( comment, targetOffsets, source ) {
-	const offset = Math.min( Infinity, ...targetOffsets.filter( start => start >= comment.end ) );
-
-	if ( offset === Infinity || !GAP_PATTERN.test( source.slice( comment.end, offset ) ) ) {
-		return null;
-	}
-
-	return offset;
-}
-
-/**
- * Checks whether the given selector list declares the root scope, which either `:root` or `:host` does.
- * The stylesheets pair the two (`:root,\n:host { … }`), so either selector on its own marks the root scope.
- */
-function isRootSelectorList( prelude ) {
-	return prelude.children.some( selector => {
-		const text = generate( selector ).toLowerCase();
-
-		return text === ':root' || text === ':host';
-	} );
 }
 
 /**
@@ -407,7 +341,7 @@ function validateExceptionMaps() {
 		}
 	}
 
-	for ( const [ id, { steps } ] of FILES_WITHOUT_TOKEN_DESCRIPTIONS ) {
+	for ( const [ id, steps ] of ANCHORED_STEPS ) {
 		if ( FILES_WITHOUT_DOC_COMMENTS.has( id ) ) {
 			errors.push( `"${ id }" is listed both in FILES_WITHOUT_DOC_COMMENTS and in FILES_WITHOUT_TOKEN_DESCRIPTIONS.` );
 			continue;
@@ -418,7 +352,7 @@ function validateExceptionMaps() {
 			continue;
 		}
 
-		const steppedTokens = rootTokensByFile.get( id ).filter( token => matchesSteps( token.property, steps ) );
+		const steppedTokens = rootTokensByFile.get( id ).filter( token => steps.test( token.property ) );
 
 		if ( !steppedTokens.length ) {
 			errors.push(
@@ -432,14 +366,6 @@ function validateExceptionMaps() {
 			);
 		}
 	}
-}
-
-/**
- * Checks whether the whole token name matches the `steps` pattern of a file in `FILES_WITHOUT_TOKEN_DESCRIPTIONS`.
- * The pattern is wrapped in anchors, so a top-level alternation such as `--ck-a|--ck-b` matches only the two names.
- */
-function matchesSteps( property, steps ) {
-	return new RegExp( `^(?:${ steps.source })$`, steps.flags ).test( property );
 }
 
 function formatLocation( filePath, line ) {

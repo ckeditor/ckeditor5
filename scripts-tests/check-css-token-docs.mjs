@@ -126,6 +126,31 @@ describe( 'scripts/check-css-token-docs', () => {
 		expectError( 'The doc comment in packages/ckeditor5-example/theme/example.css:2 must use the multi-line form' );
 	} );
 
+	it( 'passes when the lines of a doc comment end with a carriage return, a line break of CSS', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': ':root {\r\t/**\r\t * A token.\r\t */\r\t--ck-example: 1px;\r}\r'
+			}
+		} );
+
+		await run();
+
+		expect( process.exit ).not.toHaveBeenCalled();
+	} );
+
+	it( 'validates a tag after a form feed, a line break of CSS', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css':
+					':root {\n\t/**\n\t * A token.\f\t * @pair --ck-missing\n\t */\n\t--ck-example: 1px;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expectError( 'The @pair tag in packages/ckeditor5-example/theme/example.css:2 names "--ck-missing", which is not declared' );
+	} );
+
 	it( 'fails when a doc comment is followed by the end of a block', async () => {
 		setup( {
 			packages: {
@@ -321,6 +346,57 @@ describe( 'scripts/check-css-token-docs', () => {
 			'The doc comment in packages/ckeditor5-example/theme/example.css:4 has an unknown @depreacted tag. ' +
 			'Use one of: @pair, @deprecated.'
 		);
+	} );
+
+	it( 'does not take a license header in the doc comment form as a doc comment', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': '/**\n * @license The license header.\n */\n\n' +
+					':root {\n\t--ck-example: red;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expect( process.exit ).not.toHaveBeenCalled();
+		expect( console.log ).not.toHaveBeenCalledWith( expect.stringContaining( 'unknown @license tag' ) );
+	} );
+
+	it( 'reports a tag in a doc comment that mentions @license later', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': ':root {\n\t/**\n\t * A token.\n' +
+					'\t * @license --ck-example\n\t */\n\t--ck-example: red;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expectError( 'The doc comment in packages/ckeditor5-example/theme/example.css:2 has an unknown @license tag' );
+	} );
+
+	it( 'validates a tag on the first line of a doc comment that opens with /***', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': ':root {\n\t/*** @pair --ck-missing\n\t * A token.\n\t */\n\t--ck-example: red;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expectError( 'The @pair tag in packages/ckeditor5-example/theme/example.css:2 names "--ck-missing", which is not declared' );
+	} );
+
+	it( 'reports a doc comment that starts with a tag beginning with @license as an unknown tag', async () => {
+		setup( {
+			packages: {
+				'ckeditor5-example/theme/example.css': ':root {\n\t/**\n\t * @licensed --ck-example\n\t */\n\t--ck-example: red;\n}\n'
+			}
+		} );
+
+		await run();
+
+		expectError( 'The doc comment in packages/ckeditor5-example/theme/example.css:2 has an unknown @licensed tag' );
 	} );
 
 	it( 'reports a tag that starts with the name of a known tag only as unknown', async () => {

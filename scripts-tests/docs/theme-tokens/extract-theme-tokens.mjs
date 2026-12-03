@@ -79,11 +79,11 @@ describe( 'extractThemeTokens()', () => {
 		expect( getToken( shape, '--ck-spacing-control-large' ) ).toMatchObject( { description: null, pairs: [], deprecated: null } );
 	} );
 
-	describe( 'tags', () => {
+	describe( 'line breaks', () => {
 		let directory;
 
 		beforeEach( () => {
-			directory = mkdtempSync( path.join( tmpdir(), 'theme-token-tags-' ) );
+			directory = mkdtempSync( path.join( tmpdir(), 'theme-token-line-breaks-' ) );
 		} );
 
 		afterEach( () => {
@@ -98,37 +98,16 @@ describe( 'extractThemeTokens()', () => {
 			return extractThemeTokens( filePath );
 		}
 
-		it( 'reads a tag followed by a tab, as the token docs check does', () => {
-			const { tokens } = extractSource( [
-				':root, :host {',
-				'\t/**',
-				'\t * A surface.',
-				'\t *',
-				'\t * @pair\t--ck-color-text-x',
-				'\t * @deprecated\t--ck-color-surface-y',
-				'\t */',
-				'\t--ck-color-surface-x: hsl(0, 0%, 100%);',
-				'}'
-			].join( '\n' ) );
+		it( 'reads a tag after a form feed, a line break of CSS, as the check does', () => {
+			const { tokens } = extractSource( ':root {\n\t/**\n\t * A token.\f\t * @pair --ck-color-text-x\n\t */\n\t--ck-a: red;\n}\n' );
 
-			expect( tokens[ 0 ] ).toMatchObject( { pairs: [ '--ck-color-text-x' ], deprecated: '--ck-color-surface-y' } );
+			expect( tokens[ 0 ] ).toMatchObject( { description: 'A token.', pairs: [ '--ck-color-text-x' ] } );
 		} );
 
-		it( 'gives no pair and no successor for a tag without a name, and ignores a longer tag name', () => {
-			const { tokens } = extractSource( [
-				':root, :host {',
-				'\t/**',
-				'\t * A surface.',
-				'\t *',
-				'\t * @pair',
-				'\t * @pair-foo --ck-color-text-x',
-				'\t * @deprecated',
-				'\t */',
-				'\t--ck-color-surface-x: hsl(0, 0%, 100%);',
-				'}'
-			].join( '\n' ) );
+		it( 'reads a doc comment whose lines end with a carriage return, as the check does', () => {
+			const { tokens } = extractSource( ':root {\r\t/**\r\t * A token.\r\t * @pair --ck-color-text-x\r\t */\r\t--ck-a: red;\r}\r' );
 
-			expect( tokens[ 0 ] ).toMatchObject( { description: 'A surface.', pairs: [], deprecated: null } );
+			expect( tokens[ 0 ] ).toMatchObject( { description: 'A token.', pairs: [ '--ck-color-text-x' ] } );
 		} );
 	} );
 } );
