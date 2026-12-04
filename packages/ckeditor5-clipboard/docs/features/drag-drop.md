@@ -27,6 +27,48 @@ The source code of the above snippet is available here: [`drag-drop.js`](https:/
 
 When the {@link features/ckbox CKBox file manager} is enabled in your CKEditor&nbsp;5 integration, you can upload files and images using the drag and drop mechanism. You can test this solution in the {@link features/ckbox#demo CKBox demo}.
 
+## Configuring external drop positioning
+
+External model content is positioned according to the model schema by default. One or more external model elements that are both model objects and blocks are placed between blocks when the final drop position is calculated. If the drop target is an empty text block, that block is replaced by the dropped block content. This applies to applicable empty paragraphs, headings, and list items. Other content follows the regular inline positioning behavior.
+
+During `dragover`, the hover indicator still shows the regular inline caret when no explicit mode is
+configured. Schema-based block positioning is applied when the final drop position is calculated,
+so it is not necessarily reflected in the hover indicator.
+
+You can use the {@link module:clipboard/dragdropconfig~DragDropConfig#getExternalDropPositioningMode `clipboard.dragDrop.getExternalDropPositioningMode`}
+option to explicitly choose the positioning mode for external drags:
+
+```js
+ClassicEditor
+	.create( element, {
+		clipboard: {
+			dragDrop: {
+				getExternalDropPositioningMode: dataTransfer => {
+					if ( dataTransfer.types.includes( 'Files' ) ) {
+						return 'block';
+					}
+
+					return undefined;
+				}
+			}
+		}
+	} );
+```
+
+The callback runs for every external `dragover` event and again when the drop is processed. It
+receives CKEditor's ViewDataTransfer object. Returning `'block'` explicitly selects block
+positioning. Returning `'inline'` explicitly selects inline positioning and disables schema-based
+block placement. Returning `undefined` preserves the default behavior, including schema-based
+positioning when the final drop position is calculated.
+
+Browsers may restrict access to transferred data during `dragover`, so the callback should rely on
+information available at that stage, such as `dataTransfer.types`. Internal editor drags are
+unaffected by this option.
+
+The callback also applies to external file drops handled through `clipboardInput`, such as image
+uploads. These drops use the positioning mode selected by the callback, but do not receive the
+default schema-based placement described above for external model content. In particular, explicit `'block'` mode replaces an empty text block when an external file is dropped.
+
 ## Drag and drop of content blocks
 
 The drag and drop plugin fully supports dragging content blocks such as paragraphs, tables, or lists inside the editor by default. This allows you to select an entire block or multiple blocks, and move them before or after other blocks.

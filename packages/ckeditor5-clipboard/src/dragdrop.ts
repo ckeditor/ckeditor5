@@ -19,6 +19,7 @@ import {
 	type Model,
 	type ModelRange,
 	type ModelPosition,
+	type ModelDocumentFragment,
 	type ViewElement,
 	type ViewDocumentDomEventData,
 	type ViewDocumentInputEvent,
@@ -176,9 +177,10 @@ export class DragDrop extends Plugin {
 	/**
 	 * Whether the dragged content can be dropped only in block context.
 	 */
-	// TODO handle drag from other editor instance
-	// TODO configure to use block, inline or both
 	private _blockMode: boolean = false;
+
+	/** The adjusted insertion range for external drops. */
+	private _dropRange: ModelRange | null = null;
 
 	/**
 	 * DOM Emitter.
@@ -221,6 +223,9 @@ export class DragDrop extends Plugin {
 		this._draggedRange = null;
 		this._draggingUid = '';
 		this._draggableElement = null;
+		editor.config.define( 'clipboard.dragDrop', {
+			getExternalDropPositioningMode: undefined
+		} );
 
 		view.addObserver( ClipboardObserver );
 		view.addObserver( PointerObserver );
@@ -317,7 +322,6 @@ export class DragDrop extends Plugin {
 			if ( !canEditAtDraggedRange ) {
 				this._draggedRange.detach();
 				this._draggedRange = null;
-				this._draggingUid = '';
 			}
 		}, { priority: 'low' } );
 
@@ -342,6 +346,7 @@ export class DragDrop extends Plugin {
 		// Reset block dragging mode even if dropped outside the editable.
 		this._domEmitter.listenTo( global.document, 'dragend', () => {
 			this._blockMode = false;
+			this._dropRange = null;
 		}, { useCapture: true } );
 
 		// Dragging over the editable.
@@ -369,14 +374,15 @@ export class DragDrop extends Plugin {
 			}
 
 			const { clientX, clientY } = ( data as ViewDocumentDomEventData<DragEvent> ).domEvent;
+			const isCurrentDrag = this._isCurrentDrag( data.dataTransfer );
 
 			const targetRange = dragDropTarget.updateDropMarker(
 				data.target,
 				data.targetRanges,
 				clientX,
 				clientY,
-				this._blockMode,
-				this._draggedRange
+				this._getDropMode( data.dataTransfer, isCurrentDrag ),
+				isCurrentDrag ? this._draggedRange : null
 			);
 
 			// Do not allow dropping if there is no valid target range (e.g., dropping on non-editable place).
@@ -388,7 +394,7 @@ export class DragDrop extends Plugin {
 
 			// If this is content being dragged from another editor, moving out of current editor instance
 			// is not possible until 'dragend' event case will be fixed.
-			if ( !this._draggedRange ) {
+			if ( !isCurrentDrag ) {
 				data.dataTransfer.dropEffect = 'copy';
 			}
 
@@ -420,13 +426,30 @@ export class DragDrop extends Plugin {
 				return;
 			}
 
+			const isCurrentDrag = this._isCurrentDrag( data.dataTransfer );
+
+			if ( this._draggedRange && !isCurrentDrag ) {
+				this._draggedRange.detach();
+				this._draggedRange = null;
+				this._draggingUid = '';
+				this._blockMode = false;
+			}
+
 			const { clientX, clientY } = ( data as ViewDocumentDomEventData<DragEvent> ).domEvent;
+			const getExternalDropPositioningMode = editor.config.get( 'clipboard.dragDrop.getExternalDropPositioningMode' );
+			const mode = isCurrentDrag ? undefined : getExternalDropPositioningMode?.( data.dataTransfer );
+			const blockMode = isCurrentDrag ?
+				this._blockMode :
+				mode === 'block';
+			const originalTargetModelRange = data.targetRanges?.[ 0 ] ?
+				editor.editing.mapper.toModelRange( data.targetRanges[ 0 ] ) : null;
+
 			const targetRange = dragDropTarget.getFinalDropRange(
 				data.target,
 				data.targetRanges,
 				clientX,
 				clientY,
-				this._blockMode,
+				blockMode,
 				this._draggedRange
 			);
 
@@ -437,12 +460,21 @@ export class DragDrop extends Plugin {
 				return;
 			}
 
-			// Since we cannot rely on the drag end event, we must check if the local drag range is from the current drag and drop
-			// or it is from some previous not cleared one.
-			if ( this._draggedRange && this._draggingUid != data.dataTransfer.getData( 'application/ckeditor5-dragging-uid' ) ) {
-				this._draggedRange.detach();
-				this._draggedRange = null;
-				this._draggingUid = '';
+			const targetParent = originalTargetModelRange?.start.parent;
+			const isEmptyTextBlock = !!targetParent &&
+				targetParent.is( 'element' ) &&
+				targetParent.isEmpty &&
+				editor.model.schema.isBlock( targetParent ) &&
+				editor.model.schema.checkChild( targetParent, '$text' ) &&
+				targetParent.name != 'codeBlock';
+			const isFileDrop = !isCurrentDrag &&
+				!!data.dataTransfer.files?.length &&
+				!data.dataTransfer.getData( 'text/html' );
+
+			this._dropRange = null;
+
+			if ( !isCurrentDrag && mode === 'block' && isEmptyTextBlock ) {
+				this._dropRange = editor.model.createRangeOn( targetParent );
 			}
 
 			// Do not do anything if some content was dragged within the same document to the same position.
@@ -456,7 +488,22 @@ export class DragDrop extends Plugin {
 			}
 
 			// Override the target ranges with the one adjusted to the best one for a drop.
-			data.targetRanges = [ editor.editing.mapper.toViewRange( targetRange ) ];
+			const insertionRange = isFileDrop && this._dropRange ?
+				this._dropRange :
+				targetRange;
+
+			data.targetRanges = [ editor.editing.mapper.toViewRange( insertionRange ) ];
+
+			if ( !isCurrentDrag && mode === undefined && !isEmptyTextBlock ) {
+				this._dropRange = dragDropTarget.getFinalDropRange(
+					data.target,
+					data.targetRanges,
+					clientX,
+					clientY,
+					true,
+					null
+				);
+			}
 		}, { priority: 'high' } );
 	}
 
@@ -469,6 +516,12 @@ export class DragDrop extends Plugin {
 		clipboardPipeline.on<ClipboardContentInsertionEvent>( 'contentInsertion', ( evt, data ) => {
 			if ( !this.isEnabled || data.method !== 'drop' ) {
 				return;
+			}
+
+			const dropRange = this._dropRange;
+
+			if ( dropRange && this._containsOnlyBlockObjects( data.content ) ) {
+				data.targetRanges = [ this.editor.editing.mapper.toViewRange( dropRange ) ];
 			}
 
 			// Update the selection to the target range in the same change block to avoid selection post-fixing
@@ -587,6 +640,7 @@ export class DragDrop extends Plugin {
 		}
 
 		this._draggingUid = '';
+		this._dropRange = null;
 
 		if ( this._previewContainer ) {
 			this._previewContainer.remove();
@@ -619,6 +673,46 @@ export class DragDrop extends Plugin {
 
 		this._draggedRange.detach();
 		this._draggedRange = null;
+	}
+
+	private _isCurrentDrag( dataTransfer: ViewDataTransfer ): boolean {
+		if ( !this._draggingUid ) {
+			return false;
+		}
+
+		const draggingUid = dataTransfer.getData( 'application/ckeditor5-dragging-uid' );
+
+		if ( draggingUid ) {
+			return this._draggingUid === draggingUid;
+		}
+
+		// During `dragover` (`dragging`), browsers put DataTransfer in protected mode where `getData()`
+		// returns an empty string, while `types` remains readable.
+		return dataTransfer.types.includes( 'application/ckeditor5-dragging-uid' );
+	}
+
+	private _getDropMode( dataTransfer: ViewDataTransfer, isCurrentDrag = this._isCurrentDrag( dataTransfer ) ): boolean {
+		if ( isCurrentDrag ) {
+			return this._blockMode;
+		}
+
+		const getExternalDropPositioningMode = this.editor.config.get( 'clipboard.dragDrop.getExternalDropPositioningMode' );
+
+		return getExternalDropPositioningMode ? getExternalDropPositioningMode( dataTransfer ) == 'block' : false;
+	}
+
+	private _containsOnlyBlockObjects( content: ModelDocumentFragment ): boolean {
+		for ( const child of content.getChildren() ) {
+			if (
+				!child.is( 'element' ) ||
+				!this.editor.model.schema.isObject( child ) ||
+				!this.editor.model.schema.isBlock( child )
+			) {
+				return false;
+			}
+		}
+
+		return true;
 	}
 
 	/**
@@ -667,7 +761,6 @@ export class DragDrop extends Plugin {
 		if ( blocks.length > 1 ) {
 			this._draggedRange = ModelLiveRange.fromRange( blockRange );
 			this._blockMode = true;
-			// TODO block mode for dragging from outside editor? or inline? or both?
 		} else {
 			/* v8 ignore else -- @preserve */
 			if ( blocks.length == 1 ) {
