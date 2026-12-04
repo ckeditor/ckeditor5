@@ -40,7 +40,7 @@
     "@ckbox/uploader": "2.14.0",
     "@ckeditor/ckeditor5-dev-build-tools": "^65.0.0",
     "@ckeditor/ckeditor5-dev-bump-year": "^65.0.0",
-    "@ckeditor/ckeditor5-dev-changelog": "^65.0.0",
+    "@ckeditor/ckeditor5-dev-changelog": "^65.1.0",
     "@ckeditor/ckeditor5-dev-docs": "^65.0.0",
     "@ckeditor/ckeditor5-dev-license-checker": "^65.0.0",
     "@ckeditor/ckeditor5-dev-manual-server": "^65.0.0",

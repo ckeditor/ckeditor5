@@ -228,8 +228,8 @@ importers:
         specifier: ^65.0.0
         version: 65.0.0
       '@ckeditor/ckeditor5-dev-changelog':
-        specifier: ^65.0.0
-        version: 65.0.0(@types/node@25.9.5)(supports-color@7.2.0)
+        specifier: ^65.1.0
+        version: 65.1.0(@types/node@25.9.5)(supports-color@7.2.0)
       '@ckeditor/ckeditor5-dev-docs':
         specifier: ^65.0.0
         version: 65.0.0(typescript@5.8.3)
@@ -244,7 +244,7 @@ importers:
         version: 65.0.0(@types/node@25.9.5)(supports-color@7.2.0)
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^65.0.0
-        version: 65.0.0(supports-color@7.2.0)
+        version: 65.1.0(supports-color@7.2.0)
       '@ckeditor/ckeditor5-dev-web-crawler':
         specifier: ^65.0.0
         version: 65.0.0(supports-color@7.2.0)(yauzl@3.4.0)
@@ -4548,8 +4548,8 @@ packages:
     resolution: {integrity: sha512-Fgm0YCXeCnZEkyapeVXGEafVUbOQovbgJmx3X6NH5bmrt1ilGz+KvQi+zyu/mYS5vN3hHBN7Y7mJaJ7V2iInvQ==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-changelog@65.0.0':
-    resolution: {integrity: sha512-VgmIiZrTTxoBkFQAa8ystjdH7sdWlbx5HeASCEhFBZT7LxjPFvnI597ijTlTejfj6zrzBPdXMMODGdN+VbBRtA==}
+  '@ckeditor/ckeditor5-dev-changelog@65.1.0':
+    resolution: {integrity: sha512-Hn+39K8c70sdAGYmINyO8f6vRI+aIur95x/h1XsU4SzobIq3kTQDg7gl0x499BInsbsp/sY2RHdeNicRCPHfKQ==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
     hasBin: true
 
@@ -4569,8 +4569,8 @@ packages:
     resolution: {integrity: sha512-K8iYrNoNiCqA1gU1zoPRsFWUt2WKr4ilula1hE9Rn19Mg8+geC+J0fzPE3fv3xyVQl74ZI1sC3Ms+9SK3mhPxg==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-utils@65.0.0':
-    resolution: {integrity: sha512-Iv867F2xlUYx67JjkkufqmPbTNfzt+I4LYmIm1UZ+biA9UsMz88qzglZC90UMSPTdW0Fb53B98dLFiQqXhr5Mg==}
+  '@ckeditor/ckeditor5-dev-utils@65.1.0':
+    resolution: {integrity: sha512-sS8kKmaOyTXGfAP/lmcmtR9TNf5pi6bcSw/qRnC9ojZWXTzUX2j99mU0ubGz2ovIO+VLOINWnh7L7kSG9uP0eA==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
   '@ckeditor/ckeditor5-dev-web-crawler@65.0.0':
@@ -10210,10 +10210,10 @@ snapshots:
     dependencies:
       glob: 14.0.3
 
-  '@ckeditor/ckeditor5-dev-changelog@65.0.0(@types/node@25.9.5)(supports-color@7.2.0)':
+  '@ckeditor/ckeditor5-dev-changelog@65.1.0(@types/node@25.9.5)(supports-color@7.2.0)':
     dependencies:
       '@11ty/gray-matter': 2.1.0
-      '@ckeditor/ckeditor5-dev-utils': 65.0.0(supports-color@7.2.0)
+      '@ckeditor/ckeditor5-dev-utils': 65.1.0(supports-color@7.2.0)
       '@types/semver': 7.8.0
       cac: 7.0.0
       date-fns: 4.4.0
@@ -10260,7 +10260,7 @@ snapshots:
 
   '@ckeditor/ckeditor5-dev-release-tools@65.0.0(@types/node@25.9.5)(supports-color@7.2.0)':
     dependencies:
-      '@ckeditor/ckeditor5-dev-utils': 65.0.0(supports-color@7.2.0)
+      '@ckeditor/ckeditor5-dev-utils': 65.1.0(supports-color@7.2.0)
       '@octokit/rest': 22.0.1
       cli-columns: 4.0.0
       glob: 14.0.3
@@ -10272,7 +10272,7 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@ckeditor/ckeditor5-dev-utils@65.0.0(supports-color@7.2.0)':
+  '@ckeditor/ckeditor5-dev-utils@65.1.0(supports-color@7.2.0)':
     dependencies:
       '@types/pacote': 11.1.8
       '@types/shelljs': 0.10.0
