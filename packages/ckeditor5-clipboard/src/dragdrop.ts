@@ -471,7 +471,7 @@ export class DragDrop extends Plugin {
 
 			this._dropRange = null;
 
-			if ( isFileDrop && mode === 'block' && isEmptyTextBlock ) {
+			if ( !isCurrentDrag && mode === 'block' && isEmptyTextBlock ) {
 				this._dropRange = editor.model.createRangeOn( targetParent );
 			}
 
@@ -486,7 +486,9 @@ export class DragDrop extends Plugin {
 			}
 
 			// Override the target ranges with the one adjusted to the best one for a drop.
-			const insertionRange = this._dropRange ?? targetRange;
+			const insertionRange = isFileDrop && this._dropRange ?
+				this._dropRange :
+				targetRange;
 
 			data.targetRanges = [ editor.editing.mapper.toViewRange( insertionRange ) ];
 

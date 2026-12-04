@@ -23,7 +23,7 @@ import { Bold } from '@ckeditor/ckeditor5-basic-styles';
 import { Image, ImageCaption } from '@ckeditor/ckeditor5-image';
 import { env, Rect } from '@ckeditor/ckeditor5-utils';
 
-import { _getModelData, _setModelData, _getViewData, _stringifyView } from '@ckeditor/ckeditor5-engine';
+import { ViewDataTransfer, _getModelData, _setModelData, _getViewData, _stringifyView } from '@ckeditor/ckeditor5-engine';
 
 import { CustomTitle } from './utils/customtitleplugin.js';
 
@@ -2573,13 +2573,48 @@ describe( 'Drag and Drop', () => {
 				expect( root.getChild( 0 ).name ).toBe( 'horizontalLine' );
 			} );
 
+			it( 'should use the entire empty paragraph as the target range for an external file drop', () => {
+				const getDropMode = vi.fn().mockReturnValue( 'block' );
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', getDropMode );
+				_setModelData( model, '<paragraph>[]</paragraph>' );
+
+				const paragraph = root.getChild( 0 );
+				const targetRange = model.createRange( model.createPositionAt( paragraph, 0 ) );
+				const targetViewRange = mapper.toViewRange( targetRange );
+				const targetViewElement = mapper.toViewElement( paragraph );
+				const dataTransfer = new ViewDataTransfer( {
+					files: [ { type: 'image/png', size: 1 } ],
+					types: [ 'Files' ],
+					getData: () => ''
+				} );
+				let clipboardInputData;
+
+				viewDocument.on( 'clipboardInput', ( evt, data ) => {
+					if ( data.method == 'drop' ) {
+						clipboardInputData = data;
+					}
+				} );
+
+				viewDocument.fire( 'drop', {
+					target: targetViewElement,
+					dropRange: targetViewRange,
+					dataTransfer,
+					domEvent: { clientX: 0, clientY: 0 },
+					preventDefault() {},
+					stopPropagation() {}
+				} );
+
+				expect( getDropMode ).toHaveBeenCalledWith( dataTransfer );
+				expect( mapper.toModelRange( clipboardInputData.targetRanges[ 0 ] ) ).toEqual( model.createRangeOn( paragraph ) );
+			} );
+
 			it( 'should replace an empty paragraph in explicit block mode', () => {
 				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'block' );
 				_setModelData( model, '<paragraph>[]</paragraph>' );
 
 				fireDrop( createDataTransfer( { 'text/html': '<hr>' } ), model.createPositionAt( root.getChild( 0 ), 0 ) );
 
-				expect( _getModelData( model ) ).toBe( '<paragraph></paragraph>[<horizontalLine></horizontalLine>]' );
+				expect( _getModelData( model ) ).toBe( '[<horizontalLine></horizontalLine>]' );
 			} );
 
 			it( 'should replace an empty paragraph when dropping an external table', () => {
@@ -2592,6 +2627,19 @@ describe( 'Drag and Drop', () => {
 
 				expect( root.childCount ).toBe( 1 );
 				expect( root.getChild( 0 ).name ).toBe( 'table' );
+			} );
+
+			it( 'should replace an empty paragraph with an external table in explicit block mode', () => {
+				editor.config.set( 'clipboard.dragDrop.getExternalDropPositioningMode', () => 'block' );
+				_setModelData( model, '<paragraph>[]</paragraph>' );
+
+				fireDrop( createDataTransfer( {
+					'text/html': '<table><tbody><tr><td>cell</td></tr></tbody></table>'
+				} ), model.createPositionAt( root.getChild( 0 ), 0 ) );
+
+				expect( _getModelData( model ) ).toBe(
+					'[<table><tableRow><tableCell><paragraph>cell</paragraph></tableCell></tableRow></table>]'
+				);
 			} );
 
 			it( 'should replace an empty heading when dropping an external horizontal line', () => {
@@ -2619,7 +2667,7 @@ describe( 'Drag and Drop', () => {
 
 				fireDrop( dataTransferMock, model.createPositionAt( root.getChild( 0 ), 0 ) );
 
-				expect( _getModelData( model ) ).toBe( '<heading1></heading1>[<horizontalLine></horizontalLine>]' );
+				expect( _getModelData( model ) ).toBe( '[<horizontalLine></horizontalLine>]' );
 			} );
 
 			it( 'should preserve an empty heading when plain text is dropped in explicit block mode', () => {
