@@ -35,7 +35,7 @@
   },
   "dependencies": {
     "@ckeditor/ckeditor5-ui": "workspace:*",
-    "es-toolkit": "1.52.0"
+    "es-toolkit": "1.53.2"
   },
   "devDependencies": {
     "@ckeditor/ckeditor5-core": "workspace:*",

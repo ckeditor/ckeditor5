@@ -21,6 +21,8 @@ overrides:
   'katex@^0.16': '^0.18.10'
   'uuid@^8': '^14.0.0'
   'zod@^4': '^4.6.6'
+  '@earendil-works/pi-coding-agent>minimatch@^11': '^11.0.10'
+  'ws@^8': '^8.23.1'
 
 minimumReleaseAge: 4320 # 3 days
 minimumReleaseAgeExclude:
