@@ -11,7 +11,8 @@ import type {
 	IndentBlockCommand,
 	IndentBlockListIntegration,
 	IndentBlockListCommand,
-	IndentBlockListItemCommand
+	IndentBlockListItemCommand,
+	IndentEditing
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -30,6 +31,7 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ IndentBlock.pluginName ]: IndentBlock;
 		[ IndentUI.pluginName ]: IndentUI;
 		[ IndentBlockListIntegration.pluginName ]: IndentBlockListIntegration;
+		[ IndentEditing.pluginName ]: IndentEditing;
 	}
 
 	interface CommandsMap {

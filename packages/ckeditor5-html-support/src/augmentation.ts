@@ -21,7 +21,8 @@ import type {
 	HorizontalLineElementSupport,
 	HtmlComment,
 	FullPage,
-	EmptyBlock
+	EmptyBlock,
+	IframeElementSupport
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -54,5 +55,6 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ HtmlComment.pluginName ]: HtmlComment;
 		[ FullPage.pluginName ]: FullPage;
 		[ EmptyBlock.pluginName ]: EmptyBlock;
+		[ IframeElementSupport.pluginName ]: IframeElementSupport;
 	}
 }

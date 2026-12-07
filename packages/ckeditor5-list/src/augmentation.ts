@@ -50,7 +50,8 @@ import type {
 	LegacyTodoListEditing,
 	LegacyCheckTodoListCommand,
 
-	ListConfig
+	ListConfig,
+	AdjacentListsSupport
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -91,6 +92,7 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ LegacyListPropertiesEditing.pluginName ]: LegacyListPropertiesEditing;
 		[ LegacyTodoList.pluginName ]: LegacyTodoList;
 		[ LegacyTodoListEditing.pluginName ]: LegacyTodoListEditing;
+		[ AdjacentListsSupport.pluginName ]: AdjacentListsSupport;
 	}
 
 	interface CommandsMap {

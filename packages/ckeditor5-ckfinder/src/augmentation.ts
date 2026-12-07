@@ -7,7 +7,8 @@ import type {
 	CKFinder,
 	CKFinderCommand,
 	CKFinderConfig,
-	CKFinderEditing
+	CKFinderEditing,
+	CKFinderUI
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -24,6 +25,7 @@ declare module '@ckeditor/ckeditor5-core' {
 	interface PluginsMap {
 		[ CKFinder.pluginName ]: CKFinder;
 		[ CKFinderEditing.pluginName ]: CKFinderEditing;
+		[ CKFinderUI.pluginName ]: CKFinderUI;
 	}
 
 	interface CommandsMap {

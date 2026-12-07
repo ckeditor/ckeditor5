@@ -11,7 +11,10 @@ import type {
 	CKBoxImageEdit,
 	CKBoxImageEditEditing,
 	CKBoxImageEditCommand,
-	CKBoxImageEditUI
+	CKBoxImageEditUI,
+	CKBoxUI,
+	CKBoxUploadAdapter,
+	CKBoxUtils
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -31,6 +34,9 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ CKBoxImageEdit.pluginName ]: CKBoxImageEdit;
 		[ CKBoxImageEditEditing.pluginName ]: CKBoxImageEditEditing;
 		[ CKBoxImageEditUI.pluginName ]: CKBoxImageEditUI;
+		[ CKBoxUI.pluginName ]: CKBoxUI;
+		[ CKBoxUploadAdapter.pluginName ]: CKBoxUploadAdapter;
+		[ CKBoxUtils.pluginName ]: CKBoxUtils;
 	}
 
 	interface CommandsMap {

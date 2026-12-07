@@ -24,7 +24,8 @@ import type {
 	SuperscriptUI,
 	Underline,
 	UnderlineEditing,
-	UnderlineUI
+	UnderlineUI,
+	BoldEditing
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -32,8 +33,6 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ Superscript.pluginName ]: Superscript;
 		[ Subscript.pluginName ]: Subscript;
 		[ Bold.pluginName ]: Bold;
-		[ Code.pluginName ]: Code;
-		[ Code.pluginName ]: Code;
 		[ Code.pluginName ]: Code;
 		[ BoldUI.pluginName ]: BoldUI;
 		[ CodeEditing.pluginName ]: CodeEditing;
@@ -51,6 +50,7 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ Underline.pluginName ]: Underline;
 		[ UnderlineEditing.pluginName ]: UnderlineEditing;
 		[ UnderlineUI.pluginName ]: UnderlineUI;
+		[ BoldEditing.pluginName ]: BoldEditing;
 	}
 
 	interface CommandsMap {
