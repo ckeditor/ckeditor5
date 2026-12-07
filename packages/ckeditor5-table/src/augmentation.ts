@@ -75,7 +75,8 @@ import type {
 	TableWidthCommand,
 	TableCellTypeCommand,
 	SetFooterRowCommand,
-	TableScrollEditing
+	TableScrollEditing,
+	TableLayoutUI
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -120,6 +121,7 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ TableUI.pluginName ]: TableUI;
 		[ TableUtils.pluginName ]: TableUtils;
 		[ PlainTableOutput.pluginName ]: PlainTableOutput;
+		[ TableLayoutUI.pluginName ]: TableLayoutUI;
 	}
 
 	interface CommandsMap {

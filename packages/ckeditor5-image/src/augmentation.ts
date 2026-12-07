@@ -43,7 +43,13 @@ import type {
 	ResizeImageCommand,
 	ImageStyleCommand,
 	ImageTextAlternativeCommand,
-	UploadImageCommand
+	UploadImageCommand,
+	ImageInlineEditing,
+	ImageInsertViaUrlUI,
+	ImagePlaceholder,
+	ImageResizeButtons,
+	ImageResizeHandles,
+	PictureEditing
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -87,6 +93,12 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ ImageUploadEditing.pluginName ]: ImageUploadEditing;
 		[ ImageUploadProgress.pluginName ]: ImageUploadProgress;
 		[ ImageUploadUI.pluginName ]: ImageUploadUI;
+		[ ImageInlineEditing.pluginName ]: ImageInlineEditing;
+		[ ImageInsertViaUrlUI.pluginName ]: ImageInsertViaUrlUI;
+		[ ImagePlaceholder.pluginName ]: ImagePlaceholder;
+		[ ImageResizeButtons.pluginName ]: ImageResizeButtons;
+		[ ImageResizeHandles.pluginName ]: ImageResizeHandles;
+		[ PictureEditing.pluginName ]: PictureEditing;
 	}
 
 	interface CommandsMap {
