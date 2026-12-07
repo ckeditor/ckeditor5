@@ -214,31 +214,31 @@ importers:
         version: 2.14.0(@types/node@24.10.0)
       '@ckeditor/ckeditor5-dev-build-tools':
         specifier: ^54.11.0
-        version: 54.11.0(tslib@2.8.1)(typescript@5.3.3)
+        version: 54.12.1(tslib@2.8.1)(typescript@5.3.3)
       '@ckeditor/ckeditor5-dev-bump-year':
         specifier: ^54.11.0
-        version: 54.11.0
+        version: 54.12.1
       '@ckeditor/ckeditor5-dev-changelog':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-dev-dependency-checker':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-dev-docs':
         specifier: ^54.11.0
-        version: 54.11.0(typescript@5.3.3)
+        version: 54.12.1(typescript@5.3.3)
       '@ckeditor/ckeditor5-dev-license-checker':
         specifier: ^54.11.0
-        version: 54.11.0
+        version: 54.12.1
       '@ckeditor/ckeditor5-dev-release-tools':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-dev-tests':
         specifier: ^54.11.0
-        version: 54.11.0(@swc/core@1.15.1)(@types/node@24.10.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.25.12)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@6.0.1)
+        version: 54.12.1(@swc/core@1.15.1)(@types/node@24.10.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.25.12)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@6.0.1)
       '@ckeditor/ckeditor5-dev-web-crawler':
         specifier: ^54.11.0
-        version: 54.11.0(supports-color@8.1.1)
+        version: 54.12.1(supports-color@8.1.1)
       '@ckeditor/ckeditor5-inspector':
         specifier: ^5.0.0
         version: 5.0.0
@@ -298,7 +298,7 @@ importers:
         version: 11.3.2
       glob:
         specifier: ^14.0.3
-        version: 14.0.3
+        version: 14.0.7
       globals:
         specifier: ^16.1.0
         version: 16.5.0
@@ -367,7 +367,7 @@ importers:
         version: 2.0.1
       vitest:
         specifier: ^5.0.0
-        version: 5.0.5(@types/node@24.10.0)(@vitest/coverage-v8@5.0.5)(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3))
+        version: 5.0.5(@types/node@24.10.0)(@vitest/coverage-v8@5.0.5)(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3))
       wait-on:
         specifier: ^8.0.3
         version: 8.0.5(debug@4.4.3(supports-color@8.1.1))(supports-color@8.1.1)
@@ -566,10 +566,10 @@ importers:
     devDependencies:
       '@ckeditor/ckeditor5-dev-translations':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@wiris/mathtype-ckeditor5':
         specifier: ^8.13.1
         version: 8.14.0(ckeditor5@packages+ckeditor5)
@@ -609,7 +609,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -670,7 +670,7 @@ importers:
         version: link:../ckeditor5-block-quote
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -740,7 +740,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -784,12 +784,12 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -838,7 +838,7 @@ importers:
     devDependencies:
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -890,7 +890,7 @@ importers:
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -963,7 +963,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -1046,8 +1046,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-autosave':
         specifier: workspace:*
@@ -1060,7 +1060,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -1118,7 +1118,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -1162,8 +1162,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-widget
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-alignment':
         specifier: workspace:*
@@ -1291,7 +1291,7 @@ importers:
     devDependencies:
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -1349,7 +1349,7 @@ importers:
         version: link:../ckeditor5-block-quote
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -1402,8 +1402,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-watchdog
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-autoformat':
         specifier: workspace:*
@@ -1477,7 +1477,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -1518,15 +1518,15 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-enter':
         specifier: workspace:*
         version: link:../ckeditor5-enter
@@ -1579,15 +1579,15 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-enter':
         specifier: workspace:*
         version: link:../ckeditor5-enter
@@ -1643,15 +1643,15 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-enter':
         specifier: workspace:*
         version: link:../ckeditor5-enter
@@ -1704,15 +1704,15 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-enter':
         specifier: workspace:*
         version: link:../ckeditor5-enter
@@ -1768,8 +1768,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-adapter-ckfinder':
         specifier: workspace:*
@@ -1785,7 +1785,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-enter':
         specifier: workspace:*
         version: link:../ckeditor5-enter
@@ -1850,8 +1850,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
       fuzzysort:
         specifier: 3.1.0
         version: 3.1.0
@@ -1861,7 +1861,7 @@ importers:
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-balloon':
         specifier: workspace:*
         version: link:../ckeditor5-editor-balloon
@@ -1902,8 +1902,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-utils
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
@@ -2047,7 +2047,7 @@ importers:
     devDependencies:
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -2085,15 +2085,15 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -2172,7 +2172,7 @@ importers:
     devDependencies:
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -2245,7 +2245,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -2378,7 +2378,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -2439,7 +2439,7 @@ importers:
         version: link:../ckeditor5-block-quote
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -2500,7 +2500,7 @@ importers:
         version: link:../ckeditor5-cloud-services
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -2558,7 +2558,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -2578,8 +2578,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-theme-lark
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
       sanitize-html:
         specifier: ^2.13.0
         version: 2.18.1
@@ -2629,8 +2629,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-alignment':
         specifier: workspace:*
@@ -2652,7 +2652,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -2768,8 +2768,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-adapter-ckfinder':
         specifier: workspace:*
@@ -2791,7 +2791,7 @@ importers:
         version: link:../ckeditor5-cloud-services
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -2897,7 +2897,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -2976,7 +2976,7 @@ importers:
     devDependencies:
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -3029,8 +3029,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
@@ -3046,7 +3046,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -3114,8 +3114,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-alignment':
         specifier: workspace:*
@@ -3137,7 +3137,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -3282,7 +3282,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -3376,7 +3376,7 @@ importers:
         version: link:../ckeditor5-basic-styles
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-balloon':
         specifier: workspace:*
         version: link:../ckeditor5-editor-balloon
@@ -3399,8 +3399,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-theme-lark
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
       typescript:
         specifier: 5.3.3
         version: 5.3.3
@@ -3429,8 +3429,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
@@ -3446,7 +3446,7 @@ importers:
         version: link:../ckeditor5-cloud-services
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -3516,7 +3516,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -3580,7 +3580,7 @@ importers:
         version: link:../ckeditor5-cloud-services
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -3690,7 +3690,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -3772,7 +3772,7 @@ importers:
         version: link:../ckeditor5-clipboard
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -3848,7 +3848,7 @@ importers:
         version: link:../ckeditor5-cloud-services
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -3976,7 +3976,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -4100,7 +4100,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -4158,7 +4158,7 @@ importers:
         version: link:../ckeditor5-cloud-services
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -4208,8 +4208,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-alignment':
         specifier: workspace:*
@@ -4231,7 +4231,7 @@ importers:
         version: link:../ckeditor5-code-block
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-easy-image':
         specifier: workspace:*
         version: link:../ckeditor5-easy-image
@@ -4335,8 +4335,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-alignment':
         specifier: workspace:*
@@ -4355,7 +4355,7 @@ importers:
         version: link:../ckeditor5-block-quote
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -4460,8 +4460,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-utils
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-autoformat':
         specifier: workspace:*
@@ -4554,8 +4554,8 @@ importers:
         specifier: 2.0.2
         version: 2.0.2
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
       vanilla-colorful:
         specifier: 0.7.2
         version: 0.7.2
@@ -4728,8 +4728,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-ui
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-core':
         specifier: workspace:*
@@ -4759,8 +4759,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-utils
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
@@ -4805,8 +4805,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5-utils
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
@@ -4875,8 +4875,8 @@ importers:
         specifier: workspace:*
         version: link:../ckeditor5
       es-toolkit:
-        specifier: 1.52.0
-        version: 1.52.0
+        specifier: 1.53.2
+        version: 1.53.2
     devDependencies:
       '@ckeditor/ckeditor5-basic-styles':
         specifier: workspace:*
@@ -4886,7 +4886,7 @@ importers:
         version: link:../ckeditor5-block-quote
       '@ckeditor/ckeditor5-dev-utils':
         specifier: ^54.11.0
-        version: 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+        version: 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-editor-classic':
         specifier: workspace:*
         version: link:../ckeditor5-editor-classic
@@ -5056,52 +5056,52 @@ packages:
   '@ckbox/uploader@2.14.0':
     resolution: {integrity: sha512-7TDdcwkmQQtPPYK+2kOa2gyjFH9kSgIFixG4SGhdxY1NiF4nxk5fgkmwQMFASqyR7rAlrV67uBq9CinXkL0UQg==}
 
-  '@ckeditor/ckeditor5-dev-build-tools@54.11.0':
-    resolution: {integrity: sha512-sW3BBXtvv7FOVZQlArHgjm1c8PWVTBNPWB6qvR503UrCtMqm6siWgiXu5cKzVn1vWWxIRnwMJRpcj+lM2Ppf8Q==}
+  '@ckeditor/ckeditor5-dev-build-tools@54.12.1':
+    resolution: {integrity: sha512-4Y1wBVWMn9WGo3HMLIRHElc3FQWwBS/Q04H0IQgBE80IBPGXx7PHMcWgNnQZyz4CNCmqFrof5v9OByuJLbFOjA==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
     hasBin: true
 
-  '@ckeditor/ckeditor5-dev-bump-year@54.11.0':
-    resolution: {integrity: sha512-PJHRS0Hx+XSvHTOdQFGGvNOoX9+kD4yRX1OnrGfToChVAZYJUqEu/ytXCFapQbP+wVXora/3EDCFVCPkFuZ1vg==}
+  '@ckeditor/ckeditor5-dev-bump-year@54.12.1':
+    resolution: {integrity: sha512-5uKjHFG/VRK5ndoE6B9PMJwJgcjrXCVkRz9wyt338lnvih/Mcyzp0k2BKw9Svcc4C9xDegnCY2n6MRy+WCV9kQ==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-changelog@54.11.0':
-    resolution: {integrity: sha512-iIdE4bzSTnnFX5k8x71PJiM8tIxcEIK23ZbEBxkWQXfc23dgy3T4YjAly8BEWmjFn9B8asYSGjYPjlugqU2CgQ==}
-    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
-    hasBin: true
-
-  '@ckeditor/ckeditor5-dev-dependency-checker@54.11.0':
-    resolution: {integrity: sha512-d5ILOUUHBdbN2xWEJj02LjvCEEN06y6FFTWgO8RPXyRB/GYRYMFazuIe8vvqUpdQwXXVGnK5XafhbkjvUuA4KQ==}
+  '@ckeditor/ckeditor5-dev-changelog@54.12.1':
+    resolution: {integrity: sha512-ASqCHUueEhqmMzRoprnWO7EwiXOCLwJtW3p1GmcY7n+Img5hwViC7q9Qnejoe/pJzKwNtzrTJUaPObIgZyAAyA==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
     hasBin: true
 
-  '@ckeditor/ckeditor5-dev-docs@54.11.0':
-    resolution: {integrity: sha512-FC4RPV4299ZA5L5+WFzGD+oH+PObdRYO7DnEaF4PQJ9PtS4eAC5s1a+tQSSFfLJGGyhLA+7Qld91a+DvLjFuqQ==}
-    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
-
-  '@ckeditor/ckeditor5-dev-license-checker@54.11.0':
-    resolution: {integrity: sha512-iFRkNe1au9yhO3hARC0qRyUeK7TQomHXxLM56p2TubQZ1PRik7DUjc5w2uwv+ThOjVB1Rb7770LVCDhM+ke0RQ==}
-    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
-
-  '@ckeditor/ckeditor5-dev-release-tools@54.11.0':
-    resolution: {integrity: sha512-NYwVZ0yGD8R81w2U/LI4k5yroSV7+vnqB4GLAO7BeVYszQbcTCiuF9j5zHrZsTbrMkHuzo/YcRXGnzr9X9x43w==}
-    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
-
-  '@ckeditor/ckeditor5-dev-tests@54.11.0':
-    resolution: {integrity: sha512-hLxfKTEKmjpVcFyOjPtUMdp95FNeUqiBC1fsIMRpIo17puCk+YQrE9qoYi5C+ZVEE19/A9bUmfbSEM4nXcp1JA==}
+  '@ckeditor/ckeditor5-dev-dependency-checker@54.12.1':
+    resolution: {integrity: sha512-P8OI+URt28karHkz/hLtklTGfMHYeGxfBbbJNNnAyVZHDhdu2nr8RaxTHJI+i0c3aKXU/WhHWMcAWGWNcuzu9Q==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
     hasBin: true
 
-  '@ckeditor/ckeditor5-dev-translations@54.11.0':
-    resolution: {integrity: sha512-q78GkKAbwwSgUe4cUj9iJSD7ldglpwXSgiHLh7EQgbihxKBYkuFztAZl56XbtDcG40M1RnWqjlmWx+NUsjNWjQ==}
+  '@ckeditor/ckeditor5-dev-docs@54.12.1':
+    resolution: {integrity: sha512-xQ3QXYy/sY0TMGFr3PSKY80hs5dH3jfgWjADfcQBVGI8mzJxxDnEmYKxhg2MaLEqC9VKep0iLsM6ArPYxRzHPQ==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-utils@54.11.0':
-    resolution: {integrity: sha512-buylKcCGWXYO2p4GwKFXO5tt4YladhRx3telpD1rB1By8m7lTpSSk+frsJb8sxekofhpfMUqT6UNzvbfua9HAQ==}
+  '@ckeditor/ckeditor5-dev-license-checker@54.12.1':
+    resolution: {integrity: sha512-/adhXxMCbWx5mMysUeIzsEdTKmRmav4kV6aWigFlrE/8qUc+vl/fsU3ptk7+N1dn531UHmecnKMOYIXppeo/2g==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-web-crawler@54.11.0':
-    resolution: {integrity: sha512-ZZEGVUDQApUqpBxHw0uB98y4HLtpWEjZwMboZ1iDwKZQFkujfah7HpVYh+0N/soNNaNQJdYctDbR1TRlQm7+Zw==}
+  '@ckeditor/ckeditor5-dev-release-tools@54.12.1':
+    resolution: {integrity: sha512-T/pvy33z2OyACKEVZI4Fp9dkaUCqygyXoccA2twhixMMNZ+ciDz5WzHxwGLaFpmwNtrMB5wkWloLvHM8cTsQew==}
+    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
+
+  '@ckeditor/ckeditor5-dev-tests@54.12.1':
+    resolution: {integrity: sha512-WgYDHtzSdSZB5pI3iqDiIv3U/vwci8OmQkUkoWFP3YxDW2j5xu8pkn9NZvcIIkNpogRC3U0agv9YFXYUdf/Haw==}
+    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
+    hasBin: true
+
+  '@ckeditor/ckeditor5-dev-translations@54.12.1':
+    resolution: {integrity: sha512-fcKDT5z19sFW98IyJm18Kl6fVd2g5WwgiCM4VCoveq6P+DIy0txe2WVAgxCUNqbjNjUpOEcvYBCdbAOKEdYYkg==}
+    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
+
+  '@ckeditor/ckeditor5-dev-utils@54.12.1':
+    resolution: {integrity: sha512-nCdj5c/qLhaJFfRwtvE/6cKQTTO9e0nRs1UkEDtUAsljU5ogzdufPON/mgHB+9U3NhFvR5H05eLLoCFrk6ndpg==}
+    engines: {node: '>=24.11.0', npm: '>=5.7.1'}
+
+  '@ckeditor/ckeditor5-dev-web-crawler@54.12.1':
+    resolution: {integrity: sha512-Z0qBvOmsYf8351eq4pVGDw+eLN59vh3ZYspRfMnhjZAJxU8/X8SI/CNQBbqPcuT/UvvfGvIF4T5zcZdx9Tq3oQ==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
 
   '@ckeditor/ckeditor5-inspector@5.0.0':
@@ -5127,8 +5127,8 @@ packages:
       ckeditor5: '>=42.0.0 || ^0.0.0-nightly'
       react: ^16.13.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@ckeditor/typedoc-plugins@54.11.0':
-    resolution: {integrity: sha512-5yGNj3NJ2OdnfsPGLdt/N+Xg7Q9LAFWaimYxQ3ydoRYtYrBwg+Z8fF5qaNYzhMUISFofVhDUTtp3BOLa83EWag==}
+  '@ckeditor/typedoc-plugins@54.12.1':
+    resolution: {integrity: sha512-MS3g8lL292rtvZjHhz7zbE0Y8bYdCTaoSOfAo9X6J0LaerdkzD7L1x/ZtokryN0Omj2RCoM1zsx78maGlygp4w==}
     engines: {node: '>=24.11.0', npm: '>=5.7.1'}
     peerDependencies:
       typedoc: ^0.28.14
@@ -5914,8 +5914,8 @@ packages:
     resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
     engines: {node: '>=18.0.0'}
 
-  '@isaacs/nonrecursive-glob-match@1.0.3':
-    resolution: {integrity: sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA==}
+  '@isaacs/nonrecursive-glob-match@1.1.0':
+    resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
   '@istanbuljs/load-nyc-config@1.1.0':
     resolution: {integrity: sha512-VjeHSlIzpv/NyD3N0YuHfXOPDIixcA1q2ZV98wsMqcYlPmv2n3Yb2lYP9XMElnaFVXg5A7YLTeLu6V84uQDjmQ==}
@@ -6773,8 +6773,8 @@ packages:
   '@simple-git/args-pathspec@1.0.4':
     resolution: {integrity: sha512-EtMX6XjRWSastG2SdkmSQByPtJ9dx/NIjnHbpQPCYt62j4RmSx5rgLTGpw0YCjF5h191gZOmBfheOT23cRSFdw==}
 
-  '@simple-git/argv-parser@2.0.1':
-    resolution: {integrity: sha512-M++IaVWrN+vYalilOHfwvT2IL3wYZtVEBQpmX6DLSOJLtxbZ+SUeIDE3IiPogzhPACLajwtxfa5rp+ZX1FczzQ==}
+  '@simple-git/argv-parser@3.0.0':
+    resolution: {integrity: sha512-MhLm6/9J7PiVZghJnaJG4tOc+rTotsSINJkjbUqZA7lYmYklOXdk+d0UZ8Pm8WFcMuxafx3oSUIYYYnPY92GTQ==}
 
   '@sindresorhus/merge-streams@2.3.0':
     resolution: {integrity: sha512-LtoMMhxAlorcGhmFYI+LhPgbPZCkgP6ra1YL604EeF6U98pLlQ3iWIGMdWSC+vWmPBWBNgmDBAhnAobLROJmwg==}
@@ -7998,8 +7998,8 @@ packages:
   cropperjs@1.6.2:
     resolution: {integrity: sha512-nhymn9GdnV3CqiEHJVai54TULFAE3VshJTXSqSJKa8yXAKyBKDWdhHarnlIPrshJ0WMFTGuFvG02YjLXfPiuOA==}
 
-  cross-spawn@7.0.6:
-    resolution: {integrity: sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==}
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
     engines: {node: '>= 8'}
 
   crypto-js@4.2.0:
@@ -8507,8 +8507,8 @@ packages:
     resolution: {integrity: sha512-gYzvtM72ZtxQO0T048kd6HWSbbGCNOUwcnfQ01cqIJ4X2IYKFFHZ5mKvrQETcFXxsRObZulDaKmy//R7TPtsBg==}
     engines: {node: '>=20.19.0'}
 
-  dompurify@3.4.17:
-    resolution: {integrity: sha512-B/pSlYVHQ58kqISD/yDjuJ1yfzI34m1gF4lAod2bwSRhiN4K5Cl3H8Af7hqB2PmTL911tdEudnnXn5FnhRoz0w==}
+  dompurify@3.5.0:
+    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
 
   domutils@1.7.0:
     resolution: {integrity: sha512-Lgd2XcJ/NjEw+7tFvfKxOzCYKZsdct5lczQ2ZaQY8Djz7pfAD3Gbp8ySJWtreII/vDlMVmxwa6pHmdxIYgttDg==}
@@ -8569,8 +8569,8 @@ packages:
     resolution: {integrity: sha512-HqD3yTBfnBxIrbnM1DoD6Pcq8NECnh8d4As1Qgh0z5Gg3jRRIqijury0CL3ghu/edArpUYiYqQiDUQBIs4np3Q==}
     engines: {node: '>=10.0.0'}
 
-  engine.io@6.6.11:
-    resolution: {integrity: sha512-z34mGpLoY/82ZbkX1LqGMIaf3wjVMPL6gVC681QDqnmzJ26synI8qAE32P+a7UazmpJZ8UGrFIeAavgRfXzYrg==}
+  engine.io@6.6.13:
+    resolution: {integrity: sha512-KoGsH77uceU1N1dyTEYgHTsEk9aEpwraBlzGtgph/OiCX5v3S27h/uwqKi8K2QLxWNoHDKWE/jW0bWbQrwwSmQ==}
     engines: {node: '>=10.2.0'}
 
   enhanced-resolve@5.20.1:
@@ -8638,8 +8638,8 @@ packages:
     resolution: {integrity: sha512-j6vWzfrGVfyXxge+O0x5sh6cvxAog0a/4Rdd2K36zCMV5eJ+/+tOAngRO8cODMNWbVRdVlmGZQL2YS3yR8bIUA==}
     engines: {node: '>= 0.4'}
 
-  es-toolkit@1.52.0:
-    resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
+  es-toolkit@1.53.2:
+    resolution: {integrity: sha512-iUqZ+NlwH4jUgRmXZUxFBsV/9762TQEa1O4IXLFBmDEjVHScBytKuseX23I0+v9ShZ5MYxEx6WKNzm6IPnex8g==}
 
   es5-ext@0.8.2:
     resolution: {integrity: sha512-H19ompyhnKiBdjHR1DPHvf5RHgHPmJaY9JNzFGbMbPgdsUkvnUCN1Ke8J4Y0IMyTwFM2M9l4h2GoHwzwpSmXbA==}
@@ -9055,8 +9055,8 @@ packages:
     deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
     hasBin: true
 
-  glob@14.0.3:
-    resolution: {integrity: sha512-A1vjIwC3qpdCso45Iw127gnp7sPhqgY8lUQhDrArIs+GbmfaaVPFuoyy7WyLT9EPZCRZ7j7aLdwUhQmHWesEow==}
+  glob@14.0.7:
+    resolution: {integrity: sha512-ob8P0VbyEjcLG2ycNYmzYhZj65kkcN5b7tt5moGhTq3rkXtuU8MB+i0GIzPtLnSHVF2DkK4M+nQRojDvsOGVJw==}
     engines: {node: 18 || 20 || >=22}
 
   glob@7.2.3:
@@ -10442,9 +10442,9 @@ packages:
     resolution: {integrity: sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==}
     engines: {node: 18 || 20 || >=22}
 
-  minimatch@11.0.3:
-    resolution: {integrity: sha512-iny/40PEGkNJQ5/Pv6z3nm6FbRAby32GeZRjCUJk2WnNDbgPSTcdI+DDvLqsgBdD4cD5sMtMheqPPnehCCa8Nw==}
-    engines: {node: 18 || 20 || >=22}
+  minimatch@11.0.10:
+    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+    engines: {node: 20 || >=22}
 
   minimatch@3.1.5:
     resolution: {integrity: sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w==}
@@ -11904,9 +11904,6 @@ packages:
     resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
     engines: {node: '>=8'}
 
-  shell-escape@0.2.0:
-    resolution: {integrity: sha512-uRRBT2MfEOyxuECseCZd28jC1AJ8hmqqneWQ4VWUTgCAFvb3wKU1jLqj6egC4Exrr88ogg3dp+zroH4wJuaXzw==}
-
   shelljs@0.10.0:
     resolution: {integrity: sha512-Jex+xw5Mg2qMZL3qnzXIfaxEtBaC4n7xifqaqtrZDdlheR70OGkydrPJWT0V1cA1k3nanC86x9FwAmQl6w3Klw==}
     engines: {node: '>=18'}
@@ -11944,8 +11941,8 @@ packages:
     resolution: {integrity: sha512-endqECJkfhozrXMK5ngu/UAA0xVcVEFdnHJCElGaExypjW+HK5i6zu3NteLoaX/iFbRUbC3+DjttQs0GARr+5w==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  simple-git@4.0.2:
-    resolution: {integrity: sha512-l0sIsv9VrPwovKELFDBOj/lhmIcbMvxBk2B+hRhsMM4/VL3gKtuZvYnBNixVo+N/0HnqQx2cBdLvxnAbygHpqA==}
+  simple-git@4.1.0:
+    resolution: {integrity: sha512-FZJESy4Vxahk4eOadmRsWF5TjhCrfpDP563j8jAMbMEi/phIHPDgzN/tDkRIZ2GyQdLKEeXMPXqA8hhWjAdQZA==}
 
   sinon-chai@3.7.0:
     resolution: {integrity: sha512-mf5NURdUaSdnatJx3uhoBOrY9dtL19fiOtAdT1Azxg3+lNJFiuN0uzaU3xX1LeAfL17kHQhTAJgpsfhbMJMY2g==}
@@ -12262,8 +12259,8 @@ packages:
     resolution: {integrity: sha512-g9ljZiwki/LfxmQADO3dEY1CbpmXT5Hm2fJ+QaGKwSXUylMybePR7/67YW7jOrrvjEgL1Fmz5kzyAjWVWLlucg==}
     engines: {node: '>=6'}
 
-  tar@7.5.22:
-    resolution: {integrity: sha512-MFO/QzvtAOmJbkhOaCTvbGcFN9L9b+JunIsDwaKljSOdcLMea3NJ1k9Usz/rjdfSXTq4dfzfeS7W4p4YOAAHeA==}
+  tar@7.5.24:
+    resolution: {integrity: sha512-to/OxuCk5DeVONcjjODT7aeoRq5NIPPlfPc0tNML+wLlnf6u5BcJz97Uukv3pT3jzorkFhUevylkAiBr+ZmV2w==}
     engines: {node: '>=18'}
 
   terser-webpack-plugin@5.4.0:
@@ -12282,8 +12279,8 @@ packages:
       uglify-js:
         optional: true
 
-  terser@5.44.1:
-    resolution: {integrity: sha512-t/R3R/n0MSwnnazuPpPNVO60LX0SKL45pyl9YlvxIdkH0Of7D5qM2EVe+yASRIlY5pZ73nclYJfNANGWPwFDZw==}
+  terser@5.51.4:
+    resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
 
@@ -12816,8 +12813,8 @@ packages:
     resolution: {integrity: sha512-+QU2zd6OTD8XWIJCbffaiQeH9U73qIqafo1x6V1snCWYGJf6cVE0cDR4D8xRzcEnfI21IFrUPzPGtcPf8AC+Rw==}
     engines: {node: ^14.17.0 || ^16.13.0 || >=18.0.0}
 
-  ws@8.21.0:
-    resolution: {integrity: sha512-Vsp28b7DRcimFQvrqu2Wek3z1iYxDCWqHYB8Qsnk/S4RfaCQzPGPyBNuVjJV3cd6UiKtUtp6sNM77gWvzcCH+g==}
+  ws@8.23.1:
+    resolution: {integrity: sha512-1rzWDSN0NOi3tpwgHsQExjWRoKUGtjCkJ2gZRaaRtzhYLboMytOI9pj9PU7yCgY37auqdd4OyLofZDbkeuZmPA==}
     engines: {node: '>=10.0.0'}
     peerDependencies:
       bufferutil: ^4.0.1
@@ -13112,7 +13109,7 @@ snapshots:
       - '@types/hoist-non-react-statics'
       - '@types/node'
 
-  '@ckeditor/ckeditor5-dev-build-tools@54.11.0(tslib@2.8.1)(typescript@5.3.3)':
+  '@ckeditor/ckeditor5-dev-build-tools@54.12.1(tslib@2.8.1)(typescript@5.3.3)':
     dependencies:
       '@rollup/plugin-commonjs': 28.0.9(rollup@4.60.1)
       '@rollup/plugin-json': 6.1.0(rollup@4.60.1)
@@ -13124,9 +13121,9 @@ snapshots:
       '@swc/core': 1.15.1
       cssnano: 7.1.3(postcss@8.5.32)
       cssnano-preset-lite: 4.0.4(postcss@8.5.32)
-      es-toolkit: 1.52.0
+      es-toolkit: 1.53.2
       estree-walker: 3.0.3
-      glob: 14.0.3
+      glob: 14.0.7
       magic-string: 0.30.21
       pofile: 1.1.4
       postcss: 8.5.32
@@ -13143,16 +13140,16 @@ snapshots:
       - tslib
       - typescript
 
-  '@ckeditor/ckeditor5-dev-bump-year@54.11.0':
+  '@ckeditor/ckeditor5-dev-bump-year@54.12.1':
     dependencies:
-      glob: 14.0.3
+      glob: 14.0.7
 
-  '@ckeditor/ckeditor5-dev-changelog@54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
+  '@ckeditor/ckeditor5-dev-changelog@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
     dependencies:
       '@11ty/gray-matter': 2.1.0
-      '@ckeditor/ckeditor5-dev-utils': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       date-fns: 4.1.0
-      glob: 14.0.3
+      glob: 14.0.7
       inquirer: 12.11.0(@types/node@24.10.0)
       semver: 7.7.3
       upath: 2.0.1
@@ -13167,11 +13164,11 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-dependency-checker@54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
+  '@ckeditor/ckeditor5-dev-dependency-checker@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
     dependencies:
-      '@ckeditor/ckeditor5-dev-utils': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       depcheck: 1.4.7(supports-color@8.1.1)
-      glob: 14.0.3
+      glob: 14.0.7
       minimist: 1.2.8
       oxc-parser: 0.72.3
       oxc-walker: 0.3.0(oxc-parser@0.72.3)
@@ -13186,31 +13183,30 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-docs@54.11.0(typescript@5.3.3)':
+  '@ckeditor/ckeditor5-dev-docs@54.12.1(typescript@5.3.3)':
     dependencies:
-      '@ckeditor/typedoc-plugins': 54.11.0(typedoc@0.28.14(typescript@5.3.3))
-      glob: 14.0.3
+      '@ckeditor/typedoc-plugins': 54.12.1(typedoc@0.28.14(typescript@5.3.3))
+      glob: 14.0.7
       typedoc: 0.28.14(typescript@5.3.3)
       typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.14(typescript@5.3.3))
       upath: 2.0.1
     transitivePeerDependencies:
       - typescript
 
-  '@ckeditor/ckeditor5-dev-license-checker@54.11.0':
+  '@ckeditor/ckeditor5-dev-license-checker@54.12.1':
     dependencies:
       diff: 8.0.3
       upath: 2.0.1
 
-  '@ckeditor/ckeditor5-dev-release-tools@54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
+  '@ckeditor/ckeditor5-dev-release-tools@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(@types/node@24.10.0)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
     dependencies:
-      '@ckeditor/ckeditor5-dev-utils': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@octokit/rest': 22.0.1
       cli-columns: 4.0.0
-      glob: 14.0.3
+      glob: 14.0.7
       inquirer: 12.11.0(@types/node@24.10.0)
       semver: 7.7.3
-      shell-escape: 0.2.0
-      simple-git: 4.0.2(supports-color@8.1.1)
+      simple-git: 4.1.0(supports-color@8.1.1)
       upath: 2.0.1
     transitivePeerDependencies:
       - '@babel/core'
@@ -13223,11 +13219,11 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-tests@54.11.0(@swc/core@1.15.1)(@types/node@24.10.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.25.12)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@6.0.1)':
+  '@ckeditor/ckeditor5-dev-tests@54.12.1(@swc/core@1.15.1)(@types/node@24.10.0)(debug@4.4.3(supports-color@8.1.1))(esbuild@0.25.12)(supports-color@8.1.1)(uglify-js@3.19.3)(webpack-cli@6.0.1)':
     dependencies:
       '@babel/core': 7.29.7(supports-color@8.1.1)
-      '@ckeditor/ckeditor5-dev-translations': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
-      '@ckeditor/ckeditor5-dev-utils': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      '@ckeditor/ckeditor5-dev-translations': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@ckeditor/ckeditor5-inspector': 5.0.0
       '@types/chai': 4.3.20
       '@types/karma-sinon-chai': 2.0.6(supports-color@8.1.1)
@@ -13241,8 +13237,8 @@ snapshots:
       commonmark: 0.31.2
       del: 8.0.1
       dom-combiner: 0.1.3
-      es-toolkit: 1.52.0
-      glob: 14.0.3
+      es-toolkit: 1.53.2
+      glob: 14.0.7
       inquirer: 12.11.0(@types/node@24.10.0)
       is-interactive: 2.0.0
       is-wsl: 3.1.0
@@ -13258,7 +13254,7 @@ snapshots:
       karma-sinon-chai: 2.0.2(chai@4.5.0)(sinon-chai@3.7.0(chai@4.5.0)(sinon@9.2.4))(sinon@9.2.4)
       karma-sourcemap-loader: 0.4.0
       karma-webpack: 5.0.1(webpack@5.106.1)
-      minimatch: 11.0.3
+      minimatch: 11.0.10
       minimist: 1.2.8
       mkdirp: 3.0.1
       mocha: 11.7.5
@@ -13282,12 +13278,12 @@ snapshots:
       - utf-8-validate
       - webpack-cli
 
-  '@ckeditor/ckeditor5-dev-translations@54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
+  '@ckeditor/ckeditor5-dev-translations@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
     dependencies:
       '@babel/parser': 7.29.7
       '@babel/traverse': 7.29.7(supports-color@8.1.1)
-      '@ckeditor/ckeditor5-dev-utils': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
-      glob: 14.0.3
+      '@ckeditor/ckeditor5-dev-utils': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      glob: 14.0.7
       plural-forms: 0.5.5
       pofile: 1.1.4
       rimraf: 6.1.3
@@ -13303,9 +13299,9 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-utils@54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
+  '@ckeditor/ckeditor5-dev-utils@54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)':
     dependencies:
-      '@ckeditor/ckeditor5-dev-translations': 54.11.0(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
+      '@ckeditor/ckeditor5-dev-translations': 54.12.1(@babel/core@7.29.7(supports-color@8.1.1))(@swc/core@1.15.1)(esbuild@0.25.12)(supports-color@8.1.1)(typescript@5.3.3)(uglify-js@3.19.3)(webpack@5.106.1)
       '@types/postcss-import': 14.0.3
       '@types/through2': 2.0.41
       babel-loader: 10.0.0(@babel/core@7.29.7(supports-color@8.1.1))(webpack@5.106.1)
@@ -13314,7 +13310,7 @@ snapshots:
       css-loader: 7.1.2(webpack@5.106.1)
       cssnano: 7.1.3(postcss@8.5.32)
       esbuild-loader: 4.5.0(webpack@5.106.1)
-      glob: 14.0.3
+      glob: 14.0.7
       is-interactive: 2.0.0
       mini-css-extract-plugin: 2.9.4(webpack@5.106.1)
       mocha: 11.7.5
@@ -13326,7 +13322,7 @@ snapshots:
       postcss-nesting: 13.0.2(postcss@8.5.32)
       raw-loader: 4.0.2(webpack@5.106.1)
       shelljs: 0.10.0
-      simple-git: 4.0.2(supports-color@8.1.1)
+      simple-git: 4.1.0(supports-color@8.1.1)
       style-loader: 4.0.0(webpack@5.106.1)
       terser-webpack-plugin: 5.4.0(@swc/core@1.15.1)(esbuild@0.25.12)(uglify-js@3.19.3)(webpack@5.106.1)
       through2: 4.0.2
@@ -13341,7 +13337,7 @@ snapshots:
       - uglify-js
       - webpack
 
-  '@ckeditor/ckeditor5-dev-web-crawler@54.11.0(supports-color@8.1.1)':
+  '@ckeditor/ckeditor5-dev-web-crawler@54.12.1(supports-color@8.1.1)':
     dependencies:
       puppeteer: 25.16.0
       puppeteer-cluster: 0.24.0(puppeteer@25.16.0)(supports-color@8.1.1)
@@ -13372,7 +13368,7 @@ snapshots:
       ckeditor5: link:packages/ckeditor5
       react: 18.3.1
 
-  '@ckeditor/typedoc-plugins@54.11.0(typedoc@0.28.14(typescript@5.3.3))':
+  '@ckeditor/typedoc-plugins@54.12.1(typedoc@0.28.14(typescript@5.3.3))':
     dependencies:
       typedoc: 0.28.14(typescript@5.3.3)
       upath: 2.0.1
@@ -13958,7 +13954,7 @@ snapshots:
     dependencies:
       minipass: 7.1.3
 
-  '@isaacs/nonrecursive-glob-match@1.0.3': {}
+  '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
   '@istanbuljs/load-nyc-config@1.1.0':
     dependencies:
@@ -14161,7 +14157,7 @@ snapshots:
   '@npmcli/package-json@7.0.5':
     dependencies:
       '@npmcli/git': 7.0.0
-      glob: 14.0.3
+      glob: 14.0.7
       hosted-git-info: 9.0.2
       json-parse-even-better-errors: 5.0.0
       proc-log: 6.1.0
@@ -14469,7 +14465,7 @@ snapshots:
     dependencies:
       serialize-javascript: 7.1.4
       smob: 1.5.0
-      terser: 5.44.1
+      terser: 5.51.4
     optionalDependencies:
       rollup: 4.60.1
 
@@ -14637,7 +14633,7 @@ snapshots:
 
   '@simple-git/args-pathspec@1.0.4': {}
 
-  '@simple-git/argv-parser@2.0.1':
+  '@simple-git/argv-parser@3.0.0':
     dependencies:
       '@simple-git/args-pathspec': 1.0.4
 
@@ -15120,7 +15116,7 @@ snapshots:
       obug: 3.0.0
       std-env: 4.3.0
       tinyrainbow: 3.2.0
-      vitest: 5.0.5(@types/node@24.10.0)(@vitest/coverage-v8@5.0.5)(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3))
+      vitest: 5.0.5(@types/node@24.10.0)(@vitest/coverage-v8@5.0.5)(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3))
 
   '@vitest/istanbul-lib-coverage@1.0.2': {}
 
@@ -15128,14 +15124,14 @@ snapshots:
     dependencies:
       '@vitest/istanbul-lib-coverage': 1.0.2
 
-  '@vitest/mocker@5.0.5(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3))':
+  '@vitest/mocker@5.0.5(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.0.5
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3)
+      vite: 7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3)
 
   '@vitest/spy@5.0.5': {}
 
@@ -15277,7 +15273,7 @@ snapshots:
 
   '@wiris/mathtype-html-integration-devkit@1.17.12':
     dependencies:
-      dompurify: 3.4.17
+      dompurify: 3.5.0
       uuid: 14.0.3
 
   '@xtuc/ieee754@1.2.0': {}
@@ -15570,14 +15566,14 @@ snapshots:
       minipass-pipeline: 1.2.4
       p-map: 7.0.3
       ssri: 12.0.0
-      tar: 7.5.22
+      tar: 7.5.24
       unique-filename: 4.0.0
 
   cacache@20.0.4:
     dependencies:
       '@npmcli/fs': 5.0.0
       fs-minipass: 3.0.3
-      glob: 14.0.3
+      glob: 14.0.7
       lru-cache: 11.2.2
       minipass: 7.1.3
       minipass-collect: 2.0.1
@@ -15963,7 +15959,7 @@ snapshots:
 
   cropperjs@1.6.2: {}
 
-  cross-spawn@7.0.6:
+  cross-spawn@7.1.2:
     dependencies:
       path-key: 3.1.1
       shebang-command: 2.0.0
@@ -16559,7 +16555,7 @@ snapshots:
     dependencies:
       domelementtype: 3.0.0
 
-  dompurify@3.4.17:
+  dompurify@3.5.0:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -16626,7 +16622,7 @@ snapshots:
 
   engine.io-parser@5.2.3: {}
 
-  engine.io@6.6.11(supports-color@8.1.1):
+  engine.io@6.6.13(supports-color@8.1.1):
     dependencies:
       '@types/cors': 2.8.19
       '@types/node': 24.10.0
@@ -16636,7 +16632,7 @@ snapshots:
       cors: 2.8.5
       debug: 4.4.3(supports-color@8.1.1)
       engine.io-parser: 5.2.3
-      ws: 8.21.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -16693,7 +16689,7 @@ snapshots:
       has-tostringtag: 1.0.2
       hasown: 2.0.4
 
-  es-toolkit@1.52.0: {}
+  es-toolkit@1.53.2: {}
 
   es5-ext@0.8.2: {}
 
@@ -16840,7 +16836,7 @@ snapshots:
       '@types/estree': 1.0.8
       ajv: 6.14.0
       chalk: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@8.1.1)
       escape-string-regexp: 4.0.0
       eslint-scope: 8.4.0
@@ -16903,7 +16899,7 @@ snapshots:
 
   execa@5.1.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       get-stream: 6.0.1
       human-signals: 2.1.0
       is-stream: 2.0.1
@@ -17053,12 +17049,12 @@ snapshots:
 
   foreground-child@2.0.0:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 3.0.7
 
   foreground-child@3.3.1:
     dependencies:
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       signal-exit: 4.1.0
 
   form-data@4.0.6:
@@ -17176,9 +17172,9 @@ snapshots:
       package-json-from-dist: 1.0.1
       path-scurry: 2.0.2
 
-  glob@14.0.3:
+  glob@14.0.7:
     dependencies:
-      minimatch: 11.0.3
+      minimatch: 11.0.10
       minipass: 7.1.3
       path-scurry: 3.0.0
 
@@ -17441,7 +17437,7 @@ snapshots:
   hexo-util@3.3.0:
     dependencies:
       camel-case: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       deepmerge: 4.3.1
       highlight.js: 11.11.1
       htmlparser2: 9.1.0
@@ -17451,7 +17447,7 @@ snapshots:
   hexo-util@4.0.0:
     dependencies:
       camel-case: 4.1.2
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       deepmerge: 4.3.1
       highlight.js: 11.11.1
       htmlparser2: 10.0.0
@@ -17829,7 +17825,7 @@ snapshots:
   istanbul-lib-processinfo@2.0.3:
     dependencies:
       archy: 1.0.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       istanbul-lib-coverage: 3.2.2
       p-map: 3.0.0
       rimraf: 3.0.2
@@ -18738,8 +18734,8 @@ snapshots:
       d3-sankey: 0.12.3
       dagre-d3-es: 7.0.14
       dayjs: 1.11.23
-      dompurify: 3.4.17
-      es-toolkit: 1.52.0
+      dompurify: 3.5.0
+      es-toolkit: 1.53.2
       fastdom: 1.0.12
       katex: 0.16.47
       khroma: 2.1.0
@@ -18984,9 +18980,9 @@ snapshots:
     dependencies:
       brace-expansion: 5.0.12
 
-  minimatch@11.0.3:
+  minimatch@11.0.10:
     dependencies:
-      '@isaacs/nonrecursive-glob-match': 1.0.3
+      '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.0.12
 
   minimatch@3.1.5:
@@ -19166,7 +19162,7 @@ snapshots:
       nopt: 8.1.0
       proc-log: 5.0.0
       semver: 7.7.3
-      tar: 7.5.22
+      tar: 7.5.24
       tinyglobby: 0.2.17
       which: 5.0.0
     transitivePeerDependencies:
@@ -19447,7 +19443,7 @@ snapshots:
       proc-log: 6.1.0
       sigstore: 4.1.1(supports-color@8.1.1)
       ssri: 13.0.1
-      tar: 7.5.22
+      tar: 7.5.24
     transitivePeerDependencies:
       - supports-color
 
@@ -20079,7 +20075,7 @@ snapshots:
       devtools-protocol: 0.0.1521046
       typed-query-selector: 2.12.3
       webdriver-bidi-protocol: 0.3.8
-      ws: 8.21.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -20094,7 +20090,7 @@ snapshots:
       devtools-protocol: 0.0.1704951
       typed-query-selector: 2.12.3
       webdriver-bidi-protocol: 1.0.1
-      ws: 8.21.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - proxy-agent
@@ -20445,7 +20441,7 @@ snapshots:
 
   rimraf@6.1.3:
     dependencies:
-      glob: 14.0.3
+      glob: 14.0.7
       package-json-from-dist: 1.0.1
 
   robust-predicates@3.0.2: {}
@@ -20683,8 +20679,6 @@ snapshots:
 
   shebang-regex@3.0.0: {}
 
-  shell-escape@0.2.0: {}
-
   shelljs@0.10.0:
     dependencies:
       execa: 5.1.1
@@ -20746,12 +20740,12 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  simple-git@4.0.2(supports-color@8.1.1):
+  simple-git@4.1.0(supports-color@8.1.1):
     dependencies:
       '@kwsites/file-exists': 1.1.1(supports-color@8.1.1)
       '@kwsites/promise-deferred': 1.1.1
       '@simple-git/args-pathspec': 1.0.4
-      '@simple-git/argv-parser': 2.0.1
+      '@simple-git/argv-parser': 3.0.0
       debug: 4.4.3(supports-color@8.1.1)
     transitivePeerDependencies:
       - supports-color
@@ -20806,7 +20800,7 @@ snapshots:
   socket.io-adapter@2.5.5(supports-color@8.1.1):
     dependencies:
       debug: 4.3.7(supports-color@8.1.1)
-      ws: 8.21.0
+      ws: 8.23.1
     transitivePeerDependencies:
       - bufferutil
       - supports-color
@@ -20825,7 +20819,7 @@ snapshots:
       base64id: 2.0.0
       cors: 2.8.5
       debug: 4.3.7(supports-color@8.1.1)
-      engine.io: 6.6.11(supports-color@8.1.1)
+      engine.io: 6.6.13(supports-color@8.1.1)
       socket.io-adapter: 2.5.5(supports-color@8.1.1)
       socket.io-parser: 4.2.7(supports-color@8.1.1)
     transitivePeerDependencies:
@@ -21144,7 +21138,7 @@ snapshots:
 
   tapable@2.3.0: {}
 
-  tar@7.5.22:
+  tar@7.5.24:
     dependencies:
       '@isaacs/fs-minipass': 4.0.1
       chownr: 3.0.0
@@ -21157,14 +21151,14 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.3.3
-      terser: 5.44.1
+      terser: 5.51.4
       webpack: 5.106.1(@swc/core@1.15.1)(esbuild@0.25.12)(uglify-js@3.19.3)(webpack-cli@6.0.1)
     optionalDependencies:
       '@swc/core': 1.15.1
       esbuild: 0.25.12
       uglify-js: 3.19.3
 
-  terser@5.44.1:
+  terser@5.51.4:
     dependencies:
       '@jridgewell/source-map': 0.3.11
       acorn: 8.16.0
@@ -21481,7 +21475,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.3
 
-  vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3):
+  vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3):
     dependencies:
       esbuild: 0.28.2
       fdir: 6.5.0(picomatch@4.0.7)
@@ -21495,13 +21489,13 @@ snapshots:
       jiti: 2.6.1
       lightningcss: 1.32.0
       sass: 1.93.3
-      terser: 5.44.1
+      terser: 5.51.4
       yaml: 2.8.3
 
-  vitest@5.0.5(@types/node@24.10.0)(@vitest/coverage-v8@5.0.5)(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3)):
+  vitest@5.0.5(@types/node@24.10.0)(@vitest/coverage-v8@5.0.5)(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.0.5(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3))
+      '@vitest/mocker': 5.0.5(vite@7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -21512,7 +21506,7 @@ snapshots:
       tinybench: 6.2.2
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.44.1)(yaml@2.8.3)
+      vite: 7.3.7(@types/node@24.10.0)(jiti@2.6.1)(lightningcss@1.32.0)(sass@1.93.3)(terser@5.51.4)(yaml@2.8.3)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 24.10.0
@@ -21567,7 +21561,7 @@ snapshots:
       '@webpack-cli/serve': 3.0.1(webpack-cli@6.0.1)(webpack@5.106.1)
       colorette: 2.0.20
       commander: 12.1.0
-      cross-spawn: 7.0.6
+      cross-spawn: 7.1.2
       envinfo: 7.20.0
       fastest-levenshtein: 1.0.16
       import-local: 3.2.0
@@ -21714,7 +21708,7 @@ snapshots:
       imurmurhash: 0.1.4
       signal-exit: 4.1.0
 
-  ws@8.21.0: {}
+  ws@8.23.1: {}
 
   y18n@4.0.3: {}
 

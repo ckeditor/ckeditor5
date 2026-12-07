@@ -24,7 +24,7 @@
     "@ckeditor/ckeditor5-utils": "workspace:*",
     "@ckeditor/ckeditor5-widget": "workspace:*",
     "ckeditor5": "workspace:*",
-    "es-toolkit": "1.52.0"
+    "es-toolkit": "1.53.2"
   },
   "devDependencies": {
     "@ckeditor/ckeditor5-adapter-ckfinder": "workspace:*",
