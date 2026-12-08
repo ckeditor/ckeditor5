@@ -35,6 +35,22 @@
 					disabled.
 				</li>
 			</ul>
+			<h4>Replace before searching</h4>
+			<ul>
+				<li>Open find and replace. Type "candy" in the find field and "sweets" in the replace field. Do not click "Find".</li>
+				<li>"Replace" and "Replace all" should be enabled once the find field is not empty.</li>
+				<li>Click "Replace". The first match should be highlighted and nothing should change.</li>
+				<li>Click "Replace" again. The highlighted match should change and the next match should be highlighted.</li>
+				<li>Click "Replace all". The remaining matches should change, and "Replaced N matches." should appear under the replace field instead of the counter.</li>
+				<li>Undo once. All the matches changed by "Replace all" should come back.</li>
+			</ul>
+			<h4>Messages</h4>
+			<ul>
+				<li>Search for "nothingtobefound". "No matches found." should appear under the find field instead of the counter.</li>
+				<li>Type in the find field or the replace field, or toggle an option. The message should disappear.</li>
+				<li>With a screen reader on, the message should be announced once, and again when the same search runs again.</li>
+				<li>Replace the last match with "Replace". The counter should show "0 of 0" and no message should appear.</li>
+			</ul>
 			<h4>Matches color</h4>
 			<ul>
 				<li>Open find dropdown.</li>

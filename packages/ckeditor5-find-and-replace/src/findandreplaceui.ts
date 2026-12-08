@@ -327,6 +327,13 @@ export class FindAndReplaceUI extends Plugin {
 		// The UI plugin works as an interface between the form and the editing part of the feature.
 		formView.delegate( 'findNext', 'findPrevious', 'replace', 'replaceAll' ).to( this );
 
+		// The feedback shows up under the fields. Announce it, because the focus usually stays on a button then.
+		formView.on( 'change:_status', ( evt, name, status ) => {
+			if ( status ) {
+				editor.ui.ariaLiveAnnouncer.announce( status.text );
+			}
+		} );
+
 		// Let the feature know that search results are no longer relevant because the user changed the searched phrase
 		// (or options) but didn't hit the "Find" button yet (e.g. still typing).
 		formView.on( 'change:isDirty', ( evt, data, isDirty ) => {

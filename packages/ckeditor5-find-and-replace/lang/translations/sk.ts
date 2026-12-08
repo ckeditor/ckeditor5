@@ -30,8 +30,12 @@ const translations: Translations = {
 			'Replace with…': 'Nahradiť za...',
 			// An error text displayed when user attempted to find an empty text.
 			'Text to find must not be empty.': 'Text vyhľadávania nemôže byť prázdny.',
-			// A message displayed next to the replace field when disabled but user tries to use it.
-			'Tip: Find some text first in order to replace it.': 'Tip: Najskôr vyhľadajte text, ktorý následne môžete nahradiť.',
+			// Status message when a find and replace search returns no matches.
+			'No matches found.': 'Nenašli sa žiadne zhody.',
+			// Status message when Replace or Replace all finds matches but cannot replace any of them, for example, because they are in a read-only part of the document.
+			'No matches replaced.': 'Nenahradili sa žiadne zhody.',
+			// Status message reporting how many matches Replace all replaced. %0 is the number of replaced matches. The singular and plural forms are translated separately. Example: 'Replaced 1 match.', 'Replaced 5 matches.'
+			'Replaced %0 match.': [ 'Nahradená %0 zhoda.', 'Nahradené %0 zhody.', 'Nahradených %0 zhôd.' ],
 			// The label and the tooltip of the options dropdown button in the find and replace form.
 			'Advanced options': 'Pokročilé nastavenia',
 			// Keystroke description for assistive technologies: keystroke for opening the find and replace UI.

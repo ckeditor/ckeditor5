@@ -30,8 +30,12 @@ const translations: Translations = {
 			'Replace with…': 'Erstat med...',
 			// An error text displayed when user attempted to find an empty text.
 			'Text to find must not be empty.': 'Tekst der skal findes, må ikke være tom.',
-			// A message displayed next to the replace field when disabled but user tries to use it.
-			'Tip: Find some text first in order to replace it.': 'Tip: Find først noget tekst, for at erstatte det.',
+			// Status message when a find and replace search returns no matches.
+			'No matches found.': 'Ingen forekomster fundet.',
+			// Status message when Replace or Replace all finds matches but cannot replace any of them, for example, because they are in a read-only part of the document.
+			'No matches replaced.': 'Ingen forekomster erstattet.',
+			// Status message reporting how many matches Replace all replaced. %0 is the number of replaced matches. The singular and plural forms are translated separately. Example: 'Replaced 1 match.', 'Replaced 5 matches.'
+			'Replaced %0 match.': [ '%0 forekomst erstattet.', '%0 forekomster erstattet.' ],
 			// The label and the tooltip of the options dropdown button in the find and replace form.
 			'Advanced options': 'Avancerede indstillinger',
 			// Keystroke description for assistive technologies: keystroke for opening the find and replace UI.

@@ -11,6 +11,7 @@ import { Collection } from '@ckeditor/ckeditor5-utils';
 import type { FindResultType } from './findandreplace.js';
 import { type FindAndReplaceUtils } from './findandreplaceutils.js';
 import { FindReplaceCommandBase } from './replacecommandbase.js';
+import { watchNewFindResults } from './watchnewfindresults.js';
 
 /**
  * The replace all command. It is used by the {@link module:find-and-replace/findandreplace~FindAndReplace find and replace feature}.
@@ -32,10 +33,11 @@ export class ReplaceAllCommand extends FindReplaceCommandBase {
 	 * @param newText Text that will be inserted to the editor for each match.
 	 * @param textToReplace Text to be replaced or a collection of matches
 	 * as returned by the find command.
+	 * @returns The number of replaced matches. Matches in places that cannot be edited are not replaced.
 	 *
 	 * @fires module:core/command~Command#event:execute
 	 */
-	public override execute( newText: string, textToReplace: string | Collection<FindResultType> ): void {
+	public override execute( newText: string, textToReplace: string | Collection<FindResultType> ): number {
 		const { editor } = this;
 		const { model } = editor;
 		const findAndReplaceUtils: FindAndReplaceUtils = editor.plugins.get( 'FindAndReplaceUtils' );
@@ -49,14 +51,26 @@ export class ReplaceAllCommand extends FindReplaceCommandBase {
 					currentResults
 				) ), null as Collection<FindResultType> | null )!;
 
+		let replacedCount = 0;
+
 		if ( results.length ) {
-			// Wrapped in single change will batch it into one transaction.
+			// Replacing the matches of the active search must not add new ones to it, for example, "cat" -> "cats".
+			// Other replacements, for example, of a text given as a string, can create real matches of the active search.
+			const isActiveSearch = [ ...results ].some( result => this._state.results.has( result ) );
+			const discardNewSearchResults = isActiveSearch ? watchNewFindResults( model, this._state.results ) : null;
+
+			// Apply every replacement in a single undo step.
 			model.change( () => {
-				[ ...results ].forEach( searchResult => {
-					// Just reuse logic from the replace command to replace a single match.
-					this._replace( newText, searchResult );
-				} );
+				for ( const result of [ ...results ] ) {
+					if ( this._replace( newText, result ) ) {
+						replacedCount++;
+					}
+				}
 			} );
+
+			discardNewSearchResults?.();
 		}
+
+		return replacedCount;
 	}
 }

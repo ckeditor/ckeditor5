@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ModelTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/modeltesteditor.js';
 import { _setModelData, _getModelData } from '@ckeditor/ckeditor5-engine';
@@ -66,6 +66,68 @@ describe( 'ReplaceAllCommand', () => {
 			editor.execute( 'replaceAll', 'new', 'baar' );
 
 			expect( editor.getData() ).toBe( '<p>Foo bar baz</p><p>Foo bar baz</p>' );
+		} );
+
+		it( 'should return the number of replaced matches', () => {
+			_setModelData( model, '<paragraph>Foo bar baz</paragraph><paragraph>Foo bar baz</paragraph>' );
+
+			expect( editor.execute( 'replaceAll', 'new', 'bar' ) ).toBe( 2 );
+			expect( editor.execute( 'replaceAll', 'new', 'bar' ) ).toBe( 0 );
+		} );
+
+		it( 'should not add search results found inside the inserted text', () => {
+			_setModelData( model, '<paragraph>cat cat</paragraph><paragraph>cat</paragraph>' );
+
+			const results = editor.plugins.get( 'FindAndReplaceEditing' ).find( 'cat' );
+
+			expect( editor.execute( 'replaceAll', 'cats', results ) ).toBe( 3 );
+			expect( editor.getData() ).toBe( '<p>cats cats</p><p>cats</p>' );
+			expect( results.length ).toBe( 0 );
+		} );
+
+		// Removing the results one by one, each in its own change, froze the editor for seconds with hundreds of matches.
+		it( 'should discard the search results found inside the inserted text in a constant number of model changes', () => {
+			const countModelChanges = matchCount => {
+				_setModelData( model, '<paragraph>' + 'cat '.repeat( matchCount ) + '</paragraph>' );
+
+				const results = editor.plugins.get( 'FindAndReplaceEditing' ).find( 'cat' );
+				const spy = vi.fn();
+
+				model.document.on( 'change', spy );
+				editor.execute( 'replaceAll', 'cats', results );
+				model.document.off( 'change', spy );
+
+				return spy.mock.calls.length;
+			};
+
+			expect( countModelChanges( 6 ) ).toBe( countModelChanges( 3 ) );
+		} );
+
+		it( 'should not add search results found inside the inserted text when replacing inside another change block', () => {
+			_setModelData( model, '<paragraph>cat cat</paragraph>' );
+
+			const results = editor.plugins.get( 'FindAndReplaceEditing' ).find( 'cat' );
+
+			// The search re-runs only at the end of this block, after the command finished.
+			model.change( () => {
+				editor.execute( 'replaceAll', 'cats', results );
+			} );
+
+			expect( editor.getData() ).toBe( '<p>cats cats</p>' );
+			expect( results.length ).toBe( 0 );
+		} );
+
+		it( 'should add the matches of the active search created by replacing another text', () => {
+			_setModelData( model, '<paragraph>bar foo foo</paragraph>' );
+
+			const findAndReplaceEditing = editor.plugins.get( 'FindAndReplaceEditing' );
+			const { state } = findAndReplaceEditing;
+
+			findAndReplaceEditing.find( 'bar' );
+			editor.execute( 'replaceAll', 'bar', 'foo' );
+
+			expect( editor.getData() ).toBe( '<p>bar bar bar</p>' );
+			expect( state.results.length ).toBe( 3 );
 		} );
 
 		it( 'should replace all passed results in the document', () => {
@@ -146,10 +208,13 @@ describe( 'ReplaceAllCommand', () => {
 			// Wrap this call in the transparent batch to make it easier to undo the above deletion only.
 			// In real life scenario the above deletion would be a transparent batch from the remote user,
 			// and undo would also be triggered by the remote user.
+			let replacedCount;
+
 			model.enqueueChange( { isUndoable: false }, () => {
-				editor.execute( 'replaceAll', 'aa', results );
+				replacedCount = editor.execute( 'replaceAll', 'aa', results );
 			} );
 
+			expect( replacedCount ).toBe( 2 );
 			expect( _getModelData( editor.model, { withoutSelection: true } ) ).toBe( '<paragraph>Aaa  Daa</paragraph>' );
 
 			editor.execute( 'undo' );

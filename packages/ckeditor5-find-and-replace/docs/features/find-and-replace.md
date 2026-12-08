@@ -15,6 +15,8 @@ The find and replace feature lets you find and replace any text in your document
 
 Use the find and replace toolbar button {@icon @ckeditor/ckeditor5-icons/theme/icons/find-replace.svg Find and replace} to open the search dialog. Use it to find and replace words or phrases. You can also use the <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>F</kbd> keyboard shortcut. Try replacing "AI" with "artificial intelligence" to make the content appeal to less tech-savvy users. Be careful to match the case!
 
+You can fill in both fields before starting a search. When no match is highlighted, select **Replace** to highlight the first match. Select **Replace** again to change the highlighted match and move to the next one. Select **Replace all** to change every editable match using the current search options and see how many matches were replaced.
+
 {@snippet features/find-and-replace}
 
 <snippet-footer>

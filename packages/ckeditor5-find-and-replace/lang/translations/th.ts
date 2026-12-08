@@ -30,8 +30,12 @@ const translations: Translations = {
 			'Replace with…': 'แทนที่ด้วย...',
 			// An error text displayed when user attempted to find an empty text.
 			'Text to find must not be empty.': 'ข้อความที่จะค้นหาต้องไม่ว่างเปล่า',
-			// A message displayed next to the replace field when disabled but user tries to use it.
-			'Tip: Find some text first in order to replace it.': 'เคล็ดลับ: ค้นหาข้อความบางอย่างก่อนจึงจะแทนที่ได้',
+			// Status message when a find and replace search returns no matches.
+			'No matches found.': 'ไม่พบรายการที่ตรงกัน',
+			// Status message when Replace or Replace all finds matches but cannot replace any of them, for example, because they are in a read-only part of the document.
+			'No matches replaced.': 'ไม่มีรายการที่ตรงกันที่ถูกแทนที่',
+			// Status message reporting how many matches Replace all replaced. %0 is the number of replaced matches. The singular and plural forms are translated separately. Example: 'Replaced 1 match.', 'Replaced 5 matches.'
+			'Replaced %0 match.': [ 'แทนที่รายการที่ตรงกันแล้ว %0 รายการ' ],
 			// The label and the tooltip of the options dropdown button in the find and replace form.
 			'Advanced options': 'ตัวเลือกขั้นสูง',
 			// Keystroke description for assistive technologies: keystroke for opening the find and replace UI.

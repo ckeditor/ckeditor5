@@ -20,7 +20,34 @@
 					Check if the "Replace all" button replaces the occurrences in every editable.
 				</li>
 			</ul>
+			<h2>Read-only roots</h2>
+			<ul>
+				<li>Click "Toggle read-only header". The header should become read-only.</li>
+				<li>
+					Search for "travel". All three matches should be counted, two in the header and
+					one in the left footer. The first one, in the header, should be highlighted.
+				</li>
+				<li>
+					Type "trip" in the replace field and click "Replace". The highlight should move to
+					the match in the footer without changing anything.
+				</li>
+				<li>
+					Click "Replace" again. Only the footer match should change. Nothing should be
+					highlighted, because only the matches in the header are left, and the counter
+					should show "0 of 2".
+				</li>
+				<li>
+					Click "Replace" once more. The header should not change and "No matches
+					replaced." should appear under the replace field.
+				</li>
+				<li>
+					Undo, then click "Replace all". "Replaced 1 match." should appear and the header
+					should not change.
+				</li>
+			</ul>
 		</ck-manual-header>
+
+		<button id="header-lock-toggle" type="button">Toggle read-only header</button>
 
 		<div class="ck ck-content" id="snippet-inline-editor">
 			<div id="toolbar"></div>

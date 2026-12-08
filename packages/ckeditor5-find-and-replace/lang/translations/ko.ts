@@ -30,8 +30,12 @@ const translations: Translations = {
 			'Replace with…': '바꿀 내용...',
 			// An error text displayed when user attempted to find an empty text.
 			'Text to find must not be empty.': '찾을 텍스트를 입력해야 합니다.',
-			// A message displayed next to the replace field when disabled but user tries to use it.
-			'Tip: Find some text first in order to replace it.': '팁: 바꾸려는 텍스트를 먼저 찾으세요.',
+			// Status message when a find and replace search returns no matches.
+			'No matches found.': '일치하는 항목이 없습니다.',
+			// Status message when Replace or Replace all finds matches but cannot replace any of them, for example, because they are in a read-only part of the document.
+			'No matches replaced.': '바꾼 일치 항목이 없습니다.',
+			// Status message reporting how many matches Replace all replaced. %0 is the number of replaced matches. The singular and plural forms are translated separately. Example: 'Replaced 1 match.', 'Replaced 5 matches.'
+			'Replaced %0 match.': [ '일치 항목 %0개를 바꿨습니다.' ],
 			// The label and the tooltip of the options dropdown button in the find and replace form.
 			'Advanced options': '고급 옵션',
 			// Keystroke description for assistive technologies: keystroke for opening the find and replace UI.

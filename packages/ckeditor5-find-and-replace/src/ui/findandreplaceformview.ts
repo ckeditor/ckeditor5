@@ -33,6 +33,7 @@ import {
 } from '@ckeditor/ckeditor5-utils';
 
 import { IconPreviousArrow } from '@ckeditor/ckeditor5-icons';
+import type { FindAttributes } from '../findcommand.js';
 
 /**
  * The find and replace form view class.
@@ -62,7 +63,7 @@ export class FindAndReplaceFormView extends View {
 
 	/**
 	 * `true` when the search params (find text, options) has been changed by the user since
-	 * the last time find was executed. `false` otherwise.
+	 * the last search. `false` otherwise. "Find", "Replace", and "Replace all" start a search.
 	 *
 	 * @readonly
 	 * @observable
@@ -118,17 +119,15 @@ export class FindAndReplaceFormView extends View {
 	declare public _wholeWordsOnly: boolean;
 
 	/**
-	 * This flag is set `true` when some matches were found and the user didn't change the search
-	 * params (text to find, options) yet. This is only possible immediately after hitting the "Find" button.
-	 * `false` when there were no matches (see {@link #matchCount}) or the user changed the params (see {@link #isDirty}).
+	 * The feedback message of the last search or replacement and the field it is about, or `null` when there is none.
+	 * The message is displayed under that field and announced to screen readers by the UI plugin.
 	 *
-	 * It is used to control the enabled state of the replace UI (input and buttons); replacing text is only possible
-	 * if this flag is `true`.
+	 * Every new message is a new object, so it fires the change event, and gets announced, also when its text repeats.
 	 *
 	 * @internal
 	 * @observable
 	 */
-	declare public readonly _searchResultsFound: boolean;
+	declare public _status: FindAndReplaceFormStatus | null;
 
 	/**
 	 * The find in text input view that stores the searched string.
@@ -240,13 +239,17 @@ export class FindAndReplaceFormView extends View {
 
 		this.set( '_wholeWordsOnly', false );
 
-		this.bind( '_searchResultsFound' ).to(
-			this, 'matchCount',
-			this, 'isDirty',
-			( matchCount, isDirty ) => {
-				return matchCount > 0 && !isDirty;
+		this.set( '_status', null );
+
+		this.on( 'change:isDirty', ( evt, name, isDirty ) => {
+			if ( isDirty ) {
+				this._status = null;
 			}
-		);
+		} );
+
+		this.on( 'change:matchCount', () => {
+			this._status = null;
+		} );
 
 		this._findInputView = this._createInputField( t( 'Find in text…' ) );
 
@@ -370,8 +373,7 @@ export class FindAndReplaceFormView extends View {
 	/**
 	 * Resets the form before re-appearing.
 	 *
-	 * It clears error messages, hides the match counter and disables the replace feature
-	 * until the next hit of the "Find" button.
+	 * It clears feedback and hides the match counter until the next search.
 	 *
 	 * **Note**: It does not reset inputs and options, though. This way the form works better in editors with
 	 * disappearing toolbar (e.g. BalloonEditor): hiding the toolbar by accident (together with the find and replace UI)
@@ -379,7 +381,42 @@ export class FindAndReplaceFormView extends View {
 	 */
 	public reset(): void {
 		this._findInputView.errorText = null;
+		this._status = null;
 		this.isDirty = true;
+	}
+
+	/**
+	 * Reports that a search found no matches.
+	 *
+	 * @internal
+	 */
+	public showNoMatchesFound(): void {
+		const t = this.locale.t;
+
+		this._status = { field: 'find', text: t( 'No matches found.' ) };
+	}
+
+	/**
+	 * Reports how many matches were replaced.
+	 *
+	 * @internal
+	 * @param options The result of the replacement.
+	 * @param options.replacedCount The number of replaced matches.
+	 * @param options.hadMatches Whether there were any matches to replace. If there were none, it reports that nothing was found.
+	 */
+	public showReplaceResult( { replacedCount, hadMatches }: { replacedCount: number; hadMatches: boolean } ): void {
+		const t = this.locale.t;
+
+		if ( replacedCount ) {
+			this._status = {
+				field: 'replace',
+				text: t( { string: 'Replaced %0 match.', plural: 'Replaced %0 matches.' }, replacedCount )
+			};
+		} else if ( hadMatches ) {
+			this._status = { field: 'replace', text: t( 'No matches replaced.' ) };
+		} else {
+			this.showNoMatchesFound();
+		}
 	}
 
 	/**
@@ -400,9 +437,7 @@ export class FindAndReplaceFormView extends View {
 	 * Configures and returns the `<div>` aggregating all form inputs.
 	 */
 	private _createInputsDiv(): View {
-		const locale = this.locale;
-		const t = locale.t;
-		const inputsDivView = new View( locale );
+		const inputsDivView = new View( this.locale );
 
 		// Typing in the find field invalidates all previous results (the form is "dirty").
 		this._findInputView.fieldView.on( 'input', () => {
@@ -420,20 +455,17 @@ export class FindAndReplaceFormView extends View {
 		this._injectFindResultsCounter();
 
 		this._replaceInputView.bind( 'isEnabled' ).to(
-			this, '_areCommandsEnabled',
-			this, '_searchResultsFound',
-			( { replace }, resultsFound ) => replace && resultsFound );
+			this, '_areCommandsEnabled', ( { replace, replaceAll } ) => !!( replace || replaceAll )
+		);
 
-		this._replaceInputView.bind( 'infoText' ).to(
-			this._replaceInputView, 'isEnabled',
-			this._replaceInputView, 'isFocused',
-			( isEnabled, isFocused ) => {
-				if ( isEnabled || !isFocused ) {
-					return '';
-				}
+		// The message is displayed under the field it is about.
+		this._findInputView.bind( 'infoText' ).to( this, '_status', status => status?.field == 'find' ? status.text : null );
+		this._replaceInputView.bind( 'infoText' ).to( this, '_status', status => status?.field == 'replace' ? status.text : null );
 
-				return t( 'Tip: Find some text first in order to replace it.' );
-			} );
+		// Typing a new replacement makes the previous feedback stale.
+		this._replaceInputView.fieldView.on( 'input', () => {
+			this._status = null;
+		} );
 
 		inputsDivView.setTemplate( {
 			tag: 'div',
@@ -465,14 +497,29 @@ export class FindAndReplaceFormView extends View {
 			return;
 		}
 
-		// Hitting "Find" automatically clears the dirty state.
+		this._fireSearchAction( 'findNext' );
+	}
+
+	/**
+	 * Fires the event of the "Find", "Replace" or "Replace all" action with the current search text and options.
+	 * Before that, it clears the previous feedback and marks the search criteria as submitted.
+	 */
+	private _fireSearchAction( eventName: 'findNext' | 'replace' | 'replaceAll' ): void {
+		this._findInputView.errorText = null;
+		this._status = null;
 		this.isDirty = false;
 
-		this.fire<FindNextEvent>( 'findNext', {
+		const data: FindNextEventData = {
 			searchText: this._textToFind,
 			matchCase: this._matchCase,
 			wholeWords: this._wholeWordsOnly
-		} );
+		};
+
+		if ( eventName == 'findNext' ) {
+			this.fire<FindNextEvent>( eventName, data );
+		} else {
+			this.fire<ReplaceEvent | ReplaceAllEvent>( eventName, { ...data, replaceText: this._textToReplace } );
+		}
 	}
 
 	/**
@@ -495,7 +542,9 @@ export class FindAndReplaceFormView extends View {
 					'ck',
 					'ck-results-counter',
 					// The counter only makes sense when the field text corresponds to search results in the editing.
-					bind.if( 'isDirty', 'ck-hidden' )
+					bind.if( 'isDirty', 'ck-hidden' ),
+					// The message under the field reports the outcome instead, for example, that nothing was found.
+					bind.if( '_status', 'ck-hidden', status => !!status )
 				]
 			},
 			children: [
@@ -538,6 +587,9 @@ export class FindAndReplaceFormView extends View {
 		// Using "low" priority to let the text be set by the template binding first.
 		this.on( 'change:isDirty', updateFindInputPadding, { priority: 'low' } );
 
+		// The counter also hides while a message is displayed.
+		this.on( 'change:_status', updateFindInputPadding, { priority: 'low' } );
+
 		// Put the counter element next to the <input> in the find field.
 		( this._findInputView.template!.children![ 0 ] as Template ).children!.push( resultsCounterView );
 	}
@@ -566,34 +618,19 @@ export class FindAndReplaceFormView extends View {
 	private _createActionButtonsDiv(): View {
 		const actionsDivView = new View( this.locale );
 
-		// The "Replace" button replaces the highlighted result, so it is disabled when nothing is highlighted.
+		// The "Replace" button stays enabled when nothing is highlighted. Then, it highlights a match instead of replacing.
 		this._replaceButtonView.bind( 'isEnabled' ).to(
 			this, '_areCommandsEnabled',
-			this, '_searchResultsFound',
-			this, 'highlightOffset',
-			( { replace }, resultsFound, highlightOffset ) => replace && resultsFound && highlightOffset > 0 );
+			this._findInputView.fieldView, 'isEmpty',
+			( { replace }, isEmpty ) => !!replace && !isEmpty );
 
 		this._replaceAllButtonView.bind( 'isEnabled' ).to(
 			this, '_areCommandsEnabled',
-			this, '_searchResultsFound',
-			( { replaceAll }, resultsFound ) => replaceAll && resultsFound );
+			this._findInputView.fieldView, 'isEmpty',
+			( { replaceAll }, isEmpty ) => !!replaceAll && !isEmpty );
 
-		this._replaceButtonView.on( 'execute', () => {
-			this.fire( 'replace', {
-				searchText: this._textToFind,
-				replaceText: this._textToReplace
-			} );
-		} );
-
-		this._replaceAllButtonView.on( 'execute', () => {
-			this.fire( 'replaceAll', {
-				searchText: this._textToFind,
-				replaceText: this._textToReplace
-			} );
-
-			this.focus();
-		} );
-
+		this._replaceButtonView.on( 'execute', () => this._fireSearchAction( 'replace' ) );
+		this._replaceAllButtonView.on( 'execute', () => this._fireSearchAction( 'replaceAll' ) );
 		this._findButtonView.on( 'execute', this._onFindButtonExecute.bind( this ) );
 
 		actionsDivView.setTemplate( {
@@ -732,8 +769,13 @@ export class FindAndReplaceFormView extends View {
 					this._findButtonView.fire( 'execute' );
 				}
 				stopPropagationAndPreventDefault( event );
-			} else if ( target === this._replaceInputView.fieldView.element && !this.isDirty ) {
-				this._replaceButtonView.fire( 'execute' );
+			} else if ( target === this._replaceInputView.fieldView.element ) {
+				if ( !this._textToFind ) {
+					// Show the same error as "Find" does, instead of ignoring the key.
+					this._findButtonView.fire( 'execute' );
+				} else if ( this._replaceButtonView.isEnabled ) {
+					this._replaceButtonView.fire( 'execute' );
+				}
 				stopPropagationAndPreventDefault( event );
 			}
 		} );
@@ -795,6 +837,22 @@ export class FindAndReplaceFormView extends View {
 }
 
 /**
+ * The feedback message displayed in the find and replace form, see {@link ~FindAndReplaceFormView#_status}.
+ */
+type FindAndReplaceFormStatus = {
+
+	/**
+	 * The field the message is about. The message is displayed under it.
+	 */
+	field: 'find' | 'replace';
+
+	/**
+	 * The text of the message.
+	 */
+	text: string;
+};
+
+/**
  * Fired when the find next button is triggered.
  *
  * @eventName ~FindAndReplaceFormView#findNext
@@ -839,7 +897,7 @@ export type ReplaceEvent = {
 	args: [ data: ReplaceEventData ];
 };
 
-export type ReplaceEventData = FindEventBaseData & {
+export type ReplaceEventData = FindEventBaseData & FindAttributes & {
 	replaceText: string;
 };
 

@@ -30,8 +30,12 @@ const translations: Translations = {
 			'Replace with…': 'Vervangen door',
 			// An error text displayed when user attempted to find an empty text.
 			'Text to find must not be empty.': 'Dit veld mag niet leeg zijn',
-			// A message displayed next to the replace field when disabled but user tries to use it.
-			'Tip: Find some text first in order to replace it.': 'Tip: zoek eerst de tekst om hem te vervangen',
+			// Status message when a find and replace search returns no matches.
+			'No matches found.': 'Geen overeenkomsten gevonden.',
+			// Status message when Replace or Replace all finds matches but cannot replace any of them, for example, because they are in a read-only part of the document.
+			'No matches replaced.': 'Geen overeenkomsten vervangen.',
+			// Status message reporting how many matches Replace all replaced. %0 is the number of replaced matches. The singular and plural forms are translated separately. Example: 'Replaced 1 match.', 'Replaced 5 matches.'
+			'Replaced %0 match.': [ '%0 overeenkomst vervangen.', '%0 overeenkomsten vervangen.' ],
 			// The label and the tooltip of the options dropdown button in the find and replace form.
 			'Advanced options': 'Geavanceerde opties',
 			// Keystroke description for assistive technologies: keystroke for opening the find and replace UI.

@@ -32,6 +32,18 @@ MultiRootEditor
 	.then( editor => {
 		document.querySelector( '#toolbar' )!.appendChild( editor.ui.view.toolbar.element! );
 		window.editor = editor;
+
+		let isHeaderLocked = false;
+
+		document.querySelector( '#header-lock-toggle' )!.addEventListener( 'click', () => {
+			if ( isHeaderLocked ) {
+				editor.enableRoot( 'header', 'manual-test' );
+			} else {
+				editor.disableRoot( 'header', 'manual-test' );
+			}
+
+			isHeaderLocked = !isHeaderLocked;
+		} );
 	} )
 	.catch( err => {
 		console.error( err.stack );

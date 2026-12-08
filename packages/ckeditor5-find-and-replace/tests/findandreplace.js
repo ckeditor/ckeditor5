@@ -6,6 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
+import { MultiRootEditor } from '@ckeditor/ckeditor5-editor-multi-root';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { Essentials } from '@ckeditor/ckeditor5-essentials';
 import { BoldEditing } from '@ckeditor/ckeditor5-basic-styles';
@@ -198,8 +199,8 @@ describe( 'FindAndReplace', () => {
 
 					expect( findAndReplaceUI.formView._findInputView.fieldView.value ).toBe( 'cake' );
 					expect( findAndReplaceUI.formView._findButtonView.isEnabled, 'findButtonView' ).toBe( true );
-					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( false );
-					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( false );
+					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( true );
+					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( true );
 				} );
 
 				it( 'has a proper state when no results were found', () => {
@@ -213,11 +214,11 @@ describe( 'FindAndReplace', () => {
 
 					expect( findAndReplaceUI.formView._findNextButtonView.isEnabled, 'findNextButtonView' ).toBe( false );
 					expect( findAndReplaceUI.formView._findPrevButtonView.isEnabled, 'findPrevButtonView' ).toBe( false );
-					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( false );
-					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( false );
+					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( true );
+					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( true );
 				} );
 
-				it( 'shows counter with 0 of 0 when no results were found', () => {
+				it( 'reports no matches under the find field instead of the counter when no results were found', () => {
 					// (https://github.com/ckeditor/ckeditor5/issues/10014).
 					newEditor.setData( LONG_TEXT );
 
@@ -227,8 +228,8 @@ describe( 'FindAndReplace', () => {
 
 					const domMatchCounter = findAndReplaceUI.formView.element.querySelector( '.ck-results-counter' );
 
-					expect( domMatchCounter.classList.contains( 'ck-hidden' ), 'counter visibility' ).toBe( false );
-					expect( domMatchCounter.innerText ).toBe( '0 of 0' );
+					expect( domMatchCounter.classList.contains( 'ck-hidden' ), 'counter visibility' ).toBe( true );
+					expect( findAndReplaceUI.formView._findInputView.infoText ).toBe( 'No matches found.' );
 				} );
 
 				it( 'has a proper state when a single result was found', () => {
@@ -310,8 +311,8 @@ describe( 'FindAndReplace', () => {
 
 					expect( findAndReplaceUI.formView._findInputView.fieldView.value ).toBe( 'cake' );
 					expect( findAndReplaceUI.formView._findButtonView.isEnabled, 'findButtonView' ).toBe( true );
-					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( false );
-					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( false );
+					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( true );
+					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( true );
 				} );
 
 				it( 'has a proper state when no results were found', () => {
@@ -325,11 +326,11 @@ describe( 'FindAndReplace', () => {
 
 					expect( findAndReplaceUI.formView._findNextButtonView.isEnabled, 'findNextButtonView' ).toBe( false );
 					expect( findAndReplaceUI.formView._findPrevButtonView.isEnabled, 'findPrevButtonView' ).toBe( false );
-					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( false );
-					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( false );
+					expect( findAndReplaceUI.formView._replaceAllButtonView.isEnabled, 'replaceAllButtonView' ).toBe( true );
+					expect( findAndReplaceUI.formView._replaceButtonView.isEnabled, 'replaceButtonView' ).toBe( true );
 				} );
 
-				it( 'shows counter with 0 of 0 when no results were found', async () => {
+				it( 'reports no matches under the find field instead of the counter when no results were found', async () => {
 					// (https://github.com/ckeditor/ckeditor5/issues/10014).
 					editor.setData( LONG_TEXT );
 
@@ -342,8 +343,8 @@ describe( 'FindAndReplace', () => {
 
 					const domMatchCounter = findAndReplaceUI.formView.element.querySelector( '.ck-results-counter' );
 
-					expect( domMatchCounter.classList.contains( 'ck-hidden' ), 'counter visibility' ).toBe( false );
-					expect( domMatchCounter.innerText ).toBe( '0 of 0' );
+					expect( domMatchCounter.classList.contains( 'ck-hidden' ), 'counter visibility' ).toBe( true );
+					expect( findAndReplaceUI.formView._findInputView.infoText ).toBe( 'No matches found.' );
 				} );
 
 				it( 'has a proper state when a single result was found', () => {
@@ -420,8 +421,16 @@ describe( 'FindAndReplace', () => {
 		} );
 
 		describe( 'replace', () => {
-			it( 'works with in with the typical use case', () => {
+			it( 'requires a highlighted match before replacing', () => {
 				editor.setData( TWO_FOO_BAR_PARAGRAPHS );
+
+				findAndReplaceUI.fire( 'replace', {
+					searchText: 'bar',
+					replaceText: 'new'
+				} );
+
+				expect( editor.getData() ).toBe( TWO_FOO_BAR_PARAGRAPHS );
+				expect( findAndReplaceEditing.state.highlightedOffset ).toBe( 1 );
 
 				findAndReplaceUI.fire( 'replace', {
 					searchText: 'bar',
@@ -482,22 +491,39 @@ describe( 'FindAndReplace', () => {
 				);
 			} );
 
-			it( 'skips extra search if same search has already been performed', () => {
-				editor.setData( TWO_FOO_BAR_PARAGRAPHS );
+			it( 'reuses the results of the active search, so it does not replace the text inserted by "Replace" again', () => {
+				editor.setData( '<p>cat cat cat</p>' );
+
+				const data = { searchText: 'cat', replaceText: 'cats' };
+
+				// The first "Replace" highlights a match and the second one replaces it.
+				findAndReplaceUI.fire( 'replace', data );
+				findAndReplaceUI.fire( 'replace', data );
+				findAndReplaceUI.fire( 'replaceAll', data );
+
+				expect( editor.getData() ).toBe( '<p>cats cats cats</p>' );
+			} );
+
+			it( 'searches again with the options of the event after the search was reset', () => {
+				editor.setData( '<p>Cat cat catapult cat</p>' );
 
 				findAndReplaceUI.fire( 'findNext', {
-					searchText: 'baz'
+					searchText: 'cat',
+					matchCase: false,
+					wholeWords: false
 				} );
+
+				// The form resets the search when the user changes the options.
+				findAndReplaceUI.fire( 'searchReseted' );
 
 				findAndReplaceUI.fire( 'replaceAll', {
-					searchText: 'baz',
-					replaceText: 'new'
+					searchText: 'cat',
+					replaceText: 'dog',
+					matchCase: true,
+					wholeWords: true
 				} );
 
-				expect( editor.getData() ).toBe(
-					'<p>Foo bar new</p>' +
-					'<p>Foo bar new</p>'
-				);
+				expect( editor.getData() ).toBe( '<p>Cat dog catapult dog</p>' );
 			} );
 		} );
 
@@ -827,4 +853,128 @@ describe( 'FindAndReplace', () => {
 			window.setTimeout( res, time );
 		} );
 	}
+} );
+
+describe( 'FindAndReplace with locked roots', () => {
+	let editor, editorElement, form;
+
+	beforeEach( async () => {
+		editor = await MultiRootEditor.create( {
+			plugins: [ Essentials, Paragraph, FindAndReplace ],
+			toolbar: [ 'findAndReplace' ],
+			roots: {
+				header: { initialData: '<p>cat</p>' },
+				content: { initialData: '<p>cat cat</p>' }
+			}
+		} );
+
+		editorElement = document.createElement( 'div' );
+		document.body.appendChild( editorElement );
+
+		editorElement.append(
+			editor.ui.view.toolbar.element,
+			editor.createEditable( editor.model.document.getRoot( 'header' ) ),
+			editor.createEditable( editor.model.document.getRoot( 'content' ) )
+		);
+		editor.disableRoot( 'header', 'test' );
+
+		editor.ui.view.toolbar.items.find( item => item.label === 'Find and replace' ).element.click();
+
+		form = editor.plugins.get( FindAndReplaceUI ).formView;
+		form._findInputView.fieldView.value = 'cat';
+		form._replaceInputView.fieldView.value = 'dog';
+	} );
+
+	afterEach( async () => {
+		await editor.destroy();
+		editorElement.remove();
+	} );
+
+	it( 'counts only editable matches and reports when all remaining matches are locked', () => {
+		form._replaceAllButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'content' } ) ).toBe( '<p>dog dog</p>' );
+		expect( editor.getData( { rootName: 'header' } ) ).toBe( '<p>cat</p>' );
+		expect( form._replaceInputView.infoText ).toBe( 'Replaced 2 matches.' );
+
+		form._replaceAllButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'header' } ) ).toBe( '<p>cat</p>' );
+		expect( form._replaceInputView.infoText ).toBe( 'No matches replaced.' );
+	} );
+
+	it( 'skips locked matches when highlighting a match to replace', () => {
+		const state = editor.plugins.get( FindAndReplaceEditing ).state;
+
+		form._replaceButtonView.element.click();
+
+		expect( state.highlightedResult.marker.getRange().root.rootName ).toBe( 'content' );
+		expect( state.highlightedOffset ).toBe( 2 );
+
+		form._replaceButtonView.element.click();
+		form._replaceButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'content' } ) ).toBe( '<p>dog dog</p>' );
+		expect( form._replaceInputView.infoText ).toBe( null );
+	} );
+
+	it( 'does not leave a locked match highlighted after replacing the last editable one', () => {
+		const state = editor.plugins.get( FindAndReplaceEditing ).state;
+
+		form._replaceButtonView.element.click();
+		form._replaceButtonView.element.click();
+		form._replaceButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'content' } ) ).toBe( '<p>dog dog</p>' );
+		expect( state.highlightedResult ).toBe( null );
+
+		form._replaceButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'header' } ) ).toBe( '<p>cat</p>' );
+		expect( form._replaceInputView.infoText ).toBe( 'No matches replaced.' );
+	} );
+
+	it( 'moves from a highlighted locked match to the next editable one without replacing anything', () => {
+		const state = editor.plugins.get( FindAndReplaceEditing ).state;
+
+		// "Find" highlights the first match, which is in the locked root.
+		form._findButtonView.element.click();
+
+		expect( state.highlightedResult.marker.getRange().root.rootName ).toBe( 'header' );
+
+		form._replaceButtonView.element.click();
+
+		expect( state.highlightedResult.marker.getRange().root.rootName ).toBe( 'content' );
+		expect( editor.getData( { rootName: 'content' } ) ).toBe( '<p>cat cat</p>' );
+		expect( form._replaceInputView.infoText ).toBe( null );
+
+		form._replaceButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'content' } ) ).toBe( '<p>dog cat</p>' );
+	} );
+
+	it( 'reports right away when the first "Replace" finds only locked matches', () => {
+		form._replaceAllButtonView.element.click();
+
+		// Typing in the find field invalidates the search, so the next "Replace" searches again.
+		form._findInputView.fieldView.fire( 'input' );
+		form._replaceButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'header' } ) ).toBe( '<p>cat</p>' );
+		expect( form._replaceInputView.infoText ).toBe( 'No matches replaced.' );
+		expect( editor.plugins.get( FindAndReplaceEditing ).state.highlightedResult ).toBe( null );
+	} );
+
+	it( 'reports when the highlighted match and all other matches are locked', () => {
+		form._replaceAllButtonView.element.click();
+		form._findButtonView.element.click();
+
+		expect( editor.plugins.get( FindAndReplaceEditing ).state.highlightedResult ).not.toBe( null );
+
+		form._replaceButtonView.element.click();
+
+		expect( editor.getData( { rootName: 'header' } ) ).toBe( '<p>cat</p>' );
+		expect( form._replaceInputView.infoText ).toBe( 'No matches replaced.' );
+		expect( editor.plugins.get( FindAndReplaceEditing ).state.highlightedResult ).toBe( null );
+	} );
 } );

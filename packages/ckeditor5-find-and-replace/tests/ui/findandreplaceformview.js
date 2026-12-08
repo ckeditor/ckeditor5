@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { View, LabeledFieldView, ButtonView, ViewCollection, FocusCycler, CollapsibleView, SwitchButtonView } from '@ckeditor/ckeditor5-ui';
 
-import { KeystrokeHandler, FocusTracker, keyCodes } from '@ckeditor/ckeditor5-utils';
+import { KeystrokeHandler, FocusTracker, Locale, keyCodes } from '@ckeditor/ckeditor5-utils';
 
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
@@ -63,8 +63,76 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( view._wholeWordsOnly ).toBe( false );
 			} );
 
-			it( 'should set #_searchResultsFound', () => {
-				expect( view._searchResultsFound ).toBe( false );
+			it( 'should set #_status', () => {
+				expect( view._status ).toBe( null );
+			} );
+		} );
+
+		describe( '#_status', () => {
+			it( 'should display the message under the find field', () => {
+				view._status = { field: 'find', text: 'foo' };
+
+				expect( view._findInputView.infoText ).toBe( 'foo' );
+				expect( view._replaceInputView.infoText ).toBe( null );
+			} );
+
+			it( 'should display the message under the replace field', () => {
+				view._status = { field: 'replace', text: 'foo' };
+
+				expect( view._findInputView.infoText ).toBe( null );
+				expect( view._replaceInputView.infoText ).toBe( 'foo' );
+			} );
+
+			it( 'should move the message to the field of the new status', () => {
+				view._status = { field: 'replace', text: 'foo' };
+				view._status = { field: 'find', text: 'bar' };
+
+				expect( view._findInputView.infoText ).toBe( 'bar' );
+				expect( view._replaceInputView.infoText ).toBe( null );
+			} );
+
+			it( 'should remove the message from both fields when set to `null`', () => {
+				view._status = { field: 'find', text: 'foo' };
+				view._status = null;
+
+				expect( view._findInputView.infoText ).toBe( null );
+				expect( view._replaceInputView.infoText ).toBe( null );
+			} );
+
+			it( 'should be set by #showNoMatchesFound()', () => {
+				view.showNoMatchesFound();
+
+				expect( view._status ).toEqual( { field: 'find', text: 'No matches found.' } );
+			} );
+
+			it( 'should be set by #showReplaceResult()', () => {
+				// The plural form needs a real `t()`.
+				const localizedView = new FindAndReplaceFormView( new Locale() );
+
+				localizedView.showReplaceResult( { replacedCount: 1, hadMatches: true } );
+				expect( localizedView._status ).toEqual( { field: 'replace', text: 'Replaced 1 match.' } );
+
+				localizedView.showReplaceResult( { replacedCount: 2, hadMatches: true } );
+				expect( localizedView._status ).toEqual( { field: 'replace', text: 'Replaced 2 matches.' } );
+
+				localizedView.showReplaceResult( { replacedCount: 0, hadMatches: true } );
+				expect( localizedView._status ).toEqual( { field: 'replace', text: 'No matches replaced.' } );
+
+				localizedView.showReplaceResult( { replacedCount: 0, hadMatches: false } );
+				expect( localizedView._status ).toEqual( { field: 'find', text: 'No matches found.' } );
+
+				localizedView.destroy();
+			} );
+
+			it( 'should fire the change event when the same message is displayed again', () => {
+				const spy = vi.fn();
+
+				view.on( 'change:_status', spy );
+
+				view.showNoMatchesFound();
+				view.showNoMatchesFound();
+
+				expect( spy ).toHaveBeenCalledTimes( 2 );
 			} );
 		} );
 
@@ -568,13 +636,17 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( spy.mock.calls ).toEqual( [ [ 'execute' ] ] );
 			} );
 
-			it( 'handles "enter" when pressed in the replace input and performs a replacement', () => {
+			it( 'handles "enter" in the replace input even before the first search', () => {
 				const keyEvtData = {
 					keyCode: keyCodes.enter,
 					preventDefault: vi.fn(),
 					stopPropagation: vi.fn(),
 					target: view._replaceInputView.fieldView.element
 				};
+
+				view.isDirty = true;
+				view._areCommandsEnabled = { replace: true };
+				view._findInputView.fieldView.value = 'cake';
 
 				const spy = vi.spyOn( view._replaceButtonView, 'fire' );
 
@@ -601,18 +673,42 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( spy ).not.toHaveBeenCalled();
 			} );
 
-			it( 'skips command execution on "enter" when search phrase input is dirty', () => {
+			it( 'skips replacement and shows the error of the find input on "enter" when the find input is empty', () => {
 				const keyEvtData = {
 					keyCode: keyCodes.enter,
+					preventDefault: vi.fn(),
+					stopPropagation: vi.fn(),
 					target: view._replaceInputView.fieldView.element
 				};
 
+				view._areCommandsEnabled = { replace: true };
+
 				const spy = vi.spyOn( view._replaceButtonView, 'fire' );
 
-				view.isDirty = true;
 				view._keystrokes.press( keyEvtData );
 
 				expect( spy ).not.toHaveBeenCalled();
+				expect( view._findInputView.errorText ).toBe( 'Text to find must not be empty.' );
+				expect( keyEvtData.preventDefault ).toHaveBeenCalledTimes( 1 );
+			} );
+
+			it( 'skips replacement on "enter" when the replace button is disabled', () => {
+				const keyEvtData = {
+					keyCode: keyCodes.enter,
+					preventDefault: vi.fn(),
+					stopPropagation: vi.fn(),
+					target: view._replaceInputView.fieldView.element
+				};
+
+				view._areCommandsEnabled = { replace: false };
+				view._findInputView.fieldView.value = 'cake';
+
+				const spy = vi.spyOn( view._replaceButtonView, 'fire' );
+
+				view._keystrokes.press( keyEvtData );
+
+				expect( spy ).not.toHaveBeenCalled();
+				expect( view._findInputView.errorText ).toBe( null );
 			} );
 
 			it( 'ignores "shift+enter" when pressed somewhere else', () => {
@@ -673,11 +769,14 @@ describe( 'FindAndReplaceFormView', () => {
 	describe( 'reset()', () => {
 		it( 'should reset the form', () => {
 			view._findInputView.errorText = 'foo';
+			view._status = { field: 'replace', text: 'bar' };
 			view.isDirty = false;
 
 			view.reset();
 
 			expect( view._findInputView.errorText ).toBeNull();
+			expect( view._status ).toBe( null );
+			expect( view._replaceInputView.infoText ).toBe( null );
 			expect( view.isDirty ).toBe( true );
 		} );
 	} );
@@ -784,9 +883,9 @@ describe( 'FindAndReplaceFormView', () => {
 			} );
 
 			describe( 'replace', () => {
-				it( 'should set the replace input empty and disabled', () => {
+				it( 'should set the replace input empty and enabled', () => {
 					expect( replaceInput.fieldView.element.value ).toBe( '' );
-					expect( replaceInput.isEnabled ).toBe( false );
+					expect( replaceInput.isEnabled ).toBe( true );
 				} );
 
 				it( 'should set the replace button disabled', () => {
@@ -902,7 +1001,7 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( replaceAllButton.isEnabled ).toBe( true );
 			} );
 
-			it( 'hitting "Find" with no results should keep the replace UI disabled', () => {
+			it( 'hitting "Find" with no results should show a message and keep the replace UI enabled', () => {
 				editor.setData( '<p>AAA</p>' );
 				toggleDialog();
 
@@ -910,9 +1009,13 @@ describe( 'FindAndReplaceFormView', () => {
 
 				findButton.fire( 'execute' );
 
-				expect( replaceInput.isEnabled ).toBe( false );
-				expect( replaceButton.isEnabled ).toBe( false );
-				expect( replaceAllButton.isEnabled ).toBe( false );
+				expect( replaceInput.isEnabled ).toBe( true );
+				expect( replaceButton.isEnabled ).toBe( true );
+				expect( replaceAllButton.isEnabled ).toBe( true );
+
+				expect( findInput.infoText ).toBe( 'No matches found.' );
+				expect( replaceInput.infoText ).toBe( null );
+				expect( matchCounterElement.classList.contains( 'ck-hidden' ) ).toBe( true );
 			} );
 
 			it( 'hitting "Find" when navigating forward should reset the search', () => {
@@ -941,11 +1044,15 @@ describe( 'FindAndReplaceFormView', () => {
 				editor.setData( 'CupCake' );
 				expect( matchCounterElement.textContent ).toBe( '1 of 1' );
 
-				// The highlighted result is replaced, so nothing is highlighted and there is nothing to replace.
+				// The highlighted result is replaced, so nothing is highlighted. "Replace" stays enabled and highlights a match first.
 				editor.setData( 'CupCake CupCake' );
 				expect( matchCounterElement.textContent ).toBe( '0 of 2' );
-				expect( replaceButton.isEnabled ).toBe( false );
+				expect( replaceButton.isEnabled ).toBe( true );
 				expect( replaceAllButton.isEnabled ).toBe( true );
+
+				replaceButton.fire( 'execute' );
+				expect( matchCounterElement.textContent ).toBe( '1 of 2' );
+				expect( editor.getData() ).toBe( '<p>CupCake CupCake</p>' );
 
 				editor.setData( '' );
 				expect( matchCounterElement.textContent ).toBe( '0 of 0' );
@@ -1156,9 +1263,237 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( matchCounterElement.textContent ).toBe( '1 of 9' );
 				expect( findInput.fieldView.element.style.paddingRight ).toMatch( /^calc/ );
 			} );
+
+			it( 'should remove the right padding of the find input when a message replaces the counter', () => {
+				editor.setData( '<p>AAA</p>' );
+
+				findInput.fieldView.value = 'A';
+				replaceInput.fieldView.value = 'B';
+				findButton.fire( 'execute' );
+
+				expect( findInput.fieldView.element.style.paddingRight ).toMatch( /^calc/ );
+
+				replaceAllButton.fire( 'execute' );
+
+				expect( matchCounterElement.classList.contains( 'ck-hidden' ) ).toBe( true );
+				expect( findInput.fieldView.element.style.paddingRight ).toBe( '' );
+			} );
 		} );
 
 		describe( 'using the replace UI', () => {
+			it( 'allows entering replacement text before searching and highlights before replacing', () => {
+				editor.setData( '<p>Cat cat catapult cat</p>' );
+
+				expect( replaceInput.fieldView.element.readOnly ).toBe( false );
+
+				replaceInput.fieldView.value = 'dog';
+				findInput.fieldView.value = 'cat';
+				view._matchCaseSwitchView.fire( 'execute' );
+				view._wholeWordsOnlySwitchView.fire( 'execute' );
+
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>Cat cat catapult cat</p>' );
+				expect( matchCounterElement.textContent ).toBe( '1 of 2' );
+
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>Cat dog catapult cat</p>' );
+				expect( matchCounterElement.textContent ).toBe( '1 of 1' );
+			} );
+
+			it( 'replaces all matches using the current options in one undo step and reports the count', () => {
+				const originalData = '<p>Cat cat catapult cat</p>';
+
+				editor.setData( originalData );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+				findButton.element.click();
+				view._matchCaseSwitchView.fire( 'execute' );
+				view._wholeWordsOnlySwitchView.fire( 'execute' );
+
+				replaceAllButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>Cat dog catapult dog</p>' );
+				expect( replaceInput.infoText ).toBe( 'Replaced 2 matches.' );
+				expect( findInput.infoText ).toBe( null );
+				expect( matchCounterElement.classList.contains( 'ck-hidden' ) ).toBe( true );
+
+				editor.execute( 'undo' );
+
+				expect( editor.getData() ).toBe( originalData );
+			} );
+
+			it( 'highlights a match when results exist but none is highlighted', () => {
+				editor.setData( '<p>cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+				findButton.element.click();
+				editor.plugins.get( 'FindAndReplaceEditing' ).state.highlightedResult = null;
+
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cat</p>' );
+				expect( matchCounterElement.textContent ).toBe( '1 of 1' );
+			} );
+
+			it( 'highlights the first match when the user edited the highlighted match, like the "Find next" button', () => {
+				editor.setData( '<p>cat cat</p><p>cat cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+				findButton.element.click();
+				findNextButton.fire( 'execute' );
+				findNextButton.fire( 'execute' );
+
+				expect( matchCounterElement.textContent ).toBe( '3 of 4' );
+
+				typeInsideMatch( 1, 0 );
+
+				expect( matchCounterElement.textContent ).toBe( '0 of 3' );
+
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cat cat</p><p>cXat cat</p>' );
+				expect( matchCounterElement.textContent ).toBe( '1 of 3' );
+			} );
+
+			it( 'searches again and only highlights a match when "Replace" is clicked after all matches were replaced', () => {
+				editor.setData( '<p>cat cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'cats';
+
+				// The first click highlights a match, and the next two replace both matches.
+				replaceButton.element.click();
+				replaceButton.element.click();
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cats cats</p>' );
+				expect( matchCounterElement.textContent ).toBe( '0 of 0' );
+
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cats cats</p>' );
+				expect( matchCounterElement.textContent ).toBe( '1 of 2' );
+				expect( findInput.infoText ).toBe( null );
+			} );
+
+			it( 'searches again when "Replace all" is clicked after all matches were replaced', () => {
+				editor.setData( '<p>cake cake</p>' );
+				findInput.fieldView.value = 'cake';
+				replaceInput.fieldView.value = 'cakes';
+
+				replaceAllButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cakes cakes</p>' );
+				expect( matchCounterElement.textContent ).toBe( '0 of 0' );
+
+				// Like "Find", it finds "cake" inside "cakes" instead of reporting that nothing was found.
+				replaceAllButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cakess cakess</p>' );
+				expect( replaceInput.infoText ).toBe( 'Replaced 2 matches.' );
+				expect( findInput.infoText ).toBe( null );
+			} );
+
+			it( 'reports that nothing was found when "Replace all" is clicked again and the search text is not in the content', () => {
+				editor.setData( '<p>cat cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+
+				replaceAllButton.element.click();
+				replaceAllButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>dog dog</p>' );
+				expect( findInput.infoText ).toBe( 'No matches found.' );
+			} );
+
+			// Types "X" after the first letter of the match that starts at the offset, and leaves the selection after it.
+			function typeInsideMatch( paragraphIndex, matchOffset ) {
+				editor.model.change( writer => {
+					const position = writer.createPositionAt( editor.model.document.getRoot().getChild( paragraphIndex ), matchOffset + 1 );
+
+					writer.insertText( 'X', position );
+					writer.setSelection( position.getShiftedBy( 1 ) );
+				} );
+			}
+
+			it( 'reports when Replace all finds nothing and clears the message when the search changes', () => {
+				editor.setData( '<p>cat</p>' );
+				findInput.fieldView.value = 'dog';
+
+				replaceAllButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>cat</p>' );
+				expect( findInput.infoText ).toBe( 'No matches found.' );
+
+				findInput.fieldView.element.value = 'cat';
+				findInput.fieldView.element.dispatchEvent( new Event( 'input' ) );
+
+				expect( findInput.infoText ).toBe( null );
+				expect( view._status ).toBe( null );
+			} );
+
+			it( 'clears the message when the replacement text changes', () => {
+				editor.setData( '<p>cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+
+				replaceAllButton.element.click();
+
+				expect( replaceInput.infoText ).toBe( 'Replaced 1 match.' );
+
+				replaceInput.fieldView.element.value = 'bird';
+				replaceInput.fieldView.element.dispatchEvent( new Event( 'input' ) );
+
+				expect( replaceInput.infoText ).toBe( null );
+			} );
+
+			it( 'clears the message under the other field when a new message is displayed', () => {
+				editor.setData( '<p>cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+
+				replaceAllButton.element.click();
+				view.showNoMatchesFound();
+
+				expect( findInput.infoText ).toBe( 'No matches found.' );
+				expect( replaceInput.infoText ).toBe( null );
+			} );
+
+			it( 'announces every message to screen readers, also when it repeats', () => {
+				const announceSpy = vi.spyOn( editor.ui.ariaLiveAnnouncer, 'announce' );
+
+				editor.setData( '<p>cat</p>' );
+				findInput.fieldView.value = 'dog';
+
+				findButton.element.click();
+				findButton.element.click();
+
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'bird';
+				replaceAllButton.element.click();
+
+				expect( announceSpy.mock.calls ).toEqual( [
+					[ 'No matches found.' ],
+					[ 'No matches found.' ],
+					[ 'Replaced 1 match.' ]
+				] );
+			} );
+
+			it( 'shows "0 of 0" without a message after replacing the last match with "Replace"', () => {
+				editor.setData( '<p>cat</p>' );
+				findInput.fieldView.value = 'cat';
+				replaceInput.fieldView.value = 'dog';
+
+				replaceButton.element.click();
+				replaceButton.element.click();
+
+				expect( editor.getData() ).toBe( '<p>dog</p>' );
+				expect( matchCounterElement.textContent ).toBe( '0 of 0' );
+				expect( matchCounterElement.classList.contains( 'ck-hidden' ) ).toBe( false );
+				expect( replaceInput.infoText ).toBe( null );
+			} );
+
 			it( 'should bind "replace" button #isEnabled to the "replace" command', () => {
 				editor.setData( '<p>AAA</p>' );
 				toggleDialog();
@@ -1191,37 +1526,34 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( replaceAllButton.isEnabled ).toBe( true );
 			} );
 
-			it( 'should bind replace input #isEnabled to the "replace" command', () => {
-				editor.setData( '<p>AAA</p>' );
-				toggleDialog();
+			it( 'allows entering replacement text while either replacement command is enabled', () => {
+				const replaceCommand = editor.commands.get( 'replace' );
+				const replaceAllCommand = editor.commands.get( 'replaceAll' );
 
-				findInput.fieldView.value = 'A';
-				findButton.fire( 'execute' );
+				replaceCommand.forceDisabled( 'test' );
+				expect( replaceInput.isEnabled ).toBe( true );
 
-				const command = editor.commands.get( 'replace' );
-
-				command.isEnabled = false;
+				replaceAllCommand.forceDisabled( 'test' );
 				expect( replaceInput.isEnabled ).toBe( false );
 
-				command.isEnabled = true;
+				replaceCommand.clearForceDisabled( 'test' );
 				expect( replaceInput.isEnabled ).toBe( true );
 			} );
 
-			it( 'should display a tip when the replace field is disabled but not focused', () => {
-				toggleDialog();
+			it( 'disables replacement controls while the editor is read-only', () => {
+				findInput.fieldView.value = 'A';
 
-				expect( replaceInput.isEnabled ).toBe( false );
-				expect( replaceInput.infoText ).toBe( '' );
-			} );
+				editor.enableReadOnlyMode( 'test' );
 
-			it( 'should display a tip when the replace field is disabled and focused', () => {
-				toggleDialog();
+				expect( replaceInput.fieldView.element.readOnly ).toBe( true );
+				expect( replaceButton.isEnabled ).toBe( false );
+				expect( replaceAllButton.isEnabled ).toBe( false );
 
-				// Note: replaceInput.focus() will not work if the browser window is not focused.
-				replaceInput.isFocused = true;
+				editor.disableReadOnlyMode( 'test' );
 
-				expect( replaceInput.isEnabled ).toBe( false );
-				expect( replaceInput.infoText ).toMatch( /^Tip: Find some text/ );
+				expect( replaceInput.fieldView.element.readOnly ).toBe( false );
+				expect( replaceButton.isEnabled ).toBe( true );
+				expect( replaceAllButton.isEnabled ).toBe( true );
 			} );
 
 			it( 'should fire an event when the "replace" button is hit', () => {
@@ -1291,22 +1623,20 @@ describe( 'FindAndReplaceFormView', () => {
 				expect( matchCounterElement.textContent ).toBe( '0 of 0' );
 			} );
 
-			it( 'should focus the find input when "replace all" button is hit', () => {
+			it( 'should not move the focus to the find input when "replace all" button is hit', () => {
+				// The button stays enabled after replacing, so the focus can stay on it. Moving it to the find input
+				// would make screen readers read the message under that field once more.
 				editor.setData( '<p>AAA</p>' );
 
 				findInput.fieldView.value = 'A';
 				findButton.fire( 'execute' );
 				findNextButton.fire( 'execute' );
+				replaceAllButton.focus();
 
-				const spy = vi.spyOn( findInput, 'focus' );
-
-				// Make sure the input is not focused. Otherwise it won't be focused again
-				// and the test will fail.
-				view._focusTracker.isFocused = false;
-				view._focusTracker.focusedElement = undefined;
 				replaceAllButton.fire( 'execute' );
 
-				expect( spy ).toHaveBeenCalledTimes( 1 );
+				expect( replaceAllButton.isEnabled ).toBe( true );
+				expect( document.activeElement ).toBe( replaceAllButton.element );
 			} );
 
 			it( 'replace items and using undo should set proper hits counter value', () => {

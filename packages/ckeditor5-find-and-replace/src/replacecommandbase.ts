@@ -42,23 +42,24 @@ export abstract class FindReplaceCommandBase extends Command {
 	 * Replace a given find result by a string or a callback.
 	 *
 	 * @param result A single result from the find command.
+	 * @returns `true` if the match was replaced, `false` if it was skipped, for example, because it is not editable.
 	 */
-	protected _replace( replacementText: string, result: FindResultType ): void {
+	protected _replace( replacementText: string, result: FindResultType ): boolean {
 		const { model } = this.editor;
 
 		const range = result.marker!.getRange();
 
 		// Don't replace a result that is in non-editable place.
 		if ( !model.canEditAt( range ) ) {
-			return;
+			return false;
 		}
 
-		model.change( writer => {
+		return model.change( writer => {
 			// Don't replace a result (marker) that found its way into the $graveyard (e.g. removed by collaborators).
 			if ( range.root.rootName === '$graveyard' ) {
 				this._state.results.remove( result );
 
-				return;
+				return false;
 			}
 
 			let textAttributes = {};
@@ -75,6 +76,8 @@ export abstract class FindReplaceCommandBase extends Command {
 			if ( this._state.results.has( result ) ) {
 				this._state.results.remove( result );
 			}
+
+			return true;
 		} );
 	}
 }

@@ -369,6 +369,78 @@ describe( 'ReplaceCommand', () => {
 				expect( _getModelData( model, { withoutSelection: true } ) ).toBe( '<paragraph>HelloHelloWorld Hello</paragraph>' );
 			} );
 
+			it( 'should not add results found in the replacement text when replacing inside another change block', () => {
+				_setModelData( model, '<paragraph>HelloWorld Hello[]</paragraph>' );
+
+				findAndReplaceEditing.find( 'Hello' );
+
+				// The search re-runs only at the end of this block, after the command finished.
+				model.change( () => {
+					editor.execute( 'replace', 'HelloHello', state.highlightedResult );
+				} );
+
+				expect( getResultPaths() ).toEqual( [ '0,16' ] );
+			} );
+
+			it( 'should keep the matches added after a replacement that did not change anything', () => {
+				_setModelData( model, '<paragraph>Hello[]</paragraph>' );
+
+				findAndReplaceEditing.find( 'Hello' );
+
+				model.document.isReadOnly = true;
+				editor.execute( 'replace', 'HelloHello', state.highlightedResult );
+				model.document.isReadOnly = false;
+
+				model.change( writer => {
+					writer.insertText( ' Hello', model.document.getRoot().getChild( 0 ), 'end' );
+				} );
+
+				expect( getResultPaths() ).toEqual( [ '0,0', '0,6' ] );
+			} );
+
+			it( 'should stop watching the results when the outer change block throws', () => {
+				_setModelData( model, '<paragraph>Hello[]</paragraph><paragraph>x</paragraph>' );
+
+				findAndReplaceEditing.find( 'Hello' );
+
+				expect( () => {
+					model.change( () => {
+						editor.execute( 'replace', 'Bye', state.highlightedResult );
+
+						throw new Error( 'Unexpected error.' );
+					} );
+				} ).toThrow();
+
+				typeHelloInSecondParagraph();
+
+				expect( getResultPaths() ).toEqual( [ '1,2' ] );
+			} );
+
+			it( 'should stop watching the results when replacing in a listener of another change', () => {
+				_setModelData( model, '<paragraph>Hello[]</paragraph><paragraph>x</paragraph>' );
+
+				findAndReplaceEditing.find( 'Hello' );
+
+				// The replacement is a part of a change block whose `change:data` event is already being fired.
+				model.document.once( 'change:data', () => {
+					editor.execute( 'replace', 'Bye', state.highlightedResult );
+				}, { priority: 'high' } );
+
+				model.change( writer => {
+					writer.insertText( 'y', model.document.getRoot().getChild( 1 ), 0 );
+				} );
+
+				typeHelloInSecondParagraph();
+
+				expect( getResultPaths() ).toEqual( [ '1,3' ] );
+			} );
+
+			function typeHelloInSecondParagraph() {
+				model.change( writer => {
+					writer.insertText( ' Hello', model.document.getRoot().getChild( 1 ), 'end' );
+				} );
+			}
+
 			function getResultPaths() {
 				return sortSearchResultsByMarkerPositions( model, [ ...state.results ] )
 					.map( result => result.marker.getStart().path.join( ',' ) );

@@ -10,8 +10,9 @@
 import { Plugin, type PluginDependenciesOf } from '@ckeditor/ckeditor5-core';
 import { FindAndReplaceUI, type FindResetedEvent } from './findandreplaceui.js';
 import { FindAndReplaceEditing } from './findandreplaceediting.js';
-import type { Marker } from '@ckeditor/ckeditor5-engine';
-import type { FindNextEvent, FindPreviousEvent, ReplaceAllEvent, ReplaceEvent } from './ui/findandreplaceformview.js';
+import { sortSearchResultsByMarkerPositions, type FindAndReplaceState } from './findandreplacestate.js';
+import type { Marker, Model } from '@ckeditor/ckeditor5-engine';
+import type { FindNextEvent, FindPreviousEvent, ReplaceAllEvent, ReplaceEvent, ReplaceEventData } from './ui/findandreplaceformview.js';
 
 export type FindResultType = {
 	id?: string;
@@ -65,7 +66,10 @@ export class FindAndReplace extends Plugin {
 			// Data is contained only for the "find" button.
 			if ( data ) {
 				state.searchText = data.searchText;
-				findAndReplaceEditing.find( data.searchText, data );
+
+				if ( !findAndReplaceEditing.find( data.searchText, data ).length ) {
+					ui.formView?.showNoMatchesFound();
+				}
 			} else {
 				// Find next arrow button press.
 				this.editor.execute( 'findNext' );
@@ -81,26 +85,9 @@ export class FindAndReplace extends Plugin {
 			}
 		} );
 
-		ui.on<ReplaceEvent>( 'replace', ( event, data ) => {
-			if ( state.searchText !== data.searchText ) {
-				findAndReplaceEditing.find( data.searchText );
-			}
+		ui.on<ReplaceEvent>( 'replace', ( event, data ) => this._replace( data ) );
 
-			const highlightedResult = state.highlightedResult;
-
-			if ( highlightedResult ) {
-				this.editor.execute( 'replace', data.replaceText, highlightedResult );
-			}
-		} );
-
-		ui.on<ReplaceAllEvent>( 'replaceAll', ( event, data ) => {
-			// The state hadn't been yet built for this search text.
-			if ( state.searchText !== data.searchText ) {
-				findAndReplaceEditing.find( data.searchText );
-			}
-
-			this.editor.execute( 'replaceAll', data.replaceText, state.results );
-		} );
+		ui.on<ReplaceAllEvent>( 'replaceAll', ( event, data ) => this._replaceAll( data ) );
 
 		// Reset the state when the user invalidated last search results, for instance,
 		// by starting typing another search query or changing options.
@@ -109,4 +96,105 @@ export class FindAndReplace extends Plugin {
 			findAndReplaceEditing.stop();
 		} );
 	}
+
+	/**
+	 * Handles the "Replace" action of the form.
+	 *
+	 * When no match of the given search is highlighted, it only highlights a match, so the user sees the match before
+	 * it changes. It is the first match, like for the "Find next" button. When the highlighted match cannot be edited,
+	 * it only moves the highlight to the next match that can. Otherwise, it replaces the highlighted match and moves
+	 * to the next one.
+	 *
+	 * Like "Replace all", it reuses the results of the active search, so it does not find the text inserted by an earlier
+	 * "Replace" again. When no match of the active search is left, it searches again, like the "Find" button. Then, it
+	 * also finds the search text inside the replacement text, for example, "cat" in "cats", but it only highlights it.
+	 */
+	private _replace( { searchText, replaceText, ...options }: ReplaceEventData ): void {
+		const { model, plugins } = this.editor;
+		const ui = plugins.get( 'FindAndReplaceUI' );
+		const findAndReplaceEditing = plugins.get( 'FindAndReplaceEditing' );
+		const state = findAndReplaceEditing.state!;
+		const { highlightedResult } = state;
+
+		// Changing the search text or the options in the form clears the state, so a new search starts then.
+		if ( !canReuseSearchResults( state, searchText ) ) {
+			if ( !findAndReplaceEditing.find( searchText, options ).length ) {
+				ui.formView?.showNoMatchesFound();
+			} else if ( !highlightEditableResult( model, state ) ) {
+				// Report it right away, so the user does not have to click again to learn that nothing can be replaced.
+				ui.formView?.showReplaceResult( { replacedCount: 0, hadMatches: true } );
+			}
+
+			return;
+		}
+
+		// Nothing is highlighted (for example, the user edited the highlighted match), or the highlighted match cannot
+		// be changed. Highlight a match that can be changed, without replacing anything.
+		if ( !highlightedResult || !canReplaceResult( model, highlightedResult ) ) {
+			if ( !highlightEditableResult( model, state ) ) {
+				ui.formView?.showReplaceResult( { replacedCount: 0, hadMatches: true } );
+			}
+
+			return;
+		}
+
+		this.editor.execute( 'replace', replaceText, highlightedResult );
+		highlightEditableResult( model, state );
+	}
+
+	/**
+	 * Handles the "Replace all" action of the form.
+	 *
+	 * It reuses the results of the active search, so it does not replace the matches in text inserted by an earlier
+	 * "Replace" again. Changing the search text or the options in the form clears the state, so a new search starts then.
+	 * A new search also starts when no match of the active search is left, like for the "Find" button, so the report
+	 * does not say that nothing was found while the search text is still in the content. Then, it reports how many
+	 * matches were replaced.
+	 */
+	private _replaceAll( { searchText, replaceText, ...options }: ReplaceEventData ): void {
+		const { plugins } = this.editor;
+		const findAndReplaceEditing = plugins.get( 'FindAndReplaceEditing' );
+		const state = findAndReplaceEditing.state!;
+		const results = canReuseSearchResults( state, searchText ) ? state.results : findAndReplaceEditing.find( searchText, options );
+		const hadMatches = results.length > 0;
+		const replacedCount = this.editor.execute( 'replaceAll', replaceText, results );
+
+		plugins.get( 'FindAndReplaceUI' ).formView?.showReplaceResult( { replacedCount, hadMatches } );
+	}
+}
+
+/**
+ * Checks whether the form action can reuse the results of the active search: the search text is the same, and some
+ * of its matches are left.
+ */
+function canReuseSearchResults( { searchText, results }: FindAndReplaceState, formSearchText: string ): boolean {
+	return searchText === formSearchText && results.length > 0;
+}
+
+/**
+ * Moves the highlight to the first editable match, starting from the highlighted one and wrapping around
+ * the end of the document. When nothing is highlighted, it starts from the first match.
+ *
+ * When no match can be edited, for example, because all of them are in a read-only root, it removes the highlight,
+ * so a match that the next "Replace" would not change does not look as if it would.
+ *
+ * @returns `false` when no match can be edited.
+ */
+function highlightEditableResult( model: Model, state: FindAndReplaceState ): boolean {
+	const { results, highlightedResult } = state;
+	const sortedResults = sortSearchResultsByMarkerPositions( model, [ ...results ] );
+	const startIndex = highlightedResult ? Math.max( sortedResults.indexOf( highlightedResult ), 0 ) : 0;
+	const editableResult = [ ...sortedResults.slice( startIndex ), ...sortedResults.slice( 0, startIndex ) ]
+		.find( result => canReplaceResult( model, result ) );
+
+	state.highlightedResult = editableResult || null;
+
+	return !!editableResult;
+}
+
+/**
+ * Checks whether the match can be replaced, that is, whether it is in a place that can be edited.
+ */
+function canReplaceResult( model: Model, { marker }: FindResultType ): boolean {
+	return model.canEditAt( marker!.getRange() );
 }

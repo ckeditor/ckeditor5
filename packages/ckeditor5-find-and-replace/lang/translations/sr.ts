@@ -30,8 +30,12 @@ const translations: Translations = {
 			'Replace with…': 'Замени са…',
 			// An error text displayed when user attempted to find an empty text.
 			'Text to find must not be empty.': 'Текст за проналажење не сме бити празан.',
-			// A message displayed next to the replace field when disabled but user tries to use it.
-			'Tip: Find some text first in order to replace it.': 'Савет: Прво пронађите неки текст да бисте га заменили. ',
+			// Status message when a find and replace search returns no matches.
+			'No matches found.': 'Нема пронађених подударања.',
+			// Status message when Replace or Replace all finds matches but cannot replace any of them, for example, because they are in a read-only part of the document.
+			'No matches replaced.': 'Ниједно подударање није замењено.',
+			// Status message reporting how many matches Replace all replaced. %0 is the number of replaced matches. The singular and plural forms are translated separately. Example: 'Replaced 1 match.', 'Replaced 5 matches.'
+			'Replaced %0 match.': [ 'Замењено је %0 подударање.', 'Замењена су %0 подударања.', 'Замењено је %0 подударања.' ],
 			// The label and the tooltip of the options dropdown button in the find and replace form.
 			'Advanced options': 'Napredne opcije',
 			// Keystroke description for assistive technologies: keystroke for opening the find and replace UI.
