@@ -19,7 +19,7 @@ import { _getModelData, _setModelData } from '@ckeditor/ckeditor5-engine';
 import { Bold } from '@ckeditor/ckeditor5-basic-styles';
 import { LinkEditing } from '@ckeditor/ckeditor5-link';
 import { HighlightEditing } from '@ckeditor/ckeditor5-highlight';
-import { GeneralHtmlSupport } from '@ckeditor/ckeditor5-html-support';
+import { GeneralHtmlSupport, HtmlComment } from '@ckeditor/ckeditor5-html-support';
 import { ClipboardPipeline } from '@ckeditor/ckeditor5-clipboard';
 import { BlockQuote } from '@ckeditor/ckeditor5-block-quote';
 
@@ -1093,6 +1093,186 @@ describe( 'TableColumnResizeEditing', () => {
 							'</tableColumnGroup>' +
 						'</table>'
 					);
+				} );
+
+				it( 'should keep all columns when <col> elements have marker boundaries', () => {
+					editor.conversion.for( 'upcast' ).dataToMarker( { view: 'foo' } );
+
+					editor.setData(
+						`<figure class="table">
+							<table>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:30%;" data-foo-start-before="bar">
+									<col style="width:50%;" data-foo-end-after="bar">
+								</colgroup>
+								<tbody>
+									<tr>
+										<td>11</td>
+										<td>12</td>
+										<td>13</td>
+									</tr>
+								</tbody>
+							</table>
+						</figure>`
+					);
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<table>' +
+							'<tableRow>' +
+								'<tableCell>' +
+									'<paragraph>11</paragraph>' +
+								'</tableCell>' +
+								'<tableCell>' +
+									'<paragraph>12</paragraph>' +
+								'</tableCell>' +
+								'<tableCell>' +
+									'<paragraph>13</paragraph>' +
+								'</tableCell>' +
+							'</tableRow>' +
+							'<tableColumnGroup>' +
+								'<tableColumn columnWidth="20%"></tableColumn>' +
+								'<tableColumn columnWidth="30%"></tableColumn>' +
+								'<tableColumn columnWidth="50%"></tableColumn>' +
+							'</tableColumnGroup>' +
+						'</table>'
+					);
+
+					const tableColumnGroup = model.document.getRoot().getNodeByPath( [ 0, 1 ] );
+					const markerRange = model.markers.get( 'foo:bar' ).getRange();
+
+					expect( markerRange.start.isEqual( model.createPositionAt( tableColumnGroup, 1 ) ) ).toBe( true );
+					expect( markerRange.end.isEqual( model.createPositionAt( tableColumnGroup, 3 ) ) ).toBe( true );
+				} );
+
+				it( 'should not add the missing columns to a marker that ends after the last <col> element', () => {
+					editor.conversion.for( 'upcast' ).dataToMarker( { view: 'foo' } );
+
+					editor.setData(
+						`<figure class="table">
+							<table>
+								<colgroup>
+									<col style="width:20%;" data-foo-start-before="bar">
+									<col style="width:30%;" data-foo-end-after="bar">
+								</colgroup>
+								<tbody>
+									<tr>
+										<td>11</td>
+										<td>12</td>
+										<td>13</td>
+									</tr>
+								</tbody>
+							</table>
+						</figure>`
+					);
+
+					const table = model.document.getRoot().getChild( 0 );
+					const tableColumnGroup = table.getChild( 1 );
+					const markerRange = model.markers.get( 'foo:bar' ).getRange();
+
+					expect( resizePlugin.getTableColumnsWidths( table ) ).toEqual( [ '20%', '30%', '50%' ] );
+					expect( markerRange.start.isEqual( model.createPositionAt( tableColumnGroup, 0 ) ) ).toBe( true );
+					expect( markerRange.end.isEqual( model.createPositionAt( tableColumnGroup, 2 ) ) ).toBe( true );
+				} );
+
+				it( 'should keep all columns when the first <tr> element has marker boundaries', () => {
+					editor.conversion.for( 'upcast' ).dataToMarker( { view: 'foo' } );
+
+					editor.setData(
+						`<figure class="table">
+							<table>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:30%;">
+									<col style="width:50%;">
+								</colgroup>
+								<tbody>
+									<tr data-foo-start-before="bar" data-foo-end-after="bar">
+										<td>11</td>
+										<td>12</td>
+										<td>13</td>
+									</tr>
+								</tbody>
+							</table>
+						</figure>`
+					);
+
+					const table = model.document.getRoot().getChild( 0 );
+					const markerRange = model.markers.get( 'foo:bar' ).getRange();
+
+					expect( resizePlugin.getTableColumnsWidths( table ) ).toEqual( [ '20%', '30%', '50%' ] );
+					expect( markerRange.start.isEqual( model.createPositionAt( table, 0 ) ) ).toBe( true );
+					expect( markerRange.end.isEqual( model.createPositionAt( table, 1 ) ) ).toBe( true );
+				} );
+
+				it( 'should keep all columns and the marker range when <col> elements with marker boundaries are parsed', () => {
+					editor.conversion.for( 'upcast' ).dataToMarker( { view: 'foo' } );
+
+					const fragment = editor.data.parse(
+						`<figure class="table">
+							<table>
+								<colgroup>
+									<col style="width:20%;">
+									<col style="width:30%;" data-foo-start-before="bar">
+									<col style="width:50%;" data-foo-end-after="bar">
+								</colgroup>
+								<tbody>
+									<tr>
+										<td>11</td>
+										<td>12</td>
+										<td>13</td>
+									</tr>
+								</tbody>
+							</table>
+						</figure>`
+					);
+
+					const tableColumnGroup = fragment.getNodeByPath( [ 0, 1 ] );
+					const markerRange = fragment.markers.get( 'foo:bar' );
+
+					expect( Array.from( tableColumnGroup.getChildren(), column => column.getAttribute( 'columnWidth' ) ) )
+						.toEqual( [ '20%', '30%', '50%' ] );
+					expect( markerRange.start.isEqual( model.createPositionAt( tableColumnGroup, 1 ) ) ).toBe( true );
+					expect( markerRange.end.isEqual( model.createPositionAt( tableColumnGroup, 3 ) ) ).toBe( true );
+				} );
+
+				describe( 'with HTML comments', () => {
+					let htmlCommentEditor;
+
+					beforeEach( async () => {
+						htmlCommentEditor = await createEditor( {}, [ HtmlComment ] );
+					} );
+
+					afterEach( async () => {
+						await htmlCommentEditor.destroy();
+					} );
+
+					it( 'should keep all columns when HTML comments separate <col> elements', () => {
+						htmlCommentEditor.setData(
+							'<figure class="table">' +
+								'<table>' +
+									'<colgroup>' +
+										'<col style="width:20%;">' +
+										'<!-- c -->' +
+										'<col style="width:30%;">' +
+										'<col style="width:50%;">' +
+									'</colgroup>' +
+									'<tbody>' +
+										'<tr>' +
+											'<td>11</td>' +
+											'<td>12</td>' +
+											'<td>13</td>' +
+										'</tr>' +
+									'</tbody>' +
+								'</table>' +
+							'</figure>'
+						);
+
+						const table = htmlCommentEditor.model.document.getRoot().getChild( 0 );
+
+						expect( htmlCommentEditor.plugins.get( 'TableColumnResizeEditing' ).getTableColumnsWidths( table ) )
+							.toEqual( [ '20%', '30%', '50%' ] );
+					} );
 				} );
 			} );
 

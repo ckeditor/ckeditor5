@@ -431,7 +431,9 @@ export function getTableColumnElements( element: ModelElement ): Array<ModelElem
 		return [];
 	}
 
-	return Array.from( columnGroupElement.getChildren() as IterableIterator<ModelElement> );
+	// During the upcast, marker boundaries on `<col>` elements become `$marker` elements inside the column group.
+	return Array.from( columnGroupElement.getChildren() as IterableIterator<ModelElement> )
+		.filter( child => child.is( 'element', 'tableColumn' ) );
 }
 
 /**

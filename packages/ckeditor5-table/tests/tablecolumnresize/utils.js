@@ -716,6 +716,24 @@ describe( 'TableColumnResize utils', () => {
 			expect( getTableColumnElements( model.document.getRoot().getChild( 0 ) ) ).to.have.length( 2 );
 		} );
 
+		it( 'should not return $marker elements', () => {
+			let tableColumnGroup;
+
+			model.change( writer => {
+				tableColumnGroup = writer.createElement( 'tableColumnGroup' );
+
+				writer.appendElement( '$marker', tableColumnGroup );
+				writer.appendElement( 'tableColumn', { columnWidth: '50%' }, tableColumnGroup );
+				writer.appendElement( '$marker', tableColumnGroup );
+				writer.appendElement( 'tableColumn', { columnWidth: '50%' }, tableColumnGroup );
+			} );
+
+			const columns = getTableColumnElements( tableColumnGroup );
+
+			expect( columns ).to.have.length( 2 );
+			expect( columns.every( column => column.is( 'element', 'tableColumn' ) ) ).toBe( true );
+		} );
+
 		it( 'should return an empty array when there is no tableColumnGroup element', () => {
 			_setModelData( model, modelTable( [ [ '01', '02' ] ] ) );
 
