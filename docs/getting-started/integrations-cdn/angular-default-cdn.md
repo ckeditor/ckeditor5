@@ -40,7 +40,6 @@ In the below example, the `loadCKEditorCloud` helper is used to load the editor 
 // app.component.ts
 
 import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CKEditorModule, loadCKEditorCloud, CKEditorCloudResult } from '@ckeditor/ckeditor5-angular';
 import type { ClassicEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/ckeditor5.d.ts';
 
@@ -48,7 +47,7 @@ import type { ClassicEditor, EditorConfig } from 'https://cdn.ckeditor.com/typin
 	selector: 'app-root',
 	templateUrl: './app.component.html',
 	styleUrls: ['./app.component.css'],
-	imports: [ CommonModule, CKEditorModule ],
+	imports: [ CKEditorModule ],
 	standalone: true
 } )
 export class AppComponent {
@@ -93,13 +92,14 @@ Finally, use the `<ckeditor>` tag in the template to run the rich text editor. T
 ```angular-html
 <!-- app.component.html -->
 
-<ckeditor
-	*ngIf="Editor() as editor"
-	data="<p>Hello, world!</p>"
-	[editor]="editor"
-	[config]="config()!"
->
-</ckeditor>
+@if ( Editor(); as editor ) {
+	<ckeditor
+		data="<p>Hello, world!</p>"
+		[editor]="editor"
+		[config]="config()!"
+	>
+	</ckeditor>
+}
 ```
 
 ## Supported `@Input` properties
@@ -378,7 +378,7 @@ export class MyComponent {
 	@ViewChild( 'editor' ) editorComponent: CKEditorComponent;
 
 	public getEditor() {
-		// Warning: This may return "undefined" if the editor is hidden behind the `*ngIf` directive or
+		// Warning: This may return "undefined" if the editor is hidden behind an `@if` block or
 		// if the editor is not fully initialised yet.
 		return this.editorComponent.editorInstance;
 	}
@@ -399,7 +399,6 @@ If you want to use the {@link framework/document-editor document (decoupled) edi
 // app.component.ts
 
 import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CKEditorCloudResult, CKEditorModule, loadCKEditorCloud } from '@ckeditor/ckeditor5-angular';
 import { DecoupledEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/ckeditor5.d.ts';
 
@@ -407,7 +406,7 @@ import { DecoupledEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/
 	selector: 'app-root',
 	templateUrl: './app.component.html',
 	styleUrls: [ './app.component.css' ],
-	imports: [ CommonModule, CKEditorModule ],
+	imports: [ CKEditorModule ],
 	standalone: true
 } )
 export class AppComponent {
@@ -457,14 +456,15 @@ And then, link the method in the template:
 ```angular-html
 <!-- app.component.html -->
 
-<ckeditor
-  *ngIf="Editor() as editor"
-  data="<p>Hello, world!</p>"
-  [editor]="editor"
-  [config]="config()!"
-  (ready)="onReady($event)"
->
-</ckeditor>
+@if ( Editor(); as editor ) {
+	<ckeditor
+		data="<p>Hello, world!</p>"
+		[editor]="editor"
+		[config]="config()!"
+		(ready)="onReady($event)"
+	>
+	</ckeditor>
+}
 ```
 
 ### Using an inline editor
@@ -477,14 +477,13 @@ Set {@link module:core/editor/editorconfig~RootConfig#modelElement `root.modelEl
 // app.component.ts
 
 import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CKEditorCloudResult, CKEditorModule, loadCKEditorCloud } from '@ckeditor/ckeditor5-angular';
 import { BalloonEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/ckeditor5.d.ts';
 
 @Component( {
 	selector: 'app-root',
 	templateUrl: './app.component.html',
-	imports: [ CommonModule, CKEditorModule ],
+	imports: [ CKEditorModule ],
 	standalone: true
 } )
 export class AppComponent {
@@ -520,11 +519,12 @@ export class AppComponent {
 ```angular-html
 <!-- app.component.html -->
 
-<ckeditor
-  *ngIf="Editor() as editor"
-  [editor]="editor"
-  [config]="config()!"
-></ckeditor>
+@if ( Editor(); as editor ) {
+	<ckeditor
+		[editor]="editor"
+		[config]="config()!"
+	></ckeditor>
+}
 ```
 
 The `root.element` property accepts:
@@ -548,14 +548,13 @@ The loader injects the editor style sheets as `<link>` tags, so point it at that
 // editor.component.ts
 
 import { Component, ElementRef, ViewEncapsulation, inject, signal, type AfterViewInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CKEditorCloudResult, CKEditorModule, loadCKEditorCloud } from '@ckeditor/ckeditor5-angular';
 import { ClassicEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/ckeditor5.d.ts';
 
 @Component( {
 	selector: 'app-editor',
 	templateUrl: './editor.component.html',
-	imports: [ CommonModule, CKEditorModule ],
+	imports: [ CKEditorModule ],
 	standalone: true,
 	encapsulation: ViewEncapsulation.ShadowDom
 } )
@@ -593,12 +592,13 @@ export class EditorComponent implements AfterViewInit {
 ```angular-html
 <!-- editor.component.html -->
 
-<ckeditor
-  *ngIf="Editor() as editor"
-  data="<p>Hello, world!</p>"
-  [editor]="editor"
-  [config]="config()!"
-></ckeditor>
+@if ( Editor(); as editor ) {
+	<ckeditor
+		data="<p>Hello, world!</p>"
+		[editor]="editor"
+		[config]="config()!"
+	></ckeditor>
+}
 ```
 
 An override of a `--ck-*` variable on `:root` has no effect on an editor inside a shadow root, so put it on the shadow host instead. The {@link getting-started/setup/shadow-dom Shadow DOM} guide explains why, and covers the known limitations.
@@ -625,7 +625,7 @@ this.config.set( { context: this.context } );
 
 The context is yours, so destroy it when you are done with it.
 
-Hold the editors back until the context is ready, with `*ngIf="config()"` on the `<ckeditor>` element. Bind the configuration with `[config]="config()!"`. Keep `config` in a signal, so that setting it after `Context.create()` resolves updates the view. The component reads its configuration only once, when it creates the editor. If it renders before `Context.create()` resolves, the editor gets no context, and setting the configuration later changes nothing. Errors attributed to the context rather than to one of its editors are not emitted by the component; register a callback for those with `MyEditor.Context.onEditorError()`.
+Hold the editors back until the context is ready: wrap the `<ckeditor>` element in an `@if ( config() )` block. Bind the configuration with `[config]="config()!"`. Keep `config` in a signal, so that setting it after `Context.create()` resolves updates the view. The component reads its configuration only once, when it creates the editor. If it renders before `Context.create()` resolves, the editor gets no context, and setting the configuration later changes nothing. Errors attributed to the context rather than to one of its editors are not emitted by the component; register a callback for those with `MyEditor.Context.onEditorError()`.
 
 ### Localization
 
@@ -633,7 +633,6 @@ CKEditor 5 supports {@link getting-started/setup/ui-language multiple UI languag
 
 ```angular-ts
 import { Component, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
 import { CKEditorModule, loadCKEditorCloud, CKEditorCloudResult } from '@ckeditor/ckeditor5-angular';
 import { ClassicEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/ckeditor5.d.ts';
 
@@ -641,7 +640,7 @@ import { ClassicEditor, EditorConfig } from 'https://cdn.ckeditor.com/typings/ck
 	selector: 'app-root',
 	templateUrl: './app.component.html',
 	styleUrls: ['./app.component.css'],
-	imports: [ CommonModule, CKEditorModule ],
+	imports: [ CKEditorModule ],
 	standalone: true
 } )
 export class AppComponent {

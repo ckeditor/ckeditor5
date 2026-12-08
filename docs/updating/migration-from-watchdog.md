@@ -361,11 +361,13 @@ export class MyComponent implements OnInit, OnDestroy {
 ```
 
 ```angular-html
-<ckeditor *ngIf="config() as editorConfig" [editor]="Editor" [config]="editorConfig"></ckeditor>
+@if ( config(); as editorConfig ) {
+	<ckeditor [editor]="Editor" [config]="editorConfig"></ckeditor>
+}
 ```
 
 <info-box warning>
-	The `*ngIf` is not optional. Creating the context is asynchronous, and the component reads its configuration only once, when it creates the editor. Without the guard, Angular renders the template before `Context.create()` resolves. The editor then gets no context, and setting the configuration later changes nothing. Keep `config` in a signal, so that setting it updates the view: Angular applications are zoneless by default since Angular&nbsp;21.
+	The `@if` block is not optional. Creating the context is asynchronous, and the component reads its configuration only once, when it creates the editor. Without the guard, Angular renders the template before `Context.create()` resolves. The editor then gets no context, and setting the configuration later changes nothing. Keep `config` in a signal, so that setting it updates the view: Angular applications are zoneless by default since Angular&nbsp;21.
 </info-box>
 
 <info-box warning>
@@ -404,7 +406,7 @@ The `DisabledEditorWatchdog` class was removed. It stood in for a watchdog when 
 
 ### Recreating the editor
 
-Angular has no key, so hide the component and show it again. The two changes must fall in different ticks: setting the flag to `false` and back to `true` inside one handler renders once, `*ngIf` sees no change, and the component is never destroyed.
+Angular has no key, so hide the component and show it again. The two changes must fall in different ticks: setting the flag to `false` and back to `true` inside one handler renders once, `@if` sees no change, and the component is never destroyed.
 
 The `error` output carries no `phase`, so it cannot tell you whether the editor ever started. Use the `ready` output for that, and recreate only an editor that had been running:
 
@@ -434,18 +436,19 @@ export class MyComponent {
 ```
 
 ```angular-html
-<ckeditor
-	*ngIf="isVisible()"
-	[editor]="Editor"
-	[(ngModel)]="data"
-	(ready)="onReady()"
-	(error)="onError()"
-></ckeditor>
+@if ( isVisible() ) {
+	<ckeditor
+		[editor]="Editor"
+		[(ngModel)]="data"
+		(ready)="onReady()"
+		(error)="onError()"
+	></ckeditor>
+}
 ```
 
 Bind the content. Angular's `data` input defaults to an empty string and is merged into the configuration when the editor is created, so a component remounted without a binding comes back holding whatever it was first given. The component has no `dataChange` output, so use `[(ngModel)]`, which it supports as a form control, and import `FormsModule` where the component is declared.
 
-If the editor also shares a `Context`, combine this `*ngIf` with the one from the section above into `*ngIf="config() && isVisible()"`, and bind `[config]="config()!"` on the element. Angular allows only one structural directive per element.
+If the editor also shares a `Context`, combine this `@if` with the one from the section above into `@if ( config() && isVisible() )`, and bind `[config]="config()!"` on the element.
 
 `isVisible` is a signal, so that setting it in the timeout updates the view. Angular applications are zoneless by default since Angular&nbsp;21. If your application still uses zone.js change detection, a plain property works too.
 
