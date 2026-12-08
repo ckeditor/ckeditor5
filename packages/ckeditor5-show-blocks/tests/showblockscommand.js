@@ -64,24 +64,80 @@ describe( 'ShowBlocksCommand', () => {
 			editor.execute( 'showBlocks' );
 
 			const root = editor.editing.view.document.roots.get( 'main' );
-			const paragraphLabelLtr = root.getStyle( '--ck-show-blocks-label-p-ltr' );
-			const headingLabelRtl = root.getStyle( '--ck-show-blocks-label-h2-rtl' );
+			const paragraphLabel = root.getStyle( '--ck-show-blocks-label-p' );
+			const headingLabel = root.getStyle( '--ck-show-blocks-label-h2' );
 
-			expect( paragraphLabelLtr ).toContain( 'data:image/svg+xml;utf8' );
-			expect( paragraphLabelLtr ).toContain( '>P</text></svg>' );
-			expect( headingLabelRtl ).toContain( '>H2</text></svg>' );
+			expect( paragraphLabel ).toContain( 'data:image/svg+xml;utf8' );
+			expect( paragraphLabel ).toContain( '>P</text></svg>' );
+			expect( headingLabel ).toContain( '>H2</text></svg>' );
+		} );
+
+		it( 'should render each label on a rectangular background sized to the label text', () => {
+			editor.execute( 'showBlocks' );
+
+			const root = editor.editing.view.document.roots.get( 'main' );
+			const paragraphLabel = root.getStyle( '--ck-show-blocks-label-p' );
+			const blockquoteLabel = root.getStyle( '--ck-show-blocks-label-blockquote' );
+
+			expect( paragraphLabel ).toContain( '<svg width="12" height="12"' );
+			expect( paragraphLabel ).toContain( '<rect width="100%" height="100%" fill="%23EAEAEA"/>' );
+			expect( paragraphLabel ).toContain( 'textLength="6" lengthAdjust="spacingAndGlyphs"' );
+			expect( paragraphLabel ).not.toContain( 'stroke' );
+
+			expect( blockquoteLabel ).toContain( '<svg width="60" height="12"' );
+			expect( blockquoteLabel ).toContain( 'textLength="54" lengthAdjust="spacingAndGlyphs"' );
+		} );
+
+		it( 'should display the label as the block background aligned to the left edge in LTR content', () => {
+			editor.setData( '<p>foo</p>' );
+			editor.execute( 'showBlocks' );
+
+			const domParagraph = editor.editing.view.getDomRoot().querySelector( 'p' );
+			const { backgroundImage, backgroundPosition } = global.window.getComputedStyle( domParagraph );
+
+			expect( backgroundImage ).toContain( 'data:image/svg+xml' );
+			expect( backgroundImage ).toContain( 'P</text>' );
+			expect( backgroundPosition ).toBe( '1px 1px' );
+		} );
+
+		it( 'should display the label as the block background aligned to the right edge in RTL content', async () => {
+			const rtlDomElement = global.document.createElement( 'div' );
+			global.document.body.appendChild( rtlDomElement );
+
+			const rtlEditor = await ClassicTestEditor.create( rtlDomElement, {
+				plugins: [ Paragraph, Essentials ],
+				language: { content: 'ar' },
+				initialData: '<p>foo</p>'
+			} );
+
+			try {
+				const rtlCommand = new ShowBlocksCommand( rtlEditor );
+
+				rtlCommand.isEnabled = true;
+				rtlEditor.commands.add( 'showBlocks', rtlCommand );
+				rtlEditor.execute( 'showBlocks' );
+
+				const domParagraph = rtlEditor.editing.view.getDomRoot().querySelector( 'p' );
+				const { backgroundImage, backgroundPosition } = global.window.getComputedStyle( domParagraph );
+
+				expect( backgroundImage ).toContain( 'P</text>' );
+				expect( backgroundPosition ).toBe( 'calc(100% - 1px) 1px' );
+			} finally {
+				await rtlEditor.destroy();
+				rtlDomElement.remove();
+			}
 		} );
 
 		it( 'should not overwrite existing block label styles', () => {
 			const root = editor.editing.view.document.roots.get( 'main' );
 
 			editor.editing.view.change( writer => {
-				writer.setStyle( '--ck-show-blocks-label-address-ltr', 'preset-address-label', root );
+				writer.setStyle( '--ck-show-blocks-label-address', 'preset-address-label', root );
 			} );
 
 			editor.execute( 'showBlocks' );
 
-			expect( root.getStyle( '--ck-show-blocks-label-address-ltr' ) ).toBe( 'preset-address-label' );
+			expect( root.getStyle( '--ck-show-blocks-label-address' ) ).toBe( 'preset-address-label' );
 		} );
 
 		it( 'should remove "ck-show-blocks" class on the root when executed for the second time', () => {
@@ -152,7 +208,7 @@ describe( 'ShowBlocksCommand', () => {
 
 				for ( const root of multirootEditor.editing.view.document.roots ) {
 					expect(
-						root.getStyle( '--ck-show-blocks-label-blockquote-ltr' ),
+						root.getStyle( '--ck-show-blocks-label-blockquote' ),
 						`Label style was not set properly on ${ root.rootName } root`
 					).toContain( '>BLOCKQUOTE</text></svg>' );
 				}
@@ -218,7 +274,7 @@ describe( 'ShowBlocksCommand', () => {
 
 				const inlineRoot = inlineEditor.editing.view.document.roots.get( 'inline' );
 
-				expect( inlineRoot.getStyle( '--ck-show-blocks-label-p-ltr' ) ).toBeUndefined();
+				expect( inlineRoot.getStyle( '--ck-show-blocks-label-p' ) ).toBeUndefined();
 			} );
 		} );
 
@@ -277,8 +333,8 @@ describe( 'ShowBlocksCommand', () => {
 				const blockRoot = mixedEditor.editing.view.document.roots.get( 'block' );
 				const inlineRoot = mixedEditor.editing.view.document.roots.get( 'inline' );
 
-				expect( blockRoot.getStyle( '--ck-show-blocks-label-p-ltr' ) ).toContain( '>P</text></svg>' );
-				expect( inlineRoot.getStyle( '--ck-show-blocks-label-p-ltr' ) ).toBeUndefined();
+				expect( blockRoot.getStyle( '--ck-show-blocks-label-p' ) ).toContain( '>P</text></svg>' );
+				expect( inlineRoot.getStyle( '--ck-show-blocks-label-p' ) ).toBeUndefined();
 			} );
 
 			it( 'should remove "ck-show-blocks" class only from block roots on second execute', () => {

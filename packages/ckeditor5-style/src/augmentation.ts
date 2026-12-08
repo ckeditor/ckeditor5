@@ -14,7 +14,10 @@ import type {
 	Style,
 	StyleEditing,
 	StyleUI,
-	StyleUtils
+	StyleUtils,
+	LinkStyleSupport,
+	ListStyleSupport,
+	TableStyleSupport
 } from './index.js';
 
 declare module '@ckeditor/ckeditor5-core' {
@@ -23,6 +26,9 @@ declare module '@ckeditor/ckeditor5-core' {
 		[ StyleEditing.pluginName ]: StyleEditing;
 		[ StyleUI.pluginName ]: StyleUI;
 		[ StyleUtils.pluginName ]: StyleUtils;
+		[ LinkStyleSupport.pluginName ]: LinkStyleSupport;
+		[ ListStyleSupport.pluginName ]: ListStyleSupport;
+		[ TableStyleSupport.pluginName ]: TableStyleSupport;
 	}
 
 	interface CommandsMap {

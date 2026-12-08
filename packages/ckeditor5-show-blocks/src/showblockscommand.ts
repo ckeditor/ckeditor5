@@ -10,11 +10,7 @@
 import { Command, type Editor } from '@ckeditor/ckeditor5-core';
 import type { ViewDowncastWriter, ViewRootEditableElement } from '@ckeditor/ckeditor5-engine';
 
-type ShowBlocksLabelDirection = 'ltr' | 'rtl';
-
 const CLASS_NAME = 'ck-show-blocks';
-
-const TEXT_PLACEHOLDER = '__TEXT__';
 
 const SHOW_BLOCKS_LABELS = /* #__PURE__ */ ( () => [
 	[ 'address', 'ADDRESS' ],
@@ -40,13 +36,11 @@ const SHOW_BLOCKS_LABELS = /* #__PURE__ */ ( () => [
 	[ 'figcaption', 'FIGCAPTION' ]
 ] )();
 
-const SHOW_BLOCKS_LABEL_SVG_TEMPLATE: Record<ShowBlocksLabelDirection, string> = /* #__PURE__ */ ( () => ( {
-	// eslint-disable-next-line @stylistic/max-len
-	ltr: `<svg width='120' height='12' xmlns='http://www.w3.org/2000/svg' ><text style='paint-order:stroke fill; clip-path: inset(-3px)' stroke='%23EAEAEA' stroke-width='13' dominant-baseline='middle' fill='black' x='3' y='7' font-size='9px' font-family='Consolas, %22Lucida Console%22, %22Lucida Sans Typewriter%22, %22DejaVu Sans Mono%22, %22Bitstream Vera Sans Mono%22, %22Liberation Mono%22, Monaco, %22Courier New%22, Courier, monospace'>${ TEXT_PLACEHOLDER }</text></svg>`,
-
-	// eslint-disable-next-line @stylistic/max-len
-	rtl: `<svg width='120' height='12' xmlns='http://www.w3.org/2000/svg' ><text style='paint-order:stroke fill; clip-path: inset(-3px); transform:translate(-2px, 0)' stroke='%23EAEAEA' stroke-width='13' dominant-baseline='middle' fill='black' x='100%' text-anchor='end' y='7' font-size='9px' font-family='Consolas, %22Lucida Console%22, %22Lucida Sans Typewriter%22, %22DejaVu Sans Mono%22, %22Bitstream Vera Sans Mono%22, %22Liberation Mono%22, Monaco, %22Courier New%22, Courier, monospace'>${ TEXT_PLACEHOLDER }</text></svg>`
-} ) )();
+/**
+ * The width of a single label character. The glyphs are scaled to fit (`lengthAdjust='spacingAndGlyphs'`), so the text
+ * always matches its background, regardless of the font the browser picks from the font stack.
+ */
+const LABEL_CHARACTER_WIDTH = 5.4;
 
 /**
  * The show blocks command.
@@ -122,19 +116,41 @@ function isBlockRoot( editor: Editor, root: ViewRootEditableElement ): boolean {
  * Sets the CSS variables with the block labels as background images on the root element.
  */
 function setBlockLabelStyles( writer: ViewDowncastWriter, root: ViewRootEditableElement ): void {
-	if ( root.getStyle( '--ck-show-blocks-label-address-ltr' ) ) {
+	if ( root.getStyle( '--ck-show-blocks-label-address' ) ) {
 		return;
 	}
 
 	for ( const [ key, label ] of SHOW_BLOCKS_LABELS ) {
-		writer.setStyle( `--ck-show-blocks-label-${ key }-ltr`, getLabelUrl( label, 'ltr' ), root );
-		writer.setStyle( `--ck-show-blocks-label-${ key }-rtl`, getLabelUrl( label, 'rtl' ), root );
+		// The image is as wide as the label, so it works for both directions.
+		// The CSS aligns it to the left or to the right edge of the block.
+		writer.setStyle( `--ck-show-blocks-label-${ key }`, getLabelUrl( label ), root );
 	}
 }
 
 /**
- * Generates a data URL with an SVG image containing the label text.
+ * Generates a data URL with an SVG image containing the label text on a rectangular background.
  */
-function getLabelUrl( label: string, direction: ShowBlocksLabelDirection ): string {
-	return `url("data:image/svg+xml;utf8,${ SHOW_BLOCKS_LABEL_SVG_TEMPLATE[ direction ].replace( TEXT_PLACEHOLDER, label ) }")`;
+function getLabelUrl( label: string ): string {
+	// A whole-pixel width keeps the background edges sharp.
+	const textWidth = Math.ceil( label.length * LABEL_CHARACTER_WIDTH );
+
+	const svg =
+		`<svg width="${ textWidth + 6 }" height="12" xmlns="http://www.w3.org/2000/svg">` +
+			'<rect width="100%" height="100%" fill="%23EAEAEA"/>' +
+			'<text ' +
+				'x="3" ' +
+				'y="7" ' +
+				`textLength="${ textWidth }" ` +
+				'lengthAdjust="spacingAndGlyphs" ' +
+				'dominant-baseline="middle" ' +
+				'fill="black" ' +
+				'font-size="9px" ' +
+				'font-family="' +
+					'Consolas, %27Lucida Console%27, %27Lucida Sans Typewriter%27, %27DejaVu Sans Mono%27, ' +
+					'%27Bitstream Vera Sans Mono%27, %27Liberation Mono%27, Monaco, %27Courier New%27, Courier, monospace' +
+				'"' +
+			`>${ label }</text>` +
+		'</svg>';
+
+	return `url('data:image/svg+xml;utf8,${ svg }')`;
 }

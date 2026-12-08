@@ -253,30 +253,38 @@ function tableLayoutPostFixer( writer: ModelWriter, model: Model ) {
 	const analyzedTables = new Set();
 
 	for ( const entry of changes ) {
-		let table: ModelElement | null = null;
+		const tables: Array<ModelElement | null> = [];
 
-		if ( entry.type == 'insert' && entry.name == 'table' ) {
-			table = entry.position.nodeAfter as ModelElement;
+		// Fix all tables in the inserted content. The inserted element can be a table, but it can also contain tables,
+		// for example, a block quote with a table or a table with a nested table.
+		if ( entry.type == 'insert' && entry.name != '$text' ) {
+			for ( const item of model.createRangeOn( entry.position.nodeAfter! ).getItems() ) {
+				if ( item.is( 'element', 'table' ) ) {
+					tables.push( item );
+				}
+			}
 		}
 
 		// Fix table on adding/removing table cells and rows.
 		if ( ( entry.type == 'insert' || entry.type == 'remove' ) && ( entry.name == 'tableRow' || entry.name == 'tableCell' ) ) {
-			table = entry.position.findAncestor( 'table' );
+			tables.push( entry.position.findAncestor( 'table' ) );
 		}
 
 		// Fix table on any table's attribute change - including attributes of table cells.
 		if ( isTableAttributeEntry( entry ) ) {
-			table = entry.range.start.findAncestor( 'table' );
+			tables.push( entry.range.start.findAncestor( 'table' ) );
 		}
 
-		if ( table && !analyzedTables.has( table ) ) {
-			// Step 1: correct rowspans of table cells if necessary.
-			// The wasFixed flag should be true if any of tables in batch was fixed - might be more then one.
-			wasFixed = fixTableCellsRowspan( table, writer ) || wasFixed;
-			// Step 2: fix table rows sizes.
-			wasFixed = fixTableRowsSizes( table, writer ) || wasFixed;
+		for ( const table of tables ) {
+			if ( table && !analyzedTables.has( table ) ) {
+				// Step 1: correct rowspans of table cells if necessary.
+				// The wasFixed flag should be true if any of tables in batch was fixed - might be more then one.
+				wasFixed = fixTableCellsRowspan( table, writer ) || wasFixed;
+				// Step 2: fix table rows sizes.
+				wasFixed = fixTableRowsSizes( table, writer ) || wasFixed;
 
-			analyzedTables.add( table );
+				analyzedTables.add( table );
+			}
 		}
 	}
 

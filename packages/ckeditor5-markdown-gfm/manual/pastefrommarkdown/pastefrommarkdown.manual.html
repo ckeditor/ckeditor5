@@ -22,6 +22,16 @@
 					<a href="https://dillinger.io/">dillinger.io</a>
 				</li>
 			</ul>
+			<h4>Plain-text paste</h4>
+			<ol>
+				<li>Copy the Markdown from the "Markdown to copy" box below. It puts plain text in the clipboard.</li>
+				<li>Click in the editor, type a capital letter (for example <kbd>Shift</kbd>+<kbd>A</kbd>) and paste with right-click → Paste. Expected: a heading and a bulleted list with bold text.</li>
+				<li>Paste with right-click → Paste again. Expected: rich content again.</li>
+				<li>Paste with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (<kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in Safari on macOS). Expected: raw Markdown as plain text.</li>
+				<li>Paste with right-click → Paste right after it. Expected: rich content.</li>
+				<li>On macOS, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> (it does not paste), then paste with right-click → Paste. Expected: rich content.</li>
+				<li>On iOS or iPadOS, type a word with a capital letter (the on-screen keyboard turns on Shift by itself), then paste from the long-press menu. Expected: rich content.</li>
+			</ol>
 		</ck-manual-header>
 
 		<style>
@@ -35,6 +45,14 @@
 				padding: 1.333em;
 			}
 		</style>
+
+		<p>Markdown to copy:</p>
+
+		<textarea rows="5" cols="40" readonly>
+# Title
+
+- **bold** item
+- second item</textarea>
 
 		<div id="editor"><h2>Markdown output 🛫</h2></div>
 
