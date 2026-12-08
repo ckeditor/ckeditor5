@@ -1,6 +1,127 @@
 Changelog
 =========
 
+## [49.2.1](https://github.com/ckeditor/ckeditor5/compare/v49.2.0...v49.2.1) (December 8, 2026)
+
+We are happy to announce the release of CKEditor 5 v49.2.1.
+
+### Release highlights
+
+#### A note on release frequency
+
+We are experimenting with more frequent releases so you can get fixes and improvements sooner. We would love to hear how this release schedule fits the way you plan and test upgrades.
+
+### Bug fixes
+
+* **[real-time-collaboration](https://www.npmjs.com/package/@ckeditor/ckeditor5-real-time-collaboration), [track-changes](https://www.npmjs.com/package/@ckeditor/ckeditor5-track-changes)**: Suggestions created while the connection was temporarily down are no longer saved incomplete after reconnecting. Previously, this could permanently break documents containing table paste suggestions.
+* **[find-and-replace](https://www.npmjs.com/package/@ckeditor/ckeditor5-find-and-replace)**: The editor should no longer jump to the first search result when you type in the paragraph with the highlighted search result. If you edit or type over the highlighted result itself, nothing is highlighted and the "Replace" button is disabled until you move to another result.
+* **[footnotes](https://www.npmjs.com/package/@ckeditor/ckeditor5-footnotes)**: The editor no longer crashes when `setData()` is called for an inline root that contains footnotes. Also, setting data for only some roots of a multi-root editor no longer removes footnotes from the other roots or the content of their definitions, even if the new data replaces or drops the footnotes list.
+* **[format-painter](https://www.npmjs.com/package/@ckeditor/ckeditor5-format-painter)**: The format painter no longer removes block formatting, such as alignment or line height, table and table cell properties, or image styles and sizes from the content it is applied to.
+* **[markdown-gfm](https://www.npmjs.com/package/@ckeditor/ckeditor5-markdown-gfm)**: Paste from Markdown no longer inserts raw Markdown after a key was pressed with <kbd>Shift</kbd>, for example a capital letter typed before a paste from the context menu. Markdown is now pasted as plain text only with the plain-text paste shortcut (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>, or <kbd>Cmd</kbd>+<kbd>Option</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd> in Safari on macOS), and only for that one paste.
+* **[paste-from-office-enhanced](https://www.npmjs.com/package/@ckeditor/ckeditor5-paste-from-office-enhanced)**: Numbers pasted from Microsoft Excel in the accounting format (or another format that fills the cell) now keep their right alignment in table cells with the default "General" alignment. Previously, they were pasted left-aligned because Excel does not export this alignment for such formats. This does not apply to content pasted in Safari, which does not pass Excel number formats.
+
+  You can turn it off with the new `config.pasteFromOfficeEnhanced.preserveExcelNumberAlignment` option.
+* **[show-blocks](https://www.npmjs.com/package/@ckeditor/ckeditor5-show-blocks)**: The element name labels displayed by the show blocks feature now have a consistent rectangular background. Before, the edge of the background followed the shape of the last letter of the element name, for example in the `P` or `H3` labels.
+* **[table](https://www.npmjs.com/package/@ckeditor/ckeditor5-table)**: Incorrect HTML structure of tables nested in containers (e.g. block quote, parent table) will now be correctly fixed on load. Before, such tables were skipped, which led to editor crashes.
+* **[track-changes](https://www.npmjs.com/package/@ckeditor/ckeditor5-track-changes)**: Links to footnotes, footnote backlinks, and links to bookmarks now scroll to their targets inside the final content preview. Previously, the browser tried to jump to the matching element in the editor, under the preview dialog.
+
+### Released packages
+
+Check out the [Versioning policy](https://ckeditor.com/docs/ckeditor5/latest/framework/guides/support/versioning-policy.html) guide for more information.
+
+<details>
+<summary>Released packages (summary)</summary>
+
+Other releases:
+
+* [@ckeditor/ckeditor5-adapter-ckfinder](https://www.npmjs.com/package/@ckeditor/ckeditor5-adapter-ckfinder/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-ai](https://www.npmjs.com/package/@ckeditor/ckeditor5-ai/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-alignment](https://www.npmjs.com/package/@ckeditor/ckeditor5-alignment/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-autoformat](https://www.npmjs.com/package/@ckeditor/ckeditor5-autoformat/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-autosave](https://www.npmjs.com/package/@ckeditor/ckeditor5-autosave/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-basic-styles](https://www.npmjs.com/package/@ckeditor/ckeditor5-basic-styles/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-block-quote](https://www.npmjs.com/package/@ckeditor/ckeditor5-block-quote/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-bookmark](https://www.npmjs.com/package/@ckeditor/ckeditor5-bookmark/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-case-change](https://www.npmjs.com/package/@ckeditor/ckeditor5-case-change/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-ckbox](https://www.npmjs.com/package/@ckeditor/ckeditor5-ckbox/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-ckfinder](https://www.npmjs.com/package/@ckeditor/ckeditor5-ckfinder/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-clipboard](https://www.npmjs.com/package/@ckeditor/ckeditor5-clipboard/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-cloud-services](https://www.npmjs.com/package/@ckeditor/ckeditor5-cloud-services/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-code-block](https://www.npmjs.com/package/@ckeditor/ckeditor5-code-block/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-collaboration-core](https://www.npmjs.com/package/@ckeditor/ckeditor5-collaboration-core/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-comments](https://www.npmjs.com/package/@ckeditor/ckeditor5-comments/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-core](https://www.npmjs.com/package/@ckeditor/ckeditor5-core/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-document-outline](https://www.npmjs.com/package/@ckeditor/ckeditor5-document-outline/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-easy-image](https://www.npmjs.com/package/@ckeditor/ckeditor5-easy-image/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-editor-balloon](https://www.npmjs.com/package/@ckeditor/ckeditor5-editor-balloon/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-editor-classic](https://www.npmjs.com/package/@ckeditor/ckeditor5-editor-classic/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-editor-decoupled](https://www.npmjs.com/package/@ckeditor/ckeditor5-editor-decoupled/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-editor-inline](https://www.npmjs.com/package/@ckeditor/ckeditor5-editor-inline/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-editor-multi-root](https://www.npmjs.com/package/@ckeditor/ckeditor5-editor-multi-root/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-email](https://www.npmjs.com/package/@ckeditor/ckeditor5-email/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-emoji](https://www.npmjs.com/package/@ckeditor/ckeditor5-emoji/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-engine](https://www.npmjs.com/package/@ckeditor/ckeditor5-engine/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-enter](https://www.npmjs.com/package/@ckeditor/ckeditor5-enter/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-essentials](https://www.npmjs.com/package/@ckeditor/ckeditor5-essentials/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-export-inline-styles](https://www.npmjs.com/package/@ckeditor/ckeditor5-export-inline-styles/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-export-pdf](https://www.npmjs.com/package/@ckeditor/ckeditor5-export-pdf/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-export-word](https://www.npmjs.com/package/@ckeditor/ckeditor5-export-word/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-find-and-replace](https://www.npmjs.com/package/@ckeditor/ckeditor5-find-and-replace/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-font](https://www.npmjs.com/package/@ckeditor/ckeditor5-font/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-footnotes](https://www.npmjs.com/package/@ckeditor/ckeditor5-footnotes/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-format-painter](https://www.npmjs.com/package/@ckeditor/ckeditor5-format-painter/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-fullscreen](https://www.npmjs.com/package/@ckeditor/ckeditor5-fullscreen/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-heading](https://www.npmjs.com/package/@ckeditor/ckeditor5-heading/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-highlight](https://www.npmjs.com/package/@ckeditor/ckeditor5-highlight/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-horizontal-line](https://www.npmjs.com/package/@ckeditor/ckeditor5-horizontal-line/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-html-embed](https://www.npmjs.com/package/@ckeditor/ckeditor5-html-embed/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-html-support](https://www.npmjs.com/package/@ckeditor/ckeditor5-html-support/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-icons](https://www.npmjs.com/package/@ckeditor/ckeditor5-icons/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-image](https://www.npmjs.com/package/@ckeditor/ckeditor5-image/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-import-word](https://www.npmjs.com/package/@ckeditor/ckeditor5-import-word/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-indent](https://www.npmjs.com/package/@ckeditor/ckeditor5-indent/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-language](https://www.npmjs.com/package/@ckeditor/ckeditor5-language/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-line-height](https://www.npmjs.com/package/@ckeditor/ckeditor5-line-height/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-link](https://www.npmjs.com/package/@ckeditor/ckeditor5-link/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-list](https://www.npmjs.com/package/@ckeditor/ckeditor5-list/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-list-multi-level](https://www.npmjs.com/package/@ckeditor/ckeditor5-list-multi-level/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-markdown-gfm](https://www.npmjs.com/package/@ckeditor/ckeditor5-markdown-gfm/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-media-embed](https://www.npmjs.com/package/@ckeditor/ckeditor5-media-embed/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-mention](https://www.npmjs.com/package/@ckeditor/ckeditor5-mention/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-merge-fields](https://www.npmjs.com/package/@ckeditor/ckeditor5-merge-fields/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-minimap](https://www.npmjs.com/package/@ckeditor/ckeditor5-minimap/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-operations-compressor](https://www.npmjs.com/package/@ckeditor/ckeditor5-operations-compressor/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-page-break](https://www.npmjs.com/package/@ckeditor/ckeditor5-page-break/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-pagination](https://www.npmjs.com/package/@ckeditor/ckeditor5-pagination/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-paragraph](https://www.npmjs.com/package/@ckeditor/ckeditor5-paragraph/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-paste-from-office](https://www.npmjs.com/package/@ckeditor/ckeditor5-paste-from-office/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-paste-from-office-enhanced](https://www.npmjs.com/package/@ckeditor/ckeditor5-paste-from-office-enhanced/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-real-time-collaboration](https://www.npmjs.com/package/@ckeditor/ckeditor5-real-time-collaboration/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-remove-format](https://www.npmjs.com/package/@ckeditor/ckeditor5-remove-format/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-restricted-editing](https://www.npmjs.com/package/@ckeditor/ckeditor5-restricted-editing/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-revision-history](https://www.npmjs.com/package/@ckeditor/ckeditor5-revision-history/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-select-all](https://www.npmjs.com/package/@ckeditor/ckeditor5-select-all/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-show-blocks](https://www.npmjs.com/package/@ckeditor/ckeditor5-show-blocks/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-slash-command](https://www.npmjs.com/package/@ckeditor/ckeditor5-slash-command/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-source-editing](https://www.npmjs.com/package/@ckeditor/ckeditor5-source-editing/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-source-editing-enhanced](https://www.npmjs.com/package/@ckeditor/ckeditor5-source-editing-enhanced/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-special-characters](https://www.npmjs.com/package/@ckeditor/ckeditor5-special-characters/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-style](https://www.npmjs.com/package/@ckeditor/ckeditor5-style/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-table](https://www.npmjs.com/package/@ckeditor/ckeditor5-table/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-template](https://www.npmjs.com/package/@ckeditor/ckeditor5-template/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-track-changes](https://www.npmjs.com/package/@ckeditor/ckeditor5-track-changes/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-typing](https://www.npmjs.com/package/@ckeditor/ckeditor5-typing/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-ui](https://www.npmjs.com/package/@ckeditor/ckeditor5-ui/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-undo](https://www.npmjs.com/package/@ckeditor/ckeditor5-undo/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-upload](https://www.npmjs.com/package/@ckeditor/ckeditor5-upload/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-uploadcare](https://www.npmjs.com/package/@ckeditor/ckeditor5-uploadcare/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-utils](https://www.npmjs.com/package/@ckeditor/ckeditor5-utils/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-widget](https://www.npmjs.com/package/@ckeditor/ckeditor5-widget/v/49.2.1): v49.2.0 => v49.2.1
+* [@ckeditor/ckeditor5-word-count](https://www.npmjs.com/package/@ckeditor/ckeditor5-word-count/v/49.2.1): v49.2.0 => v49.2.1
+* [ckeditor5](https://www.npmjs.com/package/ckeditor5/v/49.2.1): v49.2.0 => v49.2.1
+* [ckeditor5-premium-features](https://www.npmjs.com/package/ckeditor5-premium-features/v/49.2.1): v49.2.0 => v49.2.1
+</details>
+
 ## [49.2.0](https://github.com/ckeditor/ckeditor5/compare/v49.1.0...v49.2.0) (December 2, 2026)
 
 We are happy to announce the release of CKEditor 5 v49.2.0.
