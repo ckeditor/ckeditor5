@@ -224,32 +224,32 @@ importers:
         specifier: 2.14.0
         version: 2.14.0(@types/node@25.9.5)
       '@ckeditor/ckeditor5-dev-build-tools':
-        specifier: ^65.1.1
-        version: 65.1.1(rollup@4.61.1)
+        specifier: ^65.2.0
+        version: 65.2.0(rollup@4.61.1)
       '@ckeditor/ckeditor5-dev-bump-year':
-        specifier: ^65.1.1
-        version: 65.1.1
+        specifier: ^65.2.0
+        version: 65.2.0
       '@ckeditor/ckeditor5-dev-changelog':
-        specifier: ^65.1.1
-        version: 65.1.1(@types/node@25.9.5)(supports-color@7.2.0)
+        specifier: ^65.2.0
+        version: 65.2.0(@types/node@25.9.5)(supports-color@7.2.0)
       '@ckeditor/ckeditor5-dev-docs':
-        specifier: ^65.1.1
-        version: 65.1.1(typescript@5.8.3)
+        specifier: ^65.2.0
+        version: 65.2.0(typescript@5.8.3)
       '@ckeditor/ckeditor5-dev-license-checker':
-        specifier: ^65.1.1
-        version: 65.1.1
+        specifier: ^65.2.0
+        version: 65.2.0
       '@ckeditor/ckeditor5-dev-manual-server':
-        specifier: ^65.1.1
-        version: 65.1.1(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.101.0)(terser@5.51.4)(yaml@2.9.0)
+        specifier: ^65.2.0
+        version: 65.2.0(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.101.0)(terser@5.51.4)(yaml@2.9.0)
       '@ckeditor/ckeditor5-dev-release-tools':
-        specifier: ^65.1.1
-        version: 65.1.1(@types/node@25.9.5)(supports-color@7.2.0)
+        specifier: ^65.2.0
+        version: 65.2.0(@types/node@25.9.5)(supports-color@7.2.0)
       '@ckeditor/ckeditor5-dev-utils':
-        specifier: ^65.1.1
-        version: 65.1.1(supports-color@7.2.0)
+        specifier: ^65.2.0
+        version: 65.2.0(supports-color@7.2.0)
       '@ckeditor/ckeditor5-dev-web-crawler':
-        specifier: ^65.1.1
-        version: 65.1.1(supports-color@7.2.0)(yauzl@3.4.0)
+        specifier: ^65.2.0
+        version: 65.2.0(supports-color@7.2.0)(yauzl@3.4.0)
       '@ckeditor/ckeditor5-inspector':
         specifier: ^5.0.1
         version: 5.0.2
@@ -4541,42 +4541,42 @@ packages:
   '@ckbox/uploader@2.14.0':
     resolution: {integrity: sha512-7TDdcwkmQQtPPYK+2kOa2gyjFH9kSgIFixG4SGhdxY1NiF4nxk5fgkmwQMFASqyR7rAlrV67uBq9CinXkL0UQg==}
 
-  '@ckeditor/ckeditor5-dev-build-tools@65.1.1':
-    resolution: {integrity: sha512-n/C5QCp+Q3qOb1ycWTI3ntr6KknRJHWcvwbHv4ir8NCumykZU6i3kZ6WVpTN2gC0q6fXflD2c+ISX5GKpRltFw==}
+  '@ckeditor/ckeditor5-dev-build-tools@65.2.0':
+    resolution: {integrity: sha512-gqr3qBi44uuvo9NVg0hS2uveHCEC6/3gEqA/35amv5Q5m1W6YXfniit37AMdzFsUOu1PEeEJe7fksNIdoSbfzA==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
     hasBin: true
 
-  '@ckeditor/ckeditor5-dev-bump-year@65.1.1':
-    resolution: {integrity: sha512-CHHbXaavbcORAmhaX99nnK/2zinA/0tgD2mrfJKzpEPdMc7XfHg6kccYeEqiLw4OPW0BFVfyFBoP1RrEZJCaeQ==}
+  '@ckeditor/ckeditor5-dev-bump-year@65.2.0':
+    resolution: {integrity: sha512-jOAAumPZ0ubDnq3ASxo2B9JbvCudce7yOy4TGAYD+3gBa9C2xza/Dj2yGZBngV7Swz9CJtzv/BiU0dytzU3Lrg==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-changelog@65.1.1':
-    resolution: {integrity: sha512-uUFxdXOJ8wfPIXDTE7j73L8ixXUUif3dFdjy08kCgd7h+WjQOBDgnLGT0FQ9AWBhAZJhEVSiue1WHBBVAk5QKg==}
+  '@ckeditor/ckeditor5-dev-changelog@65.2.0':
+    resolution: {integrity: sha512-eMjCWTYKoW+Ica6lpquPOjtxHOLWWcVqpvd6P96eHHg9/D+tnBCPzbVrj7K93rDGadUSIE0vDOoFd/9aNpn2Dg==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
     hasBin: true
 
-  '@ckeditor/ckeditor5-dev-docs@65.1.1':
-    resolution: {integrity: sha512-/FwTy53WvLvaV/UqsIvPU/MBkvScTL+zgxEsyfqtQIk2Gl7ypX6tGcebgcBW+YuJw8IN77lXYPy7fUcQNa7VQA==}
+  '@ckeditor/ckeditor5-dev-docs@65.2.0':
+    resolution: {integrity: sha512-FTUSBHOWml9W7NQtCdSYEiO9IkMhrhfT9+07B4cYBNWG082c8xMBsl3XPylG/pVO8NEyPZt9aLIsQ9npEGPCmA==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-license-checker@65.1.1':
-    resolution: {integrity: sha512-TlVYEK70fDBMMIBoTMzWJrqvp5xjl/2QnGgUpNN68hssL5/SucVEv8XJ2toAdt0yCvsaCRdYzX0+izTS1G/bCw==}
+  '@ckeditor/ckeditor5-dev-license-checker@65.2.0':
+    resolution: {integrity: sha512-3V+01aeOBZkAjKxj7E5ugxftgEbEoid35nTxlmK0MCPfPSeAWnJY6ActzZTQQ8Kc2CN2SNyWnk/Ie1lSeeZF0g==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-manual-server@65.1.1':
-    resolution: {integrity: sha512-Lx7RuGP8LCgmdrEPaOGMdeCXW/+UxeiRow9kJgHEFA8nfddDhvPMfdDqHYy15Dvf77pXKbcPu7ehPKkI10AlvQ==}
+  '@ckeditor/ckeditor5-dev-manual-server@65.2.0':
+    resolution: {integrity: sha512-4d1EnEiU3skK/pRnfEj5G1TudWf78abp71DU1vTk0X1AgCaNVJsAr3PAiEnpmRfa86SvC30VdWURzJYnk1Eysw==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-release-tools@65.1.1':
-    resolution: {integrity: sha512-kg54U7HDx0EUweFLwhzE4pn3J4YCz+vYSvCdV+3Zdhh/KsvOM0sbbH/84C3JGa/dlV8lTyQM3P7xnywH5dGIQA==}
+  '@ckeditor/ckeditor5-dev-release-tools@65.2.0':
+    resolution: {integrity: sha512-ehGjbm+PTVfVAMNLUUxWZ4CnG/JCj+rmkPZFs80rknZfPqKR2Q9PDiF21J6mxtZzOg1FqZ7IUhPKWF3DxUJQpA==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-utils@65.1.1':
-    resolution: {integrity: sha512-iuDY41FA+GlC9ppfTqkQSaUDacJA3Bt2YqBzUmX4K+n/zEzGrfa+ygmDjEYLj/xcElbTY20yCI+k23bKjcMNrw==}
+  '@ckeditor/ckeditor5-dev-utils@65.2.0':
+    resolution: {integrity: sha512-filnWiyMfE+C+x5TAr1k4VSNxBox6SvhSP5FzPzNc+UtEysX2/a7k5gffQyIjLh3OJjtKfhURyS5Rt4XEU8WsQ==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
-  '@ckeditor/ckeditor5-dev-web-crawler@65.1.1':
-    resolution: {integrity: sha512-4y1inXz4EOC6Dx6bGCoiggBTRfKJSSeEvotbkbdNjYvwsZTaCd4af2n4GbfXSsu4XRFWB9W++J8b5fXdIiARVw==}
+  '@ckeditor/ckeditor5-dev-web-crawler@65.2.0':
+    resolution: {integrity: sha512-cgyU8/zBCXCHC3YNTwkPTN5Re7n59byUVv8w1DHOJgeJ8QwY+e+lS0Vb6OceeNnHyp9qDasWbEFRjIG0og0EjA==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
 
   '@ckeditor/ckeditor5-inspector@5.0.2':
@@ -4611,8 +4611,8 @@ packages:
       ckeditor5: '>=49.0.0 || ^0.0.0-nightly || ^0.0.0-internal'
       react: ^16.13.1 || ^17.0.0 || ^18.0.0 || ^19.0.0
 
-  '@ckeditor/typedoc-plugins@65.1.1':
-    resolution: {integrity: sha512-TsfAjjClZqR/hQZ0RHD9S41nw7LeM3JKU8CYaxLjQZQjUa+0avGC/B2Z2/j4k97Xm49EhVJ1FGd90b6k9iUxoA==}
+  '@ckeditor/typedoc-plugins@65.2.0':
+    resolution: {integrity: sha512-m2JKZ8NUaOZk3G539MyoGfsNLVr+WU+qODyoMYMCzFsRPPS2+pEB8docWe9BjWSmDgjJ1pjVqQVT3s2tgCmUew==}
     engines: {node: '>=26.10.0', npm: '>=5.7.1'}
     peerDependencies:
       typedoc: ^0.28.20
@@ -10207,7 +10207,7 @@ snapshots:
       - '@types/hoist-non-react-statics'
       - '@types/node'
 
-  '@ckeditor/ckeditor5-dev-build-tools@65.1.1(rollup@4.61.1)':
+  '@ckeditor/ckeditor5-dev-build-tools@65.2.0(rollup@4.61.1)':
     dependencies:
       '@rollup/pluginutils': 5.4.0(rollup@4.61.1)
       es-toolkit: 1.53.2
@@ -10219,14 +10219,14 @@ snapshots:
     transitivePeerDependencies:
       - rollup
 
-  '@ckeditor/ckeditor5-dev-bump-year@65.1.1':
+  '@ckeditor/ckeditor5-dev-bump-year@65.2.0':
     dependencies:
       glob: 14.0.7
 
-  '@ckeditor/ckeditor5-dev-changelog@65.1.1(@types/node@25.9.5)(supports-color@7.2.0)':
+  '@ckeditor/ckeditor5-dev-changelog@65.2.0(@types/node@25.9.5)(supports-color@7.2.0)':
     dependencies:
       '@11ty/gray-matter': 2.1.0
-      '@ckeditor/ckeditor5-dev-utils': 65.1.1(supports-color@7.2.0)
+      '@ckeditor/ckeditor5-dev-utils': 65.2.0(supports-color@7.2.0)
       '@types/semver': 7.8.0
       cac: 7.0.0
       date-fns: 4.4.0
@@ -10238,9 +10238,9 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@ckeditor/ckeditor5-dev-docs@65.1.1(typescript@5.8.3)':
+  '@ckeditor/ckeditor5-dev-docs@65.2.0(typescript@5.8.3)':
     dependencies:
-      '@ckeditor/typedoc-plugins': 65.1.1(typedoc@0.28.20(typescript@5.8.3))
+      '@ckeditor/typedoc-plugins': 65.2.0(typedoc@0.28.20(typescript@5.8.3))
       glob: 14.0.7
       typedoc: 0.28.20(typescript@5.8.3)
       typedoc-plugin-rename-defaults: 0.7.3(typedoc@0.28.20(typescript@5.8.3))
@@ -10248,12 +10248,12 @@ snapshots:
     transitivePeerDependencies:
       - typescript
 
-  '@ckeditor/ckeditor5-dev-license-checker@65.1.1':
+  '@ckeditor/ckeditor5-dev-license-checker@65.2.0':
     dependencies:
       diff: 8.0.4
       upath: 2.0.1
 
-  '@ckeditor/ckeditor5-dev-manual-server@65.1.1(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.101.0)(terser@5.51.4)(yaml@2.9.0)':
+  '@ckeditor/ckeditor5-dev-manual-server@65.2.0(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.101.0)(terser@5.51.4)(yaml@2.9.0)':
     dependencies:
       '@ckeditor/ckeditor5-inspector': 5.0.2
       vite: 8.4.1(@types/node@25.9.5)(esbuild@0.28.2)(jiti@2.7.0)(sass@1.101.0)(terser@5.51.4)(yaml@2.9.0)
@@ -10271,9 +10271,9 @@ snapshots:
       - tsx
       - yaml
 
-  '@ckeditor/ckeditor5-dev-release-tools@65.1.1(@types/node@25.9.5)(supports-color@7.2.0)':
+  '@ckeditor/ckeditor5-dev-release-tools@65.2.0(@types/node@25.9.5)(supports-color@7.2.0)':
     dependencies:
-      '@ckeditor/ckeditor5-dev-utils': 65.1.1(supports-color@7.2.0)
+      '@ckeditor/ckeditor5-dev-utils': 65.2.0(supports-color@7.2.0)
       '@octokit/rest': 22.0.1
       cli-columns: 4.0.0
       glob: 14.0.7
@@ -10285,7 +10285,7 @@ snapshots:
       - '@types/node'
       - supports-color
 
-  '@ckeditor/ckeditor5-dev-utils@65.1.1(supports-color@7.2.0)':
+  '@ckeditor/ckeditor5-dev-utils@65.2.0(supports-color@7.2.0)':
     dependencies:
       '@types/pacote': 11.1.8
       '@types/shelljs': 0.10.0
@@ -10302,7 +10302,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@ckeditor/ckeditor5-dev-web-crawler@65.1.1(supports-color@7.2.0)(yauzl@3.4.0)':
+  '@ckeditor/ckeditor5-dev-web-crawler@65.2.0(supports-color@7.2.0)(yauzl@3.4.0)':
     dependencies:
       puppeteer: 25.16.0(yauzl@3.4.0)
       puppeteer-cluster: 0.24.0(puppeteer@25.16.0(yauzl@3.4.0))(supports-color@7.2.0)
@@ -10332,7 +10332,7 @@ snapshots:
       ckeditor5: link:packages/ckeditor5
       react: 18.3.1
 
-  '@ckeditor/typedoc-plugins@65.1.1(typedoc@0.28.20(typescript@5.8.3))':
+  '@ckeditor/typedoc-plugins@65.2.0(typedoc@0.28.20(typescript@5.8.3))':
     dependencies:
       typedoc: 0.28.20(typescript@5.8.3)
       upath: 2.0.1
