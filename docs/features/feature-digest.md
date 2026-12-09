@@ -19,7 +19,7 @@ CKEditor&nbsp;AI provides chat, shortcuts, text actions, reviews, and translatio
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='ai-chat'>
+		<ck:card-title level='4' heading-id='ai-chat' toc>
 			AI Chat <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -33,7 +33,7 @@ CKEditor&nbsp;AI provides chat, shortcuts, text actions, reviews, and translatio
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='ai-chat-shortcuts'>
+		<ck:card-title level='4' heading-id='ai-chat-shortcuts' toc>
 			AI Chat Shortcuts <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -47,7 +47,7 @@ CKEditor&nbsp;AI provides chat, shortcuts, text actions, reviews, and translatio
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='ai-quick-actions'>
+		<ck:card-title level='4' heading-id='ai-quick-actions' toc>
 			AI Quick Actions <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -61,7 +61,7 @@ CKEditor&nbsp;AI provides chat, shortcuts, text actions, reviews, and translatio
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='ai-review'>
+		<ck:card-title level='4' heading-id='ai-review' toc>
 			AI Review <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -75,7 +75,7 @@ CKEditor&nbsp;AI provides chat, shortcuts, text actions, reviews, and translatio
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='ai-translate'>
+		<ck:card-title level='4' heading-id='ai-translate' toc>
 			AI Translate <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -89,7 +89,7 @@ CKEditor&nbsp;AI provides chat, shortcuts, text actions, reviews, and translatio
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='ai-multi-root'>
+		<ck:card-title level='4' heading-id='ai-multi-root' toc>
 			AI in multi-root and multi-editor setups <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -129,7 +129,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='full-page-html'>
+		<ck:card-title level='4' heading-id='full-page-html' toc>
 			Full page HTML <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -142,7 +142,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 		</ck:card-footer>
 	</ck:card>
 	<ck:card>
-		<ck:card-title level='4' heading-id='general-html-support'>
+		<ck:card-title level='4' heading-id='general-html-support' toc>
 			General HTML Support (GHS)
 		</ck:card-title>
 		<ck:card-description>
@@ -156,7 +156,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='html-comments'>
+		<ck:card-title level='4' heading-id='html-comments' toc>
 			HTML comment
 		</ck:card-title>
 		<ck:card-description>
@@ -170,7 +170,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='html-embed'>
+		<ck:card-title level='4' heading-id='html-embed' toc>
 			HTML embed <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -184,7 +184,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='show-blocks'>
+		<ck:card-title level='4' heading-id='show-blocks' toc>
 			Show blocks
 		</ck:card-title>
 		<ck:card-description>
@@ -198,7 +198,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='source-editing'>
+		<ck:card-title level='4' heading-id='source-editing' toc>
 			Source code editing
 		</ck:card-title>
 		<ck:card-description>
@@ -212,7 +212,7 @@ Advanced HTML Editing provides general HTML support, offering detailed control o
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='enhanced-source-editing'>
+		<ck:card-title level='4' heading-id='enhanced-source-editing' toc>
 			Enhanced source code editing
 		</ck:card-title>
 		<ck:card-description>
@@ -232,7 +232,7 @@ Block Formatting allows for the organization and emphasis of content through the
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='block-quote'>
+		<ck:card-title level='4' heading-id='block-quote' toc>
 			Block quote
 		</ck:card-title>
 		<ck:card-description>
@@ -246,7 +246,7 @@ Block Formatting allows for the organization and emphasis of content through the
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='headings'>
+		<ck:card-title level='4' heading-id='headings' toc>
 			Headings/paragraph
 		</ck:card-title>
 		<ck:card-description>
@@ -260,7 +260,7 @@ Block Formatting allows for the organization and emphasis of content through the
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='horizontal-line'>
+		<ck:card-title level='4' heading-id='horizontal-line' toc>
 			Horizontal line
 		</ck:card-title>
 		<ck:card-description>
@@ -274,7 +274,7 @@ Block Formatting allows for the organization and emphasis of content through the
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='indent'>
+		<ck:card-title level='4' heading-id='indent' toc>
 			Block indentation
 		</ck:card-title>
 		<ck:card-description>
@@ -326,7 +326,7 @@ The font feature lets you change font family, size, and color (including backgro
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='font-background-color'>
+		<ck:card-title level='4' heading-id='font-background-color' toc>
 			Font background color
 		</ck:card-title>
 		<ck:card-description>
@@ -340,7 +340,7 @@ The font feature lets you change font family, size, and color (including backgro
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='font-color'>
+		<ck:card-title level='4' heading-id='font-color' toc>
 			Font color
 		</ck:card-title>
 		<ck:card-description>
@@ -354,7 +354,7 @@ The font feature lets you change font family, size, and color (including backgro
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='font-family'>
+		<ck:card-title level='4' heading-id='font-family' toc>
 			Font family
 		</ck:card-title>
 		<ck:card-description>
@@ -368,7 +368,7 @@ The font feature lets you change font family, size, and color (including backgro
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='font-size'>
+		<ck:card-title level='4' heading-id='font-size' toc>
 			Font size
 		</ck:card-title>
 		<ck:card-description>
@@ -388,7 +388,7 @@ The image feature allows adding images of various kinds to the rich content insi
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-alt-text'>
+		<ck:card-title level='4' heading-id='image-alt-text' toc>
 			Image alt text
 		</ck:card-title>
 		<ck:card-description>
@@ -402,7 +402,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-captions'>
+		<ck:card-title level='4' heading-id='image-captions' toc>
 			Image captions
 		</ck:card-title>
 		<ck:card-description>
@@ -416,7 +416,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-insert-via-url'>
+		<ck:card-title level='4' heading-id='image-insert-via-url' toc>
 			Image insert via URL
 		</ck:card-title>
 		<ck:card-description>
@@ -430,7 +430,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-linking'>
+		<ck:card-title level='4' heading-id='image-linking' toc>
 			Image linking
 		</ck:card-title>
 		<ck:card-description>
@@ -444,7 +444,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-resize'>
+		<ck:card-title level='4' heading-id='image-resize' toc>
 			Image resize <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -458,7 +458,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-styles'>
+		<ck:card-title level='4' heading-id='image-styles' toc>
 			Image styles
 		</ck:card-title>
 		<ck:card-description>
@@ -472,7 +472,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-upload'>
+		<ck:card-title level='4' heading-id='image-upload' toc>
 			Image upload
 		</ck:card-title>
 		<ck:card-description>
@@ -486,7 +486,7 @@ The image feature allows adding images of various kinds to the rich content insi
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='responsive-images'>
+		<ck:card-title level='4' heading-id='responsive-images' toc>
 			Responsive images
 		</ck:card-title>
 		<ck:card-description>
@@ -514,7 +514,7 @@ Lists allow the creation and management of various list types, including to-do l
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='list-indentation'>
+		<ck:card-title level='4' heading-id='list-indentation' toc>
 			List indentation
 		</ck:card-title>
 		<ck:card-description>
@@ -528,7 +528,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='list-start-index'>
+		<ck:card-title level='4' heading-id='list-start-index' toc>
 			List start index <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -542,7 +542,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='list-styles'>
+		<ck:card-title level='4' heading-id='list-styles' toc>
 			List styles <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -556,7 +556,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='multi-level-lists'>
+		<ck:card-title level='4' heading-id='multi-level-lists' toc>
 			Multi-level lists <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -570,7 +570,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='nested-lists'>
+		<ck:card-title level='4' heading-id='nested-lists' toc>
 			Nested lists
 		</ck:card-title>
 		<ck:card-description>
@@ -584,7 +584,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='ordered-lists'>
+		<ck:card-title level='4' heading-id='ordered-lists' toc>
 			Ordered lists
 		</ck:card-title>
 		<ck:card-description>
@@ -598,7 +598,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='reversed-list'>
+		<ck:card-title level='4' heading-id='reversed-list' toc>
 			Reversed list <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -612,7 +612,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='skip-level-lists'>
+		<ck:card-title level='4' heading-id='skip-level-lists' toc>
 			Skip-level lists
 		</ck:card-title>
 		<ck:card-description>
@@ -626,7 +626,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='to-do-lists'>
+		<ck:card-title level='4' heading-id='to-do-lists' toc>
 			To-do lists
 		</ck:card-title>
 		<ck:card-description>
@@ -640,7 +640,7 @@ Lists allow the creation and management of various list types, including to-do l
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='unordered-lists'>
+		<ck:card-title level='4' heading-id='unordered-lists' toc>
 			Unordered lists
 		</ck:card-title>
 		<ck:card-description>
@@ -684,7 +684,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='columns-resizing'>
+		<ck:card-title level='4' heading-id='columns-resizing' toc>
 			Column and row resizing <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -698,7 +698,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='insert-delete-columns-rows'>
+		<ck:card-title level='4' heading-id='insert-delete-columns-rows' toc>
 			Insert/delete columns & rows
 		</ck:card-title>
 		<ck:card-description>
@@ -712,7 +712,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='merge-split-cells'>
+		<ck:card-title level='4' heading-id='merge-split-cells' toc>
 			Merge & split cells
 		</ck:card-title>
 		<ck:card-description>
@@ -726,7 +726,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='nesting'>
+		<ck:card-title level='4' heading-id='nesting' toc>
 			Nesting
 		</ck:card-title>
 		<ck:card-description>
@@ -740,7 +740,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='styling-tables-cells'>
+		<ck:card-title level='4' heading-id='styling-tables-cells' toc>
 			Styling tables & cells <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -754,7 +754,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='table-headers'>
+		<ck:card-title level='4' heading-id='table-headers' toc>
 			Table headers
 		</ck:card-title>
 		<ck:card-description>
@@ -768,7 +768,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='table-selection'>
+		<ck:card-title level='4' heading-id='table-selection' toc>
 			Table selection
 		</ck:card-title>
 		<ck:card-description>
@@ -782,7 +782,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='table-caption'>
+		<ck:card-title level='4' heading-id='table-caption' toc>
 			Table caption
 		</ck:card-title>
 		<ck:card-description>
@@ -796,7 +796,7 @@ CKEditor 5 provides robust support for tables, with the ability to merge and spl
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='layout-tables'>
+		<ck:card-title level='4' heading-id='layout-tables' toc>
 			Layout tables <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -824,7 +824,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='bold'>
+		<ck:card-title level='4' heading-id='bold' toc>
 			Bold
 		</ck:card-title>
 		<ck:card-description>
@@ -838,7 +838,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='code'>
+		<ck:card-title level='4' heading-id='code' toc>
 			Code
 		</ck:card-title>
 		<ck:card-description>
@@ -852,7 +852,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='highlight'>
+		<ck:card-title level='4' heading-id='highlight' toc>
 			Highlight
 		</ck:card-title>
 		<ck:card-description>
@@ -866,7 +866,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='italic'>
+		<ck:card-title level='4' heading-id='italic' toc>
 			Italic
 		</ck:card-title>
 		<ck:card-description>
@@ -880,7 +880,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='line-height'>
+		<ck:card-title level='4' heading-id='line-height' toc>
 			Line height <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -894,7 +894,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='strikethrough'>
+		<ck:card-title level='4' heading-id='strikethrough' toc>
 			Strikethrough
 		</ck:card-title>
 		<ck:card-description>
@@ -908,7 +908,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='styles'>
+		<ck:card-title level='4' heading-id='styles' toc>
 			Styles
 		</ck:card-title>
 		<ck:card-description>
@@ -922,7 +922,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='subscript'>
+		<ck:card-title level='4' heading-id='subscript' toc>
 			Subscript
 		</ck:card-title>
 		<ck:card-description>
@@ -936,7 +936,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='superscript'>
+		<ck:card-title level='4' heading-id='superscript' toc>
 			Superscript
 		</ck:card-title>
 		<ck:card-description>
@@ -950,7 +950,7 @@ CKEditor 5 provides developers with text editing and formatting features such as
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='underline'>
+		<ck:card-title level='4' heading-id='underline' toc>
 			Underline
 		</ck:card-title>
 		<ck:card-description>
@@ -981,7 +981,7 @@ Collaborate with others - real-time or asynchronously. Comment, co-author, and m
 Asynchronous Collaboration in CKEditor 5 is designed for teams using a turn-based approach to collaboratively write, review, and discuss content within the application. It integrates Track Changes, Comments, and Revision History features to facilitate collaboration.
 
 <ck:card>
-	<ck:card-title level='4' heading-id='local-data-storage'>
+	<ck:card-title level='4' heading-id='local-data-storage' toc>
 		Local data storage <ck:badge variant='premium' />
 	</ck:card-title>
 	<ck:card-description>
@@ -1000,7 +1000,7 @@ Users can add side notes to marked fragments of the document, including text and
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='comments-archive'>
+		<ck:card-title level='4' heading-id='comments-archive' toc>
 			Comments archive <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1014,7 +1014,7 @@ Users can add side notes to marked fragments of the document, including text and
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='comments-outside-editor'>
+		<ck:card-title level='4' heading-id='comments-outside-editor' toc>
 			Comments outside editor <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1028,7 +1028,7 @@ Users can add side notes to marked fragments of the document, including text and
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='sidebar-modes'>
+		<ck:card-title level='4' heading-id='sidebar-modes' toc>
 			Sidebar modes <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1056,7 +1056,7 @@ Real-Time Collaboration in CKEditor 5 is designed for users who are writing, rev
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='co-authoring'>
+		<ck:card-title level='4' heading-id='co-authoring' toc>
 			Co-authoring <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1070,7 +1070,7 @@ Real-Time Collaboration in CKEditor 5 is designed for users who are writing, rev
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='on-premises'>
+		<ck:card-title level='4' heading-id='on-premises' toc>
 			On-premises <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1084,7 +1084,7 @@ Real-Time Collaboration in CKEditor 5 is designed for users who are writing, rev
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='saas'>
+		<ck:card-title level='4' heading-id='saas' toc>
 			SaaS <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1132,7 +1132,7 @@ CKEditor 5 may be your universal starting point for generating content in severa
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='export-to-pdf'>
+		<ck:card-title level='4' heading-id='export-to-pdf' toc>
 			Export to PDF <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1146,7 +1146,7 @@ CKEditor 5 may be your universal starting point for generating content in severa
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='export-to-word'>
+		<ck:card-title level='4' heading-id='export-to-word' toc>
 			Export to Word <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1160,7 +1160,7 @@ CKEditor 5 may be your universal starting point for generating content in severa
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='import-from-word'>
+		<ck:card-title level='4' heading-id='import-from-word' toc>
 			Import from Word <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1196,7 +1196,7 @@ Embed media such as YouTube or Vimeo videos and other rich content directly in y
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='media-embed'>
+		<ck:card-title level='4' heading-id='media-embed' toc>
 			Media embed
 		</ck:card-title>
 		<ck:card-description>
@@ -1210,7 +1210,7 @@ Embed media such as YouTube or Vimeo videos and other rich content directly in y
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='media-embed-resize'>
+		<ck:card-title level='4' heading-id='media-embed-resize' toc>
 			Media embed resize <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1224,7 +1224,7 @@ Embed media such as YouTube or Vimeo videos and other rich content directly in y
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='media-embed-styles'>
+		<ck:card-title level='4' heading-id='media-embed-styles' toc>
 			Media embed styles
 		</ck:card-title>
 		<ck:card-description>
@@ -1272,7 +1272,7 @@ CKEditor 5 Page Utilities enables users to dictate the structuring and print for
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='content-minimap'>
+		<ck:card-title level='4' heading-id='content-minimap' toc>
 			Content minimap
 		</ck:card-title>
 		<ck:card-description>
@@ -1286,7 +1286,7 @@ CKEditor 5 Page Utilities enables users to dictate the structuring and print for
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='document-title'>
+		<ck:card-title level='4' heading-id='document-title' toc>
 			Document title
 		</ck:card-title>
 		<ck:card-description>
@@ -1300,7 +1300,7 @@ CKEditor 5 Page Utilities enables users to dictate the structuring and print for
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='page-break'>
+		<ck:card-title level='4' heading-id='page-break' toc>
 			Page break <ck:badge variant='premium' />
 		</ck:card-title>
 		<ck:card-description>
@@ -1340,7 +1340,7 @@ Automate your workflow with CKEditor 5 automation tools, regardless of whether y
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='autoformatting'>
+		<ck:card-title level='4' heading-id='autoformatting' toc>
 			Autoformatting
 		</ck:card-title>
 		<ck:card-description>
@@ -1354,7 +1354,7 @@ Automate your workflow with CKEditor 5 automation tools, regardless of whether y
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='autolink'>
+		<ck:card-title level='4' heading-id='autolink' toc>
 			Autolink
 		</ck:card-title>
 		<ck:card-description>
@@ -1368,7 +1368,7 @@ Automate your workflow with CKEditor 5 automation tools, regardless of whether y
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='automatic-text-transformations'>
+		<ck:card-title level='4' heading-id='automatic-text-transformations' toc>
 			Automatic text transformations
 		</ck:card-title>
 		<ck:card-description>
@@ -1382,7 +1382,7 @@ Automate your workflow with CKEditor 5 automation tools, regardless of whether y
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='autosave'>
+		<ck:card-title level='4' heading-id='autosave' toc>
 			Autosave
 		</ck:card-title>
 		<ck:card-description>
@@ -1534,7 +1534,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='balloon-block-editor'>
+		<ck:card-title level='4' heading-id='balloon-block-editor' toc>
 			Balloon block editor
 		</ck:card-title>
 		<ck:card-description>
@@ -1548,7 +1548,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='balloon-editor'>
+		<ck:card-title level='4' heading-id='balloon-editor' toc>
 			Balloon editor
 		</ck:card-title>
 		<ck:card-description>
@@ -1562,7 +1562,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='classic-editor'>
+		<ck:card-title level='4' heading-id='classic-editor' toc>
 			Classic editor
 		</ck:card-title>
 		<ck:card-description>
@@ -1576,7 +1576,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='decoupled-editor'>
+		<ck:card-title level='4' heading-id='decoupled-editor' toc>
 			Decoupled editor
 		</ck:card-title>
 		<ck:card-description>
@@ -1590,7 +1590,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='inline-editor'>
+		<ck:card-title level='4' heading-id='inline-editor' toc>
 			Inline editor
 		</ck:card-title>
 		<ck:card-description>
@@ -1604,7 +1604,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='multi-root-editor'>
+		<ck:card-title level='4' heading-id='multi-root-editor' toc>
 			Multi-root editor
 		</ck:card-title>
 		<ck:card-description>
@@ -1623,7 +1623,7 @@ The editor's user interface is dependent on the editor types. The editor provide
 CKEditor 5 provides a wide variety of tools and functions for editing almost any kind of content. This includes a wide array of tools and solutions to make email editing easier and more compatible with various email clients.
 
 <ck:card>
-	<ck:card-title level='4' heading-id='email-configuration-helper'>
+	<ck:card-title level='4' heading-id='email-configuration-helper' toc>
 		Email configuration helper <ck:badge variant='premium' />
 	</ck:card-title>
 	<ck:card-description>
@@ -1650,7 +1650,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='balloon-toolbar'>
+		<ck:card-title level='4' heading-id='balloon-toolbar' toc>
 			Balloon toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1664,7 +1664,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='block-toolbar'>
+		<ck:card-title level='4' heading-id='block-toolbar' toc>
 			Block toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1678,7 +1678,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='classic-toolbar'>
+		<ck:card-title level='4' heading-id='classic-toolbar' toc>
 			Classic toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1692,7 +1692,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='collapsible-toolbar'>
+		<ck:card-title level='4' heading-id='collapsible-toolbar' toc>
 			Collapsible toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1706,7 +1706,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='image-contextual-toolbar'>
+		<ck:card-title level='4' heading-id='image-contextual-toolbar' toc>
 			Image contextual toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1720,7 +1720,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='menu-bar'>
+		<ck:card-title level='4' heading-id='menu-bar' toc>
 			Menu bar
 		</ck:card-title>
 		<ck:card-description>
@@ -1734,7 +1734,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='multiline-toolbar'>
+		<ck:card-title level='4' heading-id='multiline-toolbar' toc>
 			Multiline toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1748,7 +1748,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='nesting-toolbars-in-dropdowns'>
+		<ck:card-title level='4' heading-id='nesting-toolbars-in-dropdowns' toc>
 			Nesting toolbars in dropdowns
 		</ck:card-title>
 		<ck:card-description>
@@ -1762,7 +1762,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='wide-sidebar'>
+		<ck:card-title level='4' heading-id='wide-sidebar' toc>
 			Wide sidebar
 		</ck:card-title>
 		<ck:card-description>
@@ -1776,7 +1776,7 @@ The Toolbar Configuration feature provides different toolbar interfaces for edit
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='table-contextual-toolbar'>
+		<ck:card-title level='4' heading-id='table-contextual-toolbar' toc>
 			Table contextual toolbar
 		</ck:card-title>
 		<ck:card-description>
@@ -1868,7 +1868,7 @@ Select from numerous toolbar styles and over 100 plugins to tailor an editor tha
 
 <ck:columns>
 	<ck:card>
-		<ck:card-title level='4' heading-id='ckeditor-5-inspector'>
+		<ck:card-title level='4' heading-id='ckeditor-5-inspector' toc>
 			CKEditor 5 inspector
 		</ck:card-title>
 		<ck:card-description>
@@ -1882,7 +1882,7 @@ Select from numerous toolbar styles and over 100 plugins to tailor an editor tha
 	</ck:card>
 
 	<ck:card>
-		<ck:card-title level='4' heading-id='cloud-services-rest-api'>
+		<ck:card-title level='4' heading-id='cloud-services-rest-api' toc>
 			Cloud Services REST API
 		</ck:card-title>
 		<ck:card-description>
