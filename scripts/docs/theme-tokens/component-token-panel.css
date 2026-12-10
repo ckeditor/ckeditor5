@@ -209,6 +209,12 @@ live region that announces a copied token name. */
 	white-space: nowrap;
 }
 
+/* A deprecated token is a warning, not a state, so its badge stands out from the state badges. */
+.ck-token-panel__state_deprecated {
+	border-style: dashed;
+	font-weight: 600;
+}
+
 .ck-token-panel__action {
 	flex: none;
 	display: inline-grid;
@@ -445,6 +451,14 @@ live region that announces a copied token name. */
 	align-items: center;
 	gap: var(--spacing-2, 8px);
 	color: var(--color-text-primary, hsl(220 100% 5%));
+}
+
+/* The layer of a token, after its name: muted, in the text font, so it does not read as a part of the name. */
+.ck-token-panel-popover__layer {
+	margin-left: 4px;
+	color: var(--color-text-secondary, hsl(214 4% 36%));
+	font: 400 11px/18px var(--font-family-text, sans-serif);
+	white-space: nowrap;
 }
 
 .ck-token-panel-popover__link {

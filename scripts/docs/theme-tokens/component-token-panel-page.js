@@ -132,7 +132,7 @@
 		closePopover( { restoreFocus: false } );
 
 		const anchor = getAnchor( link );
-		const { steps, end, color } = JSON.parse( link.dataset.chain );
+		const { steps, layers, end, color } = JSON.parse( link.dataset.chain );
 		const name = steps[ 0 ];
 		const isOnPage = anchor.getAttribute( 'href' ).startsWith( '#' );
 
@@ -150,10 +150,20 @@
 		const chain = document.createElement( 'ol' );
 		chain.className = 'ck-token-panel-popover__chain';
 
-		for ( const step of [ ...steps, end ] ) {
+		for ( const [ index, step ] of [ ...steps, end ].entries() ) {
 			const item = document.createElement( 'li' );
 
 			item.textContent = step;
+
+			// The end has no layer: it is a value, not a token.
+			if ( layers[ index ] ) {
+				const layer = document.createElement( 'span' );
+
+				layer.className = 'ck-token-panel-popover__layer';
+				layer.textContent = layers[ index ];
+				item.append( ' ', layer );
+			}
+
 			chain.append( item );
 		}
 

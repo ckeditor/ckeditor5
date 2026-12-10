@@ -5,17 +5,59 @@
 
 :root,
 :host {
+	/** The background. It reads `--ck-widget-padding` too. */
 	--ck-widget-background: var(--ck-color-surface-action);
+
+	/** The padding. */
 	--ck-widget-padding: var(--ck-spacing-sm);
+
+	/** The corner radius. */
 	--ck-widget-border-radius: var(--ck-radius-control);
+
+	/** The gap. */
 	--ck-widget-gap: 2px 4px;
+
+	/** The border color of a focused widget. */
 	--ck-widget-focus-border-color: var(--ck-color-focus-border);
+
+	/** The border color of a pressed widget. */
 	--ck-widget-active-border-color: initial;
+
+	/** The text color. */
 	--ck-widget-text-color: initial;
+
+	/** The text color of a hovered widget. */
 	--ck-widget-hover-text-color: initial;
+
+	/** The outline. */
 	--ck-widget-outline: initial;
+
+	/** The border of a toggled-on widget. */
 	--ck-widget-on-border: initial;
+
+	/** The border. */
 	--ck-widget-border: 1px solid transparent;
+
+	/** The opacity of a disabled widget. It reads a legacy name first. */
+	--ck-widget-opacity-disabled: var(--ck-legacy-widget-opacity, 0.5);
+
+	/** The size of the icon, half of the size of the other component. */
+	--ck-widget-icon-size: calc(0.5 * var(--ck-other-size));
+
+	/** The gap between the parts, declared with the same value in both files of the widget. */
+	--ck-widget-part-gap: 2px;
+
+	/** The border of a widget in a container, which the other component reads. */
+	--ck-widget-context-border: initial;
+
+	/** The corner radius of a widget in a container. */
+	--ck-widget-context-radius: initial;
+
+	/**
+	 * An alias of `--ck-widget-padding`.
+	 * @deprecated --ck-widget-padding
+	 */
+	--ck-widget-old-padding: var(--ck-widget-padding);
 }
 
 .ck.ck-widget {
@@ -28,6 +70,7 @@
 	color: var(--ck-widget-text-color, var(--_ck-widget-fallback-text-color, inherit));
 	gap: var(--ck-widget-gap);
 	outline: var(--ck-widget-outline, none);
+	opacity: var(--ck-legacy-widget-enabled-opacity, 1);
 
 	&:hover {
 		color: var(--ck-widget-hover-text-color, var(--ck-widget-text-color, var(--_ck-widget-fallback-text-color, inherit)));
@@ -40,4 +83,16 @@
 	&.ck-on {
 		--_ck-widget-state-border: var(--ck-widget-on-border);
 	}
+
+	& .ck-widget__part {
+		background: var(--ck-widget-part-background, var(--ck-widget-background));
+	}
+}
+
+/* The container sets the helpers of the other component to its own tokens, and the other component reads them. */
+.ck.ck-widget-container {
+	--_ck-other-context-border: var(--ck-widget-context-border);
+	--_ck-other-context-radius: var(--ck-widget-context-radius);
+
+	border-radius: var(--ck-widget-context-radius, var(--ck-radius-control));
 }

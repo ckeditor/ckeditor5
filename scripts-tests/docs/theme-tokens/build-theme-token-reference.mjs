@@ -559,7 +559,16 @@ describe( 'collectDeclarations()', () => {
 		writeTheme( { 'a.css': ':root { --ck-x: 1px; }', 'nested/b.css': ':root { --ck-x: 2px; }' } );
 
 		expect( () => collectDeclarations( themePath ) ).toThrow(
-			'--ck-x is declared on :root with different values, so its default value is ambiguous.'
+			'--ck-x is declared on :root with different values in a.css and nested/b.css, so the order of the stylesheets ' +
+			'decides which applies.'
+		);
+	} );
+
+	it( 'throws for a token declared in one file with different values, and names the file once', () => {
+		writeTheme( { 'a.css': ':root { --ck-x: 1px; }\n:root { --ck-x: 2px; }' } );
+
+		expect( () => collectDeclarations( themePath ) ).toThrow(
+			'--ck-x is declared on :root more than once in a.css, with different values, so its default value is ambiguous.'
 		);
 	} );
 

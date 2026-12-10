@@ -101,7 +101,8 @@
 	--ck-button-default-active-background-color: var(--ck-color-interactive-active-surface);
 
 	/**
-	 * The background of a disabled button. Toggled-on and action buttons have their own disabled backgrounds.
+	 * The background of a disabled button. Toggled-on and action buttons have their own disabled backgrounds, and an
+	 * outline button keeps its own background.
 	 * @pair --ck-button-default-text-color
 	 */
 	--ck-button-default-disabled-background-color: transparent;
@@ -175,13 +176,13 @@
 
 	/**
 	 * The color of the label and the icon of a save button (`.ck-button-save`), such as the check mark button
-	 * in a form.
+	 * of the color picker.
 	 */
 	--ck-button-save-color: var(--ck-color-feedback-success);
 
 	/**
 	 * The color of the label and the icon of a cancel button (`.ck-button-cancel`), such as the cross button
-	 * in a form.
+	 * of the color picker.
 	 */
 	--ck-button-cancel-color: var(--ck-color-feedback-error);
 
@@ -232,7 +233,8 @@
 	--ck-button-focus-outline-offset: initial;
 
 	/**
-	 * The opacity of the label and the icon of a disabled button.
+	 * The opacity of the label and the icon of a disabled button. On an outline button, it dims the whole button, the
+	 * border included.
 	 */
 	/* Backward compatibility: reads the legacy `--ck-disabled-opacity` first if overridden. */
 	--ck-button-opacity-disabled: var(--ck-disabled-opacity, var(--ck-opacity-disabled));

@@ -10,4 +10,5 @@
 	--ck-color-focus-border: var(--ck-color-base-action);
 	--ck-spacing-sm: 4px;
 	--ck-radius-control: 4px;
+	--ck-border-width-control: 1px;
 }

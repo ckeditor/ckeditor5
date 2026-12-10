@@ -1,0 +1,19 @@
+/**
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+:root,
+:host {
+	/** The size of the other component. */
+	--ck-other-size: 16px;
+
+	/** The border of the other component. */
+	--ck-other-border: 1px solid hsl(0 100% 50%);
+}
+
+.ck.ck-other {
+	border: var(--_ck-other-context-border, var(--ck-other-border));
+	border-radius: var(--_ck-other-context-radius, 8px);
+	width: var(--ck-other-size);
+}

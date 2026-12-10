@@ -89,7 +89,7 @@
 .ck-token-ref__copied {
 	display: none;
 	margin-left: var(--spacing-2, .5rem);
-	font-family: var(--font-family-sans, sans-serif);
+	font-family: var(--font-family-text, sans-serif);
 	font-size: var(--font-size-xs, .75rem);
 	font-weight: normal;
 	color: var(--color-success-600, hsl(150 100% 25%));

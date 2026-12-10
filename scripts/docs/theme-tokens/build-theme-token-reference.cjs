@@ -241,6 +241,7 @@ Object.assign( module.exports, {
 	COPY_ICON,
 	createThemeTokenReference,
 	collectDeclarations,
+	addDeclarations,
 	isTokenSet,
 	resolve,
 	simplifyCalc,
@@ -251,7 +252,9 @@ Object.assign( module.exports, {
 	getPreviewType,
 	getReferencedTokens,
 	collectAliases,
+	getAliasTarget,
 	getFollowedTokens,
+	resolveAlias,
 	createFollowerIndex,
 	getAllFollowers,
 	splitDescription,
@@ -793,18 +796,42 @@ function evaluateCalc( value ) {
  */
 function collectDeclarations( themePath ) {
 	const declarations = new Map();
+	const declaredIn = new Map();
 
-	for ( const file of globSync( '**/*.css', { cwd: themePath } ) ) {
-		for ( const token of extractThemeTokens( path.join( themePath, file ) ).tokens ) {
-			if ( declarations.has( token.name ) && declarations.get( token.name ) !== token.value ) {
-				throw new Error( `${ token.name } is declared on :root with different values, so its default value is ambiguous.` );
-			}
-
-			declarations.set( token.name, token.value );
-		}
+	for ( const file of globSync( '**/*.css', { cwd: themePath } ).sort() ) {
+		addDeclarations( extractThemeTokens( path.join( themePath, file ) ).tokens, file, declarations, declaredIn );
 	}
 
 	return declarations;
+}
+
+/**
+ * Adds the `:root` tokens of a theme file to the declarations, and the file to `declaredIn` for each token declared for
+ * the first time. A token declared on `:root` with different values in two files has no single default value, because
+ * the order of the stylesheets decides which applies, so it throws and names both files. Two different values in one
+ * file are a mistake too. The theme token reference and the component token panels share this check, so they always agree
+ * on whether the theme is valid.
+ */
+function addDeclarations( tokens, file, declarations, declaredIn ) {
+	for ( const token of tokens ) {
+		if ( declarations.has( token.name ) && declarations.get( token.name ) !== token.value ) {
+			const firstFile = declaredIn.get( token.name );
+
+			if ( firstFile === file ) {
+				throw new Error( `${ token.name } is declared on :root more than once in ${ file }, with different values, so its ` +
+					'default value is ambiguous.' );
+			}
+
+			throw new Error( `${ token.name } is declared on :root with different values in ${ firstFile } and ${ file }, so the ` +
+				'order of the stylesheets decides which applies.' );
+		}
+
+		declarations.set( token.name, token.value );
+
+		if ( !declaredIn.has( token.name ) ) {
+			declaredIn.set( token.name, file );
+		}
+	}
 }
 
 /**
@@ -879,20 +906,17 @@ function getReferencedTokens( value, declarations ) {
 }
 
 /**
- * Returns the aliases of the theme, as a map from an alias to the token that it reads. An alias is a token marked with
- * `@deprecated`, or a legacy name in `_legacy-foundation-aliases.css`, whose value is a single `var()`.
+ * Returns the aliases of the theme, as a map from an alias to the token that it reads. See `getAliasTarget()`.
  */
 function collectAliases( themePath ) {
 	const aliases = new Map();
 
 	for ( const file of globSync( '**/*.css', { cwd: themePath } ) ) {
-		const isAliasFile = path.basename( file ) === '_legacy-foundation-aliases.css';
-
 		for ( const token of extractThemeTokens( path.join( themePath, file ) ).tokens ) {
-			const target = /^var\((--[\w-]+)\)$/.exec( token.value );
+			const target = getAliasTarget( token, file );
 
-			if ( target && ( token.deprecated || isAliasFile ) ) {
-				aliases.set( token.name, target[ 1 ] );
+			if ( target ) {
+				aliases.set( token.name, target );
 			}
 		}
 	}
@@ -901,20 +925,38 @@ function collectAliases( themePath ) {
 }
 
 /**
+ * Returns the token that an alias reads, or `null` when the token is not an alias. An alias is a token marked with
+ * `@deprecated`, or a legacy name in `_legacy-foundation-aliases.css`, whose value is a single `var()`. The file is the
+ * path of the theme file that declares the token.
+ */
+function getAliasTarget( token, file ) {
+	const target = /^var\((--[\w-]+)\)$/.exec( token.value );
+	const isAliasFile = path.basename( file ) === '_legacy-foundation-aliases.css';
+
+	return target && ( token.deprecated || isAliasFile ) ? target[ 1 ] : null;
+}
+
+/**
  * Returns the tokens that a token follows, as the details show them. An alias in between is skipped, so the details
  * never suggest overriding a name that the theme keeps only for compatibility.
  */
 function getFollowedTokens( token, declarations, aliases ) {
-	return [ ...new Set( getReferencedTokens( token.value, declarations ).map( name => {
-		const seen = new Set();
+	return [ ...new Set( getReferencedTokens( token.value, declarations ).map( name => resolveAlias( name, aliases ) ) ) ];
+}
 
-		while ( aliases.has( name ) && !seen.has( name ) ) {
-			seen.add( name );
-			name = aliases.get( name );
-		}
+/**
+ * Returns the token that a name leads to through the aliases (see `collectAliases()`), also through an alias of an alias,
+ * or the name itself when it is not an alias.
+ */
+function resolveAlias( name, aliases ) {
+	const seen = new Set();
 
-		return name;
-	} ) ) ];
+	while ( aliases.has( name ) && !seen.has( name ) ) {
+		seen.add( name );
+		name = aliases.get( name );
+	}
+
+	return name;
 }
 
 /**

@@ -21,7 +21,9 @@ export default defineConfig( {
 		],
 		exclude: [
 			'scripts-tests/vitest.config.mjs',
-			'scripts-tests/**/_utils.mjs'
+			'scripts-tests/**/_utils.mjs',
+			// The fixtures include `*.cjs` data files, which are not tests.
+			'scripts-tests/**/fixtures/**'
 		],
 		coverage: {
 			provider: 'v8',
