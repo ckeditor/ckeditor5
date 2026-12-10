@@ -2,7 +2,7 @@
 category: framework-architecture
 meta-title: UI Components | CKEditor 5 Framework Documentation
 order: 50
-modified_at: 2026-11-30
+modified_at: 2026-12-04
 ---
 
 # UI components
@@ -75,6 +75,10 @@ Two positions describe the placement of the ballon. The first one describes the 
 * `southEastArrowNorthEast`
 * `viewportStickyNorth`
 
+{@exec ../scripts/docs/theme-tokens/panels/assets.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/balloon-all.cjs}
+
 ## Button
 
 {@snippet framework/ui/ui-button}
@@ -82,8 +86,6 @@ Two positions describe the placement of the ballon. The first one describes the 
 There are two basic buttons in the CKEditor&nbsp;5 UI library: a standard button and a switch. You can instantiate the standard button with the {@link module:ui/button/buttonview~ButtonView `ButtonView`} class. By modifying the passed configuration, you can get different button variants and states. The {@link module:ui/button/buttonlabelview~ButtonLabelView `ButtonLabelView`} class is a default implementation of the button's label. It supports dynamic text via the {@link module:ui/button/buttonlabelview~ButtonLabelView#text `text`} property.
 
 The button variants and states below list the theme tokens that style them. A button token changes only buttons. Most button tokens default to a semantic token, such as {@link framework/theme-token-reference#\-\-ck-color-interactive-primary-surface `--ck-color-interactive-primary-surface`}, which also styles other components, like the primary buttons of dialogs and forms. Override the semantic token to change a role in the whole UI. Learn more in the {@link framework/theme-customization Theme customization} guide.
-
-{@exec ../scripts/docs/theme-tokens/panels/assets.cjs}
 
 {@exec ../scripts/docs/theme-tokens/panels/button-all.cjs}
 
@@ -352,6 +354,8 @@ ClassicEditor
 	} );
 ```
 
+{@exec ../scripts/docs/theme-tokens/panels/tooltip-all.cjs}
+
 ### States
 
 {@snippet framework/ui/ui-button-states}
@@ -445,6 +449,8 @@ document.getElementById( 'button-switch' ).append( switchButton.element );
 ```
 </code-switcher>
 
+{@exec ../scripts/docs/theme-tokens/panels/switch-all.cjs}
+
 ## Dropdown
 
 {@snippet framework/ui/ui-dropdown}
@@ -452,6 +458,8 @@ document.getElementById( 'button-switch' ).append( switchButton.element );
 A dropdown consists of two elements: a button and a panel. The button expands the dropdown menu. The dropdown panel can hold any UI element.
 
 You can use the {@link module:ui/dropdown/utils#createDropdown `createDropdown()`} helper method to create a dropdown. By default, it uses the {@link module:ui/dropdown/button/dropdownbuttonview~DropdownButtonView `DropdownButtonView`} class. You can replace it with the {@link module:ui/button/buttonview~ButtonView `ButtonView`} or {@link module:ui/dropdown/button/splitbuttonview~SplitButtonView `SplitButtonView`} class.
+
+{@exec ../scripts/docs/theme-tokens/panels/dropdown-all.cjs}
 
 ### List
 
@@ -497,6 +505,8 @@ document.getElementById( 'dropdown-list' ).append( listDropdown.element );
 ```
 </code-switcher>
 
+{@exec ../scripts/docs/theme-tokens/panels/dropdown-list.cjs}
+
 ### Toolbar
 
 You can use the {@link module:ui/dropdown/utils#addToolbarToDropdown `addToolbarToDropdown()`} helper function to add a toolbar to the dropdown. Inside the toolbar, you can put buttons.
@@ -533,6 +543,8 @@ toolbarDropdown.render();
 document.getElementById( 'toolbar-button' ).append( toolbarDropdown.element );
 ```
 </code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/dropdown-toolbar.cjs}
 
 ### Menu
 
@@ -584,6 +596,8 @@ document.getElementById( 'menu-dropdown' ).append( menuDropdown.element );
 ```
 </code-switcher>
 
+{@exec ../scripts/docs/theme-tokens/panels/dropdown-menu.cjs}
+
 ### Split button
 
 Besides the standard button, you can also use the split button for a dropdown. It has two clickable sections: one for the main action and a second for expanding the dropdown with more options.
@@ -621,6 +635,8 @@ splitButtonDropdown.render();
 document.getElementById( 'dropdown-split-button' ).append( buttonDropdown.element );
 ```
 </code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/dropdown-split-button.cjs}
 
 ### States
 
@@ -784,6 +800,8 @@ ClassicEditor
 
 See the guide about the {@link framework/architecture/ui-library#dialogs-and-modals API of the dialog system}.
 
+{@exec ../scripts/docs/theme-tokens/panels/dialog-all.cjs}
+
 ## Modal
 
 {@snippet framework/ui/ui-modal}
@@ -899,6 +917,8 @@ ClassicEditor
 
 See the guide about the {@link framework/architecture/ui-library#dialogs-and-modals API of the dialog system}.
 
+A modal is a dialog, so it uses the dialog tokens. They are listed in the {@link framework/architecture/ui-components#dialog Dialog} section.
+
 ## Icons
 
 {@snippet framework/ui/ui-icons}
@@ -920,7 +940,9 @@ document.getElementById( 'icon-bold' ).append( icon.element );
 
 CKEditor&nbsp;5 features use different icons. You can find them in the `@ckeditor/ckeditor5-icons` package.
 
-You can also {@link framework/architecture/ui-library#setting-label-icon-and-tooltip add a custom icon to the dropdown} by providing the entire XML string of the icon
+You can also {@link framework/architecture/ui-library#setting-label-icon-and-tooltip add a custom icon to the dropdown} by providing the entire XML string of the icon.
+
+{@exec ../scripts/docs/theme-tokens/panels/icon-all.cjs}
 
 ## Input
 
@@ -932,6 +954,8 @@ To create them, use the {@link module:ui/labeledfield/labeledfieldview~LabeledFi
 
 * An instance of the {@link module:ui/labeledfield/labeledfieldview~LabeledFieldView#locale `locale`} class.
 * A helper function, depending on the type of field you want to create.
+
+{@exec ../scripts/docs/theme-tokens/panels/input-all.cjs}
 
 ### Text
 
@@ -1011,6 +1035,74 @@ document.getElementById( 'input-disabled' ).append( disabledInput.element );
 ```
 </code-switcher>
 
+## Color selector
+
+{@snippet framework/ui/ui-color-selector}
+
+A color selector lets the user pick a color from a grid of color tiles or from a color picker. Features such as font color and table properties use it. You can create a color selector with the {@link module:ui/colorselector/colorselectorview~ColorSelectorView `ColorSelectorView`} class. Pass the colors of the grid as {@link module:ui/colorgrid/colorgridview~ColorDefinition color definitions}. Then call the {@link module:ui/colorselector/colorselectorview~ColorSelectorView#appendUI `appendUI()`} method, which adds the color grids and the color picker. When the user picks a color, the selector fires the {@link module:ui/colorselector/colorselectorview~ColorSelectorView#event:execute `execute`} event with its value.
+
+<code-switcher>
+```js
+import { ColorSelectorView, Locale } from 'ckeditor5';
+
+const locale = new Locale();
+
+const colors = [
+	{ color: 'hsl(0, 0%, 0%)', label: 'Black', options: { hasBorder: false } },
+	{ color: 'hsl(0, 0%, 60%)', label: 'Gray', options: { hasBorder: false } },
+	{ color: 'hsl(0, 0%, 100%)', label: 'White', options: { hasBorder: true } },
+	{ color: 'hsl(0, 75%, 60%)', label: 'Red', options: { hasBorder: false } },
+	{ color: 'hsl(120, 75%, 60%)', label: 'Green', options: { hasBorder: false } },
+	{ color: 'hsl(240, 75%, 60%)', label: 'Blue', options: { hasBorder: false } }
+];
+
+const colorSelector = new ColorSelectorView( locale, {
+	colors,
+	columns: 6,
+	removeButtonLabel: 'Remove color',
+	colorPickerLabel: 'Color picker',
+	colorPickerViewConfig: { format: 'hsl' }
+} );
+
+colorSelector.render();
+colorSelector.appendUI();
+
+// The color selected before the color picker opened, restored when the user cancels the color picker.
+let colorBeforePicker;
+
+// Marks the picked color as selected. The "Save" button of the color picker goes back to the color grid.
+colorSelector.on( 'execute', ( evt, data ) => {
+	if ( data.source === 'colorPickerSaveButton' ) {
+		colorSelector.showColorGridsFragment();
+
+		return;
+	}
+
+	colorSelector.selectedColor = data.value;
+	colorSelector.updateSelectedColors();
+} );
+
+colorSelector.on( 'colorPicker:show', () => {
+	colorBeforePicker = colorSelector.selectedColor;
+} );
+
+// The "Cancel" button of the color picker restores the previous color and goes back to the color grid.
+colorSelector.on( 'colorPicker:cancel', () => {
+	colorSelector.selectedColor = colorBeforePicker;
+	colorSelector.updateSelectedColors();
+	colorSelector.showColorGridsFragment();
+} );
+
+document.querySelector( '.ui-color-selector' ).append( colorSelector.element );
+```
+</code-switcher>
+
+The grid of color tiles is a {@link module:ui/colorgrid/colorgridview~ColorGridView `ColorGridView`}, so its tokens are listed in a panel of their own.
+
+{@exec ../scripts/docs/theme-tokens/panels/color-selector-all.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/color-selector-grid.cjs}
+
 ## Search
 
 {@snippet framework/ui/ui-search}
@@ -1025,7 +1117,7 @@ A search component allows you to filter a list of items based on a specified que
 Some sub-components and classes that can help with better presentation of the results:
 
 * The {@link module:ui/search/searchresultsview~SearchResultsView `SearchResultsView`} component hosts the filtered and the information views. It is a sub-component of the {@link module:ui/search/text/searchtextview~SearchTextView `SearchTextView`}.
-* The {@link module:ui/autocomplete/autocompleteview~AutocompleteView `AutocompleteView`} component lists proposed results when the user starts typing and hides them when it is out of focus. It extends the {@link module:ui/search/text/searchtextview~SearchTextView `SearchTextView`} class.
+* The {@link module:ui/autocomplete/autocompleteview~AutocompleteView `AutocompleteView`} component lists proposed results when the user starts typing and hides them when it is out of focus. It extends the {@link module:ui/search/text/searchtextview~SearchTextView `SearchTextView`} class. See the {@link framework/architecture/ui-components#autocomplete Autocomplete} section.
 * To group list items, you can use the {@link module:ui/list/listitemgroupview~ListItemGroupView `ListItemGroupView`} class.
 * To highlight some results (or some text in general), you can use the {@link module:ui/highlightedtext/highlightedtextview~HighlightedTextView `HighlightedTextView`} class.
 
@@ -1058,6 +1150,76 @@ document.querySelector( '.ui-search' ).append( searchView.element );
 
 Check out the {@link features/ai-assistant-overview#demo AI Assistant} feature to see how all the UI pieces work together in a more complex setup.
 
+The query field of a search is a labeled field, and its results are usually a list. Their tokens are listed in the {@link framework/architecture/ui-components#input Input} section and in the {@link framework/architecture/ui-components#list List} subsection of the Dropdown section.
+
+{@exec ../scripts/docs/theme-tokens/panels/search-all.cjs}
+
+## Autocomplete
+
+{@snippet framework/ui/ui-autocomplete}
+
+An autocomplete is a text field that shows matching results in a floating list while the user types. The list hides when the field loses focus. You can create an autocomplete with the {@link module:ui/autocomplete/autocompleteview~AutocompleteView `AutocompleteView`} class. It extends the {@link module:ui/search/text/searchtextview~SearchTextView `SearchTextView`} class, so it takes the same configuration as a search, with two more options:
+
+* {@link module:ui/autocomplete/autocompleteview~AutocompleteViewConfig#queryMinChars `queryMinChars`} &ndash; The number of characters that the user must type before the results show up.
+* {@link module:ui/autocomplete/autocompleteview~AutocompleteViewConfig#resetOnBlur `resetOnBlur`} &ndash; Whether the field clears when it loses focus.
+
+When the user picks a result, the filtered view must fire the {@link module:ui/search/filteredview~FilteredViewExecuteEvent `execute`} event with the value of the result. The autocomplete then puts this value in the field and hides the list.
+
+<code-switcher>
+```js
+import {
+	AutocompleteView,
+	ButtonView,
+	ListItemView,
+	ListView,
+	Locale
+} from 'ckeditor5';
+
+const locale = new Locale();
+
+const filteredView = new ListView( locale );
+const fruits = [ 'Apple', 'Banana', 'Cherry', 'Grape', 'Orange' ];
+
+for ( const fruit of fruits ) {
+	const item = new ListItemView( locale );
+	const button = new ButtonView( locale );
+
+	button.set( { label: fruit, withText: true } );
+	button.on( 'execute', () => filteredView.fire( 'execute', { value: fruit } ) );
+	item.children.add( button );
+	filteredView.items.add( item );
+}
+
+// Shows the items whose label matches the query and returns the numbers that the search displays.
+filteredView.filter = regExp => {
+	let resultsCount = 0;
+
+	for ( const item of filteredView.items ) {
+		const button = item.children.first;
+
+		// The search passes a global regular expression, so use `match()`, which does not keep the position of the last match.
+		item.isVisible = !regExp || button.label.match( regExp ) !== null;
+		resultsCount += item.isVisible ? 1 : 0;
+	}
+
+	return { resultsCount, totalItemsCount: filteredView.items.length };
+};
+
+const autocompleteView = new AutocompleteView( locale, {
+	filteredView,
+	queryView: {
+		label: 'Fruit'
+	}
+} );
+
+autocompleteView.render();
+
+document.querySelector( '.ui-autocomplete' ).append( autocompleteView.element );
+```
+</code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/autocomplete-all.cjs}
+
 ## Spinner
 
 {@snippet framework/ui/ui-spinner}
@@ -1076,6 +1238,71 @@ spinner.render();
 document.querySelector( '.ui-spinner' ).append( spinner.element );
 ```
 </code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/spinner-all.cjs}
+
+## Tabs
+
+{@snippet framework/ui/ui-tabs}
+
+Tabs let the user switch between panels of content. You can create a tab with the {@link module:ui/tabs/tabbuttonview~TabButtonView `TabButtonView`} class. A tab is a toggleable button, so the selected tab is the one whose {@link module:ui/button/button~Button#isOn `isOn`} property is `true`. Set the {@link module:ui/tabs/tabbuttonview~TabButtonViewOptions#side `side`} option to the side of the content where the tabs are: `'top'`, `'left'`, or `'right'`. The selected tab shows an indicator bar on the edge that faces the content. To hold the content of a tab, use the {@link module:ui/tabs/tabpanelview~TabPanelView `TabPanelView`} class.
+
+<code-switcher>
+```js
+import { TabButtonView, Locale, IconBold, IconItalic, IconUnderline } from 'ckeditor5';
+
+const locale = new Locale();
+
+// Creates a group of tabs in which only the clicked tab is selected.
+function createTabs( definitions, side ) {
+	const tabs = definitions.map( definition => {
+		const tab = new TabButtonView( locale, { side } );
+
+		tab.set( definition );
+		tab.render();
+
+		return tab;
+	} );
+
+	for ( const tab of tabs ) {
+		tab.on( 'execute', () => {
+			for ( const otherTab of tabs ) {
+				otherTab.isOn = otherTab === tab;
+			}
+		} );
+	}
+
+	tabs[ 0 ].isOn = true;
+
+	return tabs;
+}
+
+const textTabs = createTabs( [
+	{ label: 'General', withText: true },
+	{ label: 'Advanced', withText: true },
+	{ label: 'About', withText: true }
+], 'top' );
+
+const iconTabs = createTabs( [
+	{ label: 'Bold', icon: IconBold },
+	{ label: 'Italic', icon: IconItalic },
+	{ label: 'Underline', icon: IconUnderline }
+], 'left' );
+
+const textTabsRow = document.createElement( 'div' );
+textTabsRow.style.display = 'flex';
+textTabsRow.append( ...textTabs.map( tab => tab.element ) );
+
+const iconTabsColumn = document.createElement( 'div' );
+iconTabsColumn.style.display = 'flex';
+iconTabsColumn.style.flexDirection = 'column';
+iconTabsColumn.append( ...iconTabs.map( tab => tab.element ) );
+
+document.querySelector( '.ui-tabs' ).append( textTabsRow, iconTabsColumn );
+```
+</code-switcher>
+
+{@exec ../scripts/docs/theme-tokens/panels/tabs-all.cjs}
 
 ## Textarea
 
@@ -1100,24 +1327,32 @@ document.querySelector( '.ui-textarea' ).append( textarea.element );
 ```
 </code-switcher>
 
+A textarea is a text field, so it uses the input tokens. They are listed in the {@link framework/architecture/ui-components#input Input} section.
+
 ## Toolbar
 
 A toolbar is a base for other components. Usually, you would put other UI elements inside it. It can also be nested inside a balloon or dropdown. You can use the {@link module:ui/toolbar/toolbarview~ToolbarView `ToolbarView`} class to instantiate a toolbar.
+
+{@exec ../scripts/docs/theme-tokens/panels/toolbar-all.cjs}
 
 ### Text
 
 {@snippet framework/ui/ui-toolbar-text}
 
-You can put different UI elements inside a toolbar. A simple text node is one example. You can use the {@link module:ui/toolbar/toolbarview~ToolbarView#items `items`} property to add a component to a toolbar.
+You can put different UI elements inside a toolbar. A text element is one example. You can use the {@link module:ui/toolbar/toolbarview~ToolbarView#items `items`} property to add a component to a toolbar.
 
 <code-switcher>
 ```js
-import { ToolbarView, View,	Locale } from 'ckeditor5';
+import { ToolbarView, View, Locale } from 'ckeditor5';
 
 const locale = new Locale();
 
 const text = new View();
-text.element = document.createTextNode( 'Toolbar text' );
+text.element = document.createElement( 'span' );
+text.element.textContent = 'Toolbar text';
+
+// A plain element inherits the font size of the page, so match the font size of the toolbar buttons.
+text.element.style.fontSize = 'var(--ck-button-font-size)';
 
 const toolbarText = new ToolbarView( locale );
 toolbarText.items.add( text );
@@ -1262,3 +1497,27 @@ toolbarCompact.render();
 document.getElementById( 'toolbar-compact' ).append( toolbarCompact.element );
 ```
 </code-switcher>
+
+## Menu bar
+
+The menu bar gives access to the features of the editor, organized in menus. You do not build it from UI components yourself: the editor creates it from the {@link module:core/editor/editorconfig~EditorConfig#menuBar `menuBar`} configuration. To learn how to show the menu bar and arrange its menus, see the {@link getting-started/setup/menubar Menu bar} guide. The panel below lists the theme tokens of the {@link module:ui/menubar/menubarview~MenuBarView `MenuBarView`} class and its menus.
+
+{@exec ../scripts/docs/theme-tokens/panels/menu-bar-all.cjs}
+
+## Other components
+
+The components below have no section of their own in this guide. Each panel lists the theme tokens of one component and its parts.
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-block-toolbar.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-collapsible.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-editor-ui.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-form.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-responsive-form.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-form-row.cjs}
+
+{@exec ../scripts/docs/theme-tokens/panels/other-components-sticky-panel.cjs}

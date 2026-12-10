@@ -10,7 +10,10 @@ const locale = new Locale();
 
 const text = new View();
 text.element = document.createElement( 'span' );
-text.element.innerHTML = 'Toolbar text';
+text.element.textContent = 'Toolbar text';
+
+// A plain element inherits the font size of the page, so match the font size of the toolbar buttons.
+text.element.style.fontSize = 'var(--ck-button-font-size)';
 
 const toolbarText = new ToolbarView( locale );
 toolbarText.items.add( text );

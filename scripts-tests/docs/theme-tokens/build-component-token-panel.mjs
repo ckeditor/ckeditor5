@@ -37,50 +37,6 @@ const GUIDE_PATH = fileURLToPath( new URL( '../../../docs/framework/architecture
 const PANEL_MODULE_PREFIX = '../scripts/docs/theme-tokens/panels/';
 const ASSETS_EXPRESSION = `${ PANEL_MODULE_PREFIX }assets.cjs`;
 
-// The token files of `ckeditor5-ui` that no data file lists yet. The PR that adds the panels of the other components
-// gives each of them a home and removes this list. The test fails when a file of the list gets a home, so the list only
-// shrinks, and when a new token file has no home.
-const FILES_WITHOUT_HOME = [
-	'components/autocomplete/autocomplete.css',
-	'components/button/listitembutton.css',
-	'components/button/switchbutton.css',
-	'components/collapsible/collapsible.css',
-	'components/colorgrid/colorgrid.css',
-	'components/colorselector/colorselector.css',
-	'components/dialog/dialog.css',
-	'components/dropdown/dropdown.css',
-	'components/dropdown/listdropdown.css',
-	'components/dropdown/menu/dropdownmenubutton.css',
-	'components/dropdown/menu/dropdownmenulistitem.css',
-	'components/dropdown/menu/dropdownmenulistitembutton.css',
-	'components/dropdown/menu/dropdownmenupanel.css',
-	'components/dropdown/splitbutton.css',
-	'components/dropdown/toolbardropdown.css',
-	'components/editorui/accessibilityhelp.css',
-	'components/editorui/editorui.css',
-	'components/form/form.css',
-	'components/formheader/formheader.css',
-	'components/formrow/formrow.css',
-	'components/icon/icon.css',
-	'components/input/input.css',
-	'components/labeledfield/labeledfieldview.css',
-	'components/list/list.css',
-	'components/menubar/menubar.css',
-	'components/menubar/menubarmenubutton.css',
-	'components/menubar/menubarmenulistitem.css',
-	'components/menubar/menubarmenulistitembutton.css',
-	'components/menubar/menubarmenupanel.css',
-	'components/panel/balloonpanel.css',
-	'components/panel/stickypanel.css',
-	'components/responsive-form/responsiveform.css',
-	'components/search/search.css',
-	'components/spinner/spinner.css',
-	'components/tabs/tabbutton.css',
-	'components/toolbar/blocktoolbar.css',
-	'components/toolbar/toolbar.css',
-	'components/tooltip/tooltip.css'
-];
-
 const WIDGET = require( './fixtures/component-tokens/widget.cjs' );
 const OTHER = require( './fixtures/component-tokens/other.cjs' );
 
@@ -1379,10 +1335,10 @@ describe( 'the component token panels', () => {
 			'would share an id on the page. Declare it in one file, or list both files in one data file.' ).toEqual( [] );
 		expect( dataFilesWithoutPanels, 'A data file in component-tokens/ has no panels. Add a panel entry, its module in ' +
 			'panels/, and its {@exec} line in ui-components.md, or remove the data file.' ).toEqual( [] );
-		expect( filesWithoutHome, 'A CSS file with :root tokens has no home, or a file of FILES_WITHOUT_HOME got one. Give a ' +
-			'new file a home: add it to the files of a data file in component-tokens/ (or add a data file with a section of its own ' +
-			'in the guide), list its tokens in a panel, and add the panel modules and their {@exec} lines in ' +
-			'ui-components.md. Remove a file that got a home from FILES_WITHOUT_HOME.' ).toEqual( FILES_WITHOUT_HOME );
+		expect( filesWithoutHome, 'A CSS file with :root tokens has no home. Give it a home: add it to the files of a data file ' +
+			'in component-tokens/ (or add a data file with a section of its own in the guide, or a panel in other-components.cjs ' +
+			'for a component without one), list its tokens in a panel, and add the panel modules and their {@exec} lines in ' +
+			'ui-components.md.' ).toEqual( [] );
 	} );
 } );
 

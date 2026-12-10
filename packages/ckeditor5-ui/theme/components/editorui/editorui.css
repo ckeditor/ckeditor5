@@ -180,7 +180,7 @@
  * not editing roots, so they keep their look.
  */
 :where(.ck.ck-editor__editable_root:not(.ck-editor__nested-editable)) {
-	background: var(--ck-editor-editable-background);
+	background: var(--ck-editor-editable-background, transparent);
 
 	/* An internal helper (not a token) that `.ck-editor__editable_inline` reads for its border color, so the border
 	   keeps its specificity and rules such as the revision history roots still override it. Secondary editors keep

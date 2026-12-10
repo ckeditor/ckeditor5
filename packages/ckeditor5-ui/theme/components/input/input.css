@@ -64,9 +64,9 @@
 	--ck-input-disabled-border-color: var(--ck-color-border-control);
 
 	/**
-	 * The color of the text in a read-only text field.
+	 * The color of the text in a read-only text field, and of the label of a disabled field or of an empty field
+	 * without focus.
 	 */
-	/* The labeled field also uses it for the label of a disabled field and of an empty field without focus. */
 	--ck-input-disabled-text-color: var(--ck-color-text-disabled);
 
 	/* Border */
