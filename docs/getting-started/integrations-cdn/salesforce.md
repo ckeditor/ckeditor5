@@ -11,6 +11,10 @@ modified_at: 2025-04-04
 
 You can integrate CKEditor&nbsp;5 into [Salesforce](https://www.salesforce.com/) using [Visualforce pages](https://help.salesforce.com/s/articleView?id=platform.pages_pages.htm&type=5). This guide shows how to create a Visualforce page with the editor and embed it in a Lightning page.
 
+<info-box>
+	To use CKEditor&nbsp;5 in a Lightning web component, follow the {@link getting-started/integrations/salesforce#integrating-ckeditor-5-in-a-lightning-web-component ZIP guide} instead. Salesforce requires Lightning web components to load JavaScript libraries from [static resources in your org](https://developer.salesforce.com/docs/platform/lightning-components-security/guide/content-security-policy-intro.html), so they cannot load the editor from CDN. A trusted URL does not change this.
+</info-box>
+
 {@snippet getting-started/use-builder}
 
 ## Prerequisites

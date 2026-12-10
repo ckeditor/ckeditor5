@@ -35,7 +35,7 @@ Do you want to use a framework? Native integrations with the most popular librar
 * Integrate CKEditor&nbsp;5 with **Nuxt** using {@link getting-started/integrations-cdn/nuxt CDN} or {@link getting-started/integrations/nuxt npm}.
 * Integrate CKEditor&nbsp;5 with **Vue.js 3.x** using {@link getting-started/integrations-cdn/vue-default-cdn CDN} or {@link getting-started/integrations/vue-default-npm npm}.
 * Integrate CKEditor&nbsp;5 with **Vue.js 2.x** using {@link getting-started/integrations/vuejs-v2 npm}.
-* Integrate CKEditor&nbsp;5 with **Salesforce** using {@link getting-started/integrations-cdn/salesforce CDN} or {@link getting-started/integrations/salesforce npm}.
+* Integrate CKEditor&nbsp;5 with **Salesforce** using {@link getting-started/integrations-cdn/salesforce CDN} or {@link getting-started/integrations/salesforce ZIP}.
 * Integrate CKEditor&nbsp;5 with **Svelte** using {@link getting-started/integrations-cdn/svelte CDN} or {@link getting-started/integrations/svelte npm}.
 * Integrate CKEditor&nbsp;5 with **Spring-boot** using {@link getting-started/integrations-cdn/spring-boot CDN} or {@link getting-started/integrations/spring-boot npm}.
 * Integrate CKEditor&nbsp;5 with **jQuery** using {@link getting-started/integrations-cdn/jquery CDN} or {@link getting-started/integrations/jquery npm}.
