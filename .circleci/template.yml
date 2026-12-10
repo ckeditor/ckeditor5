@@ -40,7 +40,7 @@ commands:
             sudo apt-get update
             sudo apt install fonts-noto-color-emoji
 
-  # Installs the same version as Chrome in other jobs, and makes Puppeteer use it instead of the version it is pinned to.
+  # Chrome for Testing can publish a different patch than desktop Chrome for the same build.
   # It runs `pnpm exec`, so it requires installed dependencies.
   install_chrome_headless_shell_command:
     description: "Install chrome-headless-shell"
@@ -48,17 +48,18 @@ commands:
       - restore_cache:
           name: Restore chrome-headless-shell cache
           keys:
-            - chrome-headless-shell-v1-<< pipeline.parameters.chromeVersion >>-{{ arch }}
+            - chrome-headless-shell-v2-<< pipeline.parameters.chromeVersion >>-{{ arch }}
       - run:
           name: Install chrome-headless-shell
           command: |
-            BIN="$(pnpm exec puppeteer browsers install "chrome-headless-shell@<< pipeline.parameters.chromeVersion >>" --format '{{path}}')"
+            CHROME_VERSION="<< pipeline.parameters.chromeVersion >>"
+            BIN="$(pnpm exec puppeteer browsers install "chrome-headless-shell@${CHROME_VERSION%.*}" --format '{{path}}')"
             [[ -x "$BIN" ]] || { echo "chrome-headless-shell not found at '$BIN'."; exit 1; }
             echo "Using chrome-headless-shell at $BIN"
             echo "export PUPPETEER_EXECUTABLE_PATH=\"$BIN\"" >> "$BASH_ENV"
       - save_cache:
           name: Save chrome-headless-shell cache
-          key: chrome-headless-shell-v1-<< pipeline.parameters.chromeVersion >>-{{ arch }}
+          key: chrome-headless-shell-v2-<< pipeline.parameters.chromeVersion >>-{{ arch }}
           paths:
             - ~/.cache/puppeteer/chrome-headless-shell
 
