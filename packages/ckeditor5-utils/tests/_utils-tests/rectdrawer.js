@@ -10,7 +10,7 @@ import { createElement } from '../../src/dom/createelement.js';
 import { RectDrawer } from '../../tests/_utils/rectdrawer.js';
 
 const DEFAULT_STYLES = 'position: fixed; ' +
-	'outline: blue solid 1px; ' +
+	'outline: 1px solid blue; ' +
 	'outline-offset: -1px; ' +
 	'z-index: 999; ' +
 	'opacity: 0.5; ' +
