@@ -158,16 +158,20 @@
 					}
 				}
 			}
-			&:hover {
-				/* To prevent the widget outline from being cut off at the bottom
-				when the next cell or table has a background color, for example. */
-				z-index: var(--ck-z-default, var(--ck-z-base));
+			@media (hover: hover) {
+				&:hover {
+					/* To prevent the widget outline from being cut off at the bottom
+					when the next cell or table has a background color, for example. */
+					z-index: var(--ck-z-default, var(--ck-z-base));
+				}
 			}
 
+			/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- Only hover shows this control on a table, because a tap in a table does not select it. */
 			&:hover > .ck-widget__selection-handle {
 				opacity: 0.75;
 				visibility: visible;
 
+				/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 				&:hover {
 					opacity: 1;
 				}
@@ -176,6 +180,7 @@
 			/* Because of setting the opacity to 0.75 to the selection handle for the layout table,
 			it overrides the similar selector in widget (specificity is higher),
 			thats why we must override it here also. */
+			/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 			&:has( .ck-widget.table:hover ) > .ck-widget__selection-handle {
 				opacity: 0;
 				visibility: hidden;

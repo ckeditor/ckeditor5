@@ -41,13 +41,18 @@
 		transition: none;
 	}
 
-	&.ck-widget_selected,
-	&.ck-widget_selected:hover {
+	&.ck-widget_selected {
 		outline: var(--ck-widget-outline-thickness) solid var(--ck-color-focus-border, var(--ck-color-interactive-focus-border));
 	}
 
-	&:hover {
-		outline-color: var(--ck-color-widget-hover-border, var(--ck-widget-hover-border-color));
+	@media (hover: hover) {
+		&.ck-widget_selected:hover {
+			outline: var(--ck-widget-outline-thickness) solid var(--ck-color-focus-border, var(--ck-color-interactive-focus-border));
+		}
+
+		&:hover {
+			outline-color: var(--ck-color-widget-hover-border, var(--ck-widget-hover-border-color));
+		}
 	}
 	/* This is neccessary for type around UI to be positioned properly. */
 	position: relative
@@ -131,13 +136,16 @@
 		}
 
 		/* Advertise using the look of the icon that once clicked the handler, the widget will be selected. */
-		&:hover .ck-icon .ck-icon__selected-indicator {
-			opacity: 1;
+		@media (hover: hover) {
+			&:hover .ck-icon .ck-icon__selected-indicator {
+				opacity: 1;
+			}
 		}
 		position: absolute
 	}
 
 	/* Show the selection handler on mouse hover over the widget, but not for nested widgets. */
+	/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- Only hover shows this control on a table, because a tap in a table does not select it. */
 	&:hover > .ck-widget__selection-handle {
 		opacity: 1;
 		background-color: var(--ck-color-widget-hover-border, var(--ck-widget-hover-border-color));
@@ -146,6 +154,7 @@
 
 	/* Show the selection handler when the widget is selected, but not for nested widgets. */
 	&.ck-widget_selected,
+	/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 	&.ck-widget_selected:hover {
 		& > .ck-widget__selection-handle {
 			opacity: 1;
@@ -185,9 +194,14 @@
 	}
 
 	&.ck-widget_with-selection-handle {
-		& .ck-widget__selection-handle,
-		& .ck-widget__selection-handle:hover {
+		& .ck-widget__selection-handle {
 			background: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+		}
+
+		@media (hover: hover) {
+			& .ck-widget__selection-handle:hover {
+				background: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+			}
 		}
 	}
 }
@@ -196,12 +210,15 @@
 * Hide the outline of all widget parents when the widget is being hovered.
 */
 
-.ck .ck-widget:has( .ck-widget.table:hover ) {
-	outline-color: transparent;
+@media (hover: hover) {
+	.ck .ck-widget:has( .ck-widget.table:hover ) {
+		outline-color: transparent;
+	}
 }
 
 /* Hide the selection handle on mouse hover over the widget of all the widget parents. */
 
+/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 .ck .ck-widget.ck-widget_with-selection-handle:has( .ck-widget.table:hover ) > .ck-widget__selection-handle {
 	opacity: 0;
 	visibility: hidden;
@@ -211,14 +228,31 @@
 
 
 .ck.ck-editor__editable.ck-blurred .ck-widget {
-	&.ck-widget_selected,
-	&.ck-widget_selected:hover {
+	&.ck-widget_selected {
 		outline-color: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
 
 		&.ck-widget_with-selection-handle {
-			& > .ck-widget__selection-handle,
-			& > .ck-widget__selection-handle:hover {
+			& > .ck-widget__selection-handle {
 				background: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+			}
+
+			@media (hover: hover) {
+				& > .ck-widget__selection-handle:hover {
+					background: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+				}
+			}
+		}
+	}
+
+	@media (hover: hover) {
+		&.ck-widget_selected:hover {
+			outline-color: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+
+			&.ck-widget_with-selection-handle {
+				& > .ck-widget__selection-handle,
+				& > .ck-widget__selection-handle:hover {
+					background: var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+				}
 			}
 		}
 	}

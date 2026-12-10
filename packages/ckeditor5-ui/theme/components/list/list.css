@@ -165,8 +165,10 @@
 				box-shadow: none;
 			}
 
-			&:hover:not(.ck-disabled) {
-				background: var(--ck-color-list-button-on-background-focus, var(--ck-color-list-button-on-background, var(--ck-list-button-on-background-color)));
+			@media (hover: hover) {
+				&:hover:not(.ck-disabled) {
+					background: var(--ck-color-list-button-on-background-focus, var(--ck-color-list-button-on-background, var(--ck-list-button-on-background-color)));
+				}
 			}
 
 			&:focus:not(.ck-disabled) {
@@ -174,8 +176,10 @@
 			}
 		}
 
-		&:hover:not(.ck-disabled) {
-			background: var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color));
+		@media (hover: hover) {
+			&:hover:not(.ck-disabled) {
+				background: var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color));
+			}
 		}
 	}
 
@@ -186,9 +190,11 @@
 			background: var(--ck-color-list-background, var(--ck-list-background-color));
 			color: inherit;
 
-			&:hover:not(.ck-disabled) {
-				background: var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color));
-				color: inherit;
+			@media (hover: hover) {
+				&:hover:not(.ck-disabled) {
+					background: var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color));
+					color: inherit;
+				}
 			}
 		}
 	}

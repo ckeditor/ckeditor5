@@ -64,8 +64,10 @@
 			cursor: text;
 		}
 
-		&:hover {
-			background: var(--ck-color-restricted-editing-exception-hover-background);
+		@media (hover: hover) {
+			&:hover {
+				background: var(--ck-color-restricted-editing-exception-hover-background);
+			}
 		}
 	}
 }

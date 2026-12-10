@@ -45,16 +45,27 @@
 			transition: none;
 		}
 
-		&:hover {
-			background:hsla( var(--ck-color-minimap-tracker-background), .3 );
+		@media (hover: hover) {
+			&:hover {
+				background:hsla( var(--ck-color-minimap-tracker-background), .3 );
+			}
 		}
 
-		&.ck-minimap__position-tracker_dragging,
-		&.ck-minimap__position-tracker_dragging:hover {
+		&.ck-minimap__position-tracker_dragging {
 			background:hsla( var(--ck-color-minimap-tracker-background), .4 );
 
 			&::after {
 				opacity: 1;
+			}
+		}
+
+		@media (hover: hover) {
+			&.ck-minimap__position-tracker_dragging:hover {
+				background:hsla( var(--ck-color-minimap-tracker-background), .4 );
+
+				&::after {
+					opacity: 1;
+				}
 			}
 		}
 

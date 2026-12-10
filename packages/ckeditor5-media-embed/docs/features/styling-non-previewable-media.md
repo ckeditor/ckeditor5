@@ -60,8 +60,10 @@ Finally, make sure the URL in the placeholder has the right contrast:
 	color: hsl(282, 100%, 93%);
 }
 
-.ck-media__wrapper[data-oembed-url*="ckeditor.com"] .ck-media__placeholder__url .ck-media__placeholder__url__text:hover {
-	color: hsl(0, 100%, 100%);
+@media (hover: hover) {
+	.ck-media__wrapper[data-oembed-url*="ckeditor.com"] .ck-media__placeholder__url .ck-media__placeholder__url__text:hover {
+		color: hsl(0, 100%, 100%);
+	}
 }
 ```
 

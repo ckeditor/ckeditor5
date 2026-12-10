@@ -396,8 +396,10 @@ function customItemRenderer( item ) {
 		color: hsl(0, 0%, 45%);
 	}
 
-	.ck-mentions .mention__item:hover:not(.ck-on) .mention__item__full-name {
-		color: hsl(0, 0%, 40%);
+	@media (hover: hover) {
+		.ck-mentions .mention__item:hover:not(.ck-on) .mention__item__full-name {
+			color: hsl(0, 0%, 40%);
+		}
 	}
 
 	/* ---- Chat editor content styles ----------------------------------------------------------- */

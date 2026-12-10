@@ -64,10 +64,12 @@
 
 		/* The cell under the pointer. Without this rule it takes the generic button hover background, which differs from
 		   the other selected cells; the fallbacks keep that default, so a theme can align the two. */
-		&:hover:not(.ck-disabled) {
-			border-color: var(--ck-insert-table-dropdown-box-hover-border-color, var(--ck-insert-table-dropdown-box-on-border-color, var(--ck-color-focus-border, var(--ck-color-interactive-focus-border))));
-			background: var(--ck-insert-table-dropdown-box-hover-background, var(--ck-button-hover-background));
-			box-shadow: var(--ck-insert-table-dropdown-box-hover-shadow);
+		@media (hover: hover) {
+			&:hover:not(.ck-disabled) {
+				border-color: var(--ck-insert-table-dropdown-box-hover-border-color, var(--ck-insert-table-dropdown-box-on-border-color, var(--ck-color-focus-border, var(--ck-color-interactive-focus-border))));
+				background: var(--ck-insert-table-dropdown-box-hover-background, var(--ck-button-hover-background));
+				box-shadow: var(--ck-insert-table-dropdown-box-hover-shadow);
+			}
 		}
 	}
 }

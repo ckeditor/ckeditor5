@@ -42,6 +42,7 @@
 	display: none;
 }
 
+/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- Only hover shows this control, so touch devices show it on tap. */
 .ck.ck-editor__editable .table .ck-table-column-resizer:hover,
 .ck.ck-editor__editable .table .ck-table-column-resizer__active {
 	background-color: var(--ck-color-table-column-resizer-hover);

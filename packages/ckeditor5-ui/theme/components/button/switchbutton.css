@@ -82,9 +82,16 @@
 	 * Changing toggle switch (background, outline) is enough to carry the information about the
 	 * state of the entire component (https://github.com/ckeditor/ckeditor5/issues/12519)
 	 */
-	&, &:hover, &:focus, &:active, &.ck-on:hover, &.ck-on:focus, &.ck-on:active {
+	&, &:focus, &:active, &.ck-on:focus, &.ck-on:active {
 		color: inherit;
 		background: transparent;
+	}
+
+	@media (hover: hover) {
+		&:hover, &.ck-on:hover {
+			color: inherit;
+			background: transparent;
+		}
 	}
 
 	& .ck-button__label {
@@ -143,13 +150,15 @@
 			display: block
 		}
 
-		&:hover {
-			background: var(--ck-color-switch-button-off-hover-background, var(--ck-switch-button-off-hover-background-color));
+		@media (hover: hover) {
+			&:hover {
+				background: var(--ck-color-switch-button-off-hover-background, var(--ck-switch-button-off-hover-background-color));
 
-			& .ck-button__toggle__inner {
-				/* Backward compatibility: reads `--ck-switch-button-inner-hover-shadow`, a legacy name kept as a token
-				   of this component and declared above. The fallback is never used. */
-				box-shadow: var(--ck-switch-button-inner-hover-shadow, 0 0 0 5px hsl(0 0% 0% / 0.1));
+				& .ck-button__toggle__inner {
+					/* Backward compatibility: reads `--ck-switch-button-inner-hover-shadow`, a legacy name kept as a token
+					   of this component and declared above. The fallback is never used. */
+					box-shadow: var(--ck-switch-button-inner-hover-shadow, 0 0 0 5px hsl(0 0% 0% / 0.1));
+				}
 			}
 		}
 		display: block
@@ -177,8 +186,10 @@
 		& .ck-button__toggle {
 			background: var(--ck-color-switch-button-on-background, var(--ck-switch-button-on-background-color));
 
-			&:hover {
-				background: var(--ck-color-switch-button-on-hover-background, var(--ck-switch-button-on-hover-background-color));
+			@media (hover: hover) {
+				&:hover {
+					background: var(--ck-color-switch-button-on-hover-background, var(--ck-switch-button-on-hover-background-color));
+				}
 			}
 
 			& .ck-button__toggle__inner {

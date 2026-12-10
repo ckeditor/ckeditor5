@@ -99,8 +99,10 @@
 				z-index: 1; /* Stay on top of the preview with the shadow. */
 			}
 
-			&:hover {
-				border-color: var(--ck-style-panel-button-on-hover-border-color);
+			@media (hover: hover) {
+				&:hover {
+					border-color: var(--ck-style-panel-button-on-hover-border-color);
+				}
 			}
 		}
 
@@ -109,16 +111,20 @@
 				background: var(--ck-style-panel-button-label-background);
 			}
 
-			&:hover .ck-button__label {
-				background: var(--ck-style-panel-button-hover-label-background);
+			@media (hover: hover) {
+				&:hover .ck-button__label {
+					background: var(--ck-style-panel-button-hover-label-background);
+				}
 			}
 		}
 
-		&:hover:not(.ck-disabled):not(.ck-on) {
-			border-color: var(--ck-style-panel-button-hover-border-color);
+		@media (hover: hover) {
+			&:hover:not(.ck-disabled):not(.ck-on) {
+				border-color: var(--ck-style-panel-button-hover-border-color);
 
-			& .ck-style-grid__button__preview {
-				opacity: 1;
+				& .ck-style-grid__button__preview {
+					opacity: 1;
+				}
 			}
 		}
 		flex-direction: column

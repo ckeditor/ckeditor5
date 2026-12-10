@@ -1492,3 +1492,71 @@ The rule is autofixable. The fix adds `:host` as a new selector after `:root`, i
 	--ck-bookmark-icon-hover-fill-color: var(--ck-widget-hover-border-color);
 }
 ```
+
+### Hover styles require `@media (hover: hover)`: `ckeditor5-rules/require-hover-media-query`
+
+Mobile browsers apply `:hover` styles when the user taps an element, and the styles stay until the user taps somewhere else. Thus, this rule requires each selector with `:hover`, also inside `:not()`, to be inside `@media (hover: hover)`, which a touch device does not match.
+
+The query checks only the primary input of the device. Thus, a tablet with a mouse, where the primary input is touch, shows no hover styles for the mouse. A laptop with a touchscreen, where the primary input is a touchpad, still applies hover styles on tap.
+
+The query must be an ancestor of the rule, at any level. It can have more conditions, for example `(hover: hover) and (pointer: fine)`. In a list of queries, each query must require `(hover: hover)`. The rule does not accept `(hover)` or `(any-hover: hover)`.
+
+The rule reports three kinds of selectors:
+
+* The selectors of a rule where each selector can match only with hover. The fix wraps the rule in `@media (hover: hover)` in its current position, so the cascade order does not change.
+* A `:hover` selector in a list with other selectors. Move the `:hover` selectors to a copy of the rule directly after it, inside the query. The other selectors stay in place, because they must also apply on touch devices. This also applies to a list of options inside `:is()`, `:where()`, or `:has()`, for example `:is(.a:hover, .a.ck-on)`.
+* A selector with `:not(:hover)`. A tap also changes the elements that it matches, so it needs the query too. To keep its styles on touch devices, also put a copy of the rule into `@media (hover: none)`, with `:active` in place of `:hover`. The copy has the same specificity, and it excludes a pressed element, as `:not(:hover)` does for a mouse.
+
+Only the first kind is autofixable, because the other two kinds need a copy of the declarations.
+
+👎&nbsp; Example of incorrect code for this rule:
+
+```css
+.ck-button {
+	&:hover,
+	&:focus {
+		background: var(--ck-color-button-default-hover-background);
+	}
+
+	&.ck-on:not(:hover) {
+		background: transparent;
+	}
+}
+```
+
+👍&nbsp; Example of correct code for this rule:
+
+```css
+.ck-button {
+	&:focus {
+		background: var(--ck-color-button-default-hover-background);
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: var(--ck-color-button-default-hover-background);
+		}
+
+		&.ck-on:not(:hover) {
+			background: transparent;
+		}
+	}
+
+	@media (hover: none) {
+		&.ck-on:not(:active) {
+			background: transparent;
+		}
+	}
+}
+```
+
+A control that only hover shows is an exception, because a tap must still show it on touch devices. Keep its selector outside the query. On the line above the selector, add an `eslint-disable-next-line` comment for the rule, with the reason after `--`:
+
+```css
+/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- Only hover shows this control, so touch devices show it on tap. */
+.ck-table-column-resizer:hover {
+	opacity: 0.25;
+}
+```
+
+Do the same for each `:hover` rule that overrides the styles of this control. For example, a rule can hide the control when the user hovers a nested widget. The rule that shows the control also applies on touch devices, so its overrides must apply there too.

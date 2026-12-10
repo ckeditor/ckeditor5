@@ -143,8 +143,18 @@
 		p,
 		section,
 		:where(figure.image, figure.table) figcaption
-	):where(:not(.ck-widget_selected):not(.ck-widget:hover)) {
-		outline: 1px dashed var(--ck-show-blocks-border-color);
+	) {
+		@media (hover: hover) {
+			&:where(:not(.ck-widget_selected):not(.ck-widget:hover)) {
+				outline: 1px dashed var(--ck-show-blocks-border-color);
+			}
+		}
+
+		@media (hover: none) {
+			&:where(:not(.ck-widget_selected):not(.ck-widget:active)) {
+				outline: 1px dashed var(--ck-show-blocks-border-color);
+			}
+		}
 	}
 
 	/*

@@ -370,8 +370,10 @@
 	}
 
 	&:not(.ck-disabled) {
-		&:hover {
-			background: var(--ck-button-hover-background);
+		@media (hover: hover) {
+			&:hover {
+				background: var(--ck-button-hover-background);
+			}
 		}
 
 		&:active {
@@ -386,8 +388,10 @@
 	   (an internal helper, like `--_ck-button-fallback-text-color`) to give its buttons their own hover color without
 	   shadowing the public tokens. */
 	&:where(:not(.ck-on, .ck-button-action, .ck-button-save, .ck-button-cancel, .ck-button_outline, .ck-disabled)) {
-		&:hover {
-			color: var(--ck-button-default-hover-text-color, var(--_ck-button-fallback-hover-text-color, var(--ck-button-default-text-color, var(--_ck-button-fallback-text-color, inherit))));
+		@media (hover: hover) {
+			&:hover {
+				color: var(--ck-button-default-hover-text-color, var(--_ck-button-fallback-hover-text-color, var(--ck-button-default-text-color, var(--_ck-button-fallback-text-color, inherit))));
+			}
 		}
 
 		&:active {
@@ -692,8 +696,10 @@
 				color: var(--ck-button-outline-color);
 				background: var(--ck-button-outline-active-background);
 
-				&:hover {
-					background: var(--ck-button-outline-active-hover-background);
+				@media (hover: hover) {
+					&:hover {
+						background: var(--ck-button-outline-active-hover-background);
+					}
 				}
 			}
 		}
@@ -711,8 +717,10 @@
 			}
 		}
 
-		&:hover:not(.ck-disabled, :active, .ck-on) {
-			background: var(--ck-button-outline-hover-background);
+		@media (hover: hover) {
+			&:hover:not(.ck-disabled, :active, .ck-on) {
+				background: var(--ck-button-outline-hover-background);
+			}
 		}
 	}
 }

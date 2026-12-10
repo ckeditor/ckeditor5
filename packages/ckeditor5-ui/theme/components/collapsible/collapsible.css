@@ -43,11 +43,18 @@
 		}
 
 		&:active,
-		&:not(:focus),
-		&:hover:not(:focus) {
+		&:not(:focus) {
 			background: transparent;
 			border-color: transparent;
 			box-shadow: none;
+		}
+
+		@media (hover: hover) {
+			&:hover:not(:focus) {
+				background: transparent;
+				border-color: transparent;
+				box-shadow: none;
+			}
 		}
 
 		& > .ck-icon {

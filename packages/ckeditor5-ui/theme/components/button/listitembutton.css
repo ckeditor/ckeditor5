@@ -103,14 +103,23 @@
 	 * This is a workaround to make sure that the background is not overridden and uses similar
 	 * selector specificity as the other overrides.
 	 */
-	&:hover:not(.ck-disabled),
-	&.ck-button.ck-on:hover,
-	&.ck-on:not(.ck-list-item-button_toggleable),
-	&.ck-on:hover {
+	&.ck-on:not(.ck-list-item-button_toggleable) {
 		background: var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color));
 
 		&:not(.ck-disabled) {
 			color: var(--ck-list-item-button-hover-text-color, var(--ck-list-item-button-text-color, var(--ck-color-text)));
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover:not(.ck-disabled),
+		&.ck-button.ck-on:hover,
+		&.ck-on:hover {
+			background: var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color));
+
+			&:not(.ck-disabled) {
+				color: var(--ck-list-item-button-hover-text-color, var(--ck-list-item-button-text-color, var(--ck-color-text)));
+			}
 		}
 	}
 
@@ -121,8 +130,10 @@
 	&.ck-button.ck-on:not(.ck-list-item-button_toggleable) {
 		background: var(--ck-list-item-button-open-background, var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color)));
 
-		&:hover {
-			background: var(--ck-list-item-button-open-hover-background, var(--ck-list-item-button-open-background, var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color))));
+		@media (hover: hover) {
+			&:hover {
+				background: var(--ck-list-item-button-open-hover-background, var(--ck-list-item-button-open-background, var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color))));
+			}
 		}
 
 		&:not(.ck-disabled) {
@@ -134,8 +145,10 @@
 	&.ck-list-item-button_toggleable.ck-on {
 		color: var(--ck-list-item-button-on-text-color, var(--ck-list-item-button-text-color, var(--ck-color-text)));
 
-		&:hover:not(.ck-disabled) {
-			background: var(--ck-list-item-button-on-hover-background, var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color)));
+		@media (hover: hover) {
+			&:hover:not(.ck-disabled) {
+				background: var(--ck-list-item-button-on-hover-background, var(--ck-color-list-button-hover-background, var(--ck-list-button-hover-background-color)));
+			}
 		}
 	}
 }

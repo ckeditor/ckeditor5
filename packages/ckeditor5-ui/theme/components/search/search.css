@@ -106,8 +106,10 @@
 					left: var(--ck-spacing-control-icon-gap);
 				}
 
-				&:hover {
-					opacity: 1;
+				@media (hover: hover) {
+					&:hover {
+						opacity: 1;
+					}
 				}
 			}
 

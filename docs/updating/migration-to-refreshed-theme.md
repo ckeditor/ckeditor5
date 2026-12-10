@@ -1452,8 +1452,7 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	--ck-thread-input-border-radius: var(--ck-border-radius-control);
 }
 
-.ck.ck-annotation-wrapper--active,
-.ck.ck-annotation-wrapper:hover {
+.ck.ck-annotation-wrapper--active {
 	& .ck-annotation__actions .ck-comment--resolve {
 		color: var(--ck-button-save-color);
 	}
@@ -1467,8 +1466,26 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	}
 }
 
-.ck.ck-annotation-wrapper:not(.ck-annotation-wrapper--active):hover {
-	box-shadow: var(--ck-drop-shadow, var(--ck-shadow-md));
+@media (hover: hover) {
+	.ck.ck-annotation-wrapper:hover {
+		& .ck-annotation__actions .ck-comment--resolve {
+			color: var(--ck-button-save-color);
+		}
+
+		& .ck-suggestion--accept:not(.ck-disabled) {
+			color: var(--ck-button-save-color);
+		}
+
+		& .ck-suggestion--discard:not(.ck-disabled) {
+			color: var(--ck-button-cancel-color);
+		}
+	}
+}
+
+@media (hover: hover) {
+	.ck.ck-annotation-wrapper:not(.ck-annotation-wrapper--active):hover {
+		box-shadow: var(--ck-drop-shadow, var(--ck-shadow-md));
+	}
 }
 
 .ck.ck-annotation-wrapper--active {
@@ -1754,20 +1771,37 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	&.ck-revision-history-sidebar__revision_selected .ck-revision-history-sidebar__revision__actions .ck-dropdown__button {
 		color: var(--ck-revision-history-revision-selected-actions-text-color, var(--ck-revision-history-revision-selected-input-text-color));
 
-		&:hover,
 		&.ck-on {
 			background: var(--ck-button-hover-background);
 			color: var(--ck-revision-history-revision-selected-actions-hover-text-color, initial);
 		}
+
+		@media (hover: hover) {
+			&:hover {
+				background: var(--ck-button-hover-background);
+				color: var(--ck-revision-history-revision-selected-actions-hover-text-color, initial);
+			}
+		}
 	}
 
 	&.ck-revision-history-sidebar__revision_highlighted .ck-revision-history-sidebar__revision__actions .ck-dropdown__button {
-		&:hover,
 		&.ck-on {
 			background: var(--ck-revision-history-revision-highlighted-hover-background-color);
 
+			@media (hover: hover) {
+				&:hover {
+					filter: brightness(95%);
+				}
+			}
+		}
+
+		@media (hover: hover) {
 			&:hover {
-				filter: brightness(95%);
+				background: var(--ck-revision-history-revision-highlighted-hover-background-color);
+
+				&:hover {
+					filter: brightness(95%);
+				}
 			}
 		}
 	}

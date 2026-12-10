@@ -33,17 +33,22 @@ a.ck.ck-button.ck-link-toolbar__preview {
 	}
 
 	&,
-	&:hover,
 	&:focus,
 	&:active {
 		background: none;
+	}
+
+	@media (hover: hover) {
+		&:hover {
+			background: none;
+			text-decoration: underline;
+		}
 	}
 
 	&:active {
 		box-shadow: none;
 	}
 
-	&:hover,
 	&:focus {
 		text-decoration: underline;
 	}

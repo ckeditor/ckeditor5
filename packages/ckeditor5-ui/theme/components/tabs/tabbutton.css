@@ -235,24 +235,28 @@
 
 	/* Inactive tabs only, so a hover override never replaces the active background. The exclusion sits in `:where()`
 	   to keep the specificity of the focus rules below. */
-	&:not(.ck-disabled):where(:not(.ck-on)):hover {
-		background: var(--ck-tab-button-hover-background, var(--ck-tab-button-active-background));
+	@media (hover: hover) {
+		&:not(.ck-disabled):where(:not(.ck-on)):hover {
+			background: var(--ck-tab-button-hover-background, var(--ck-tab-button-active-background));
+		}
 	}
 
 	&:not(.ck-disabled):focus {
 		background: var(--ck-tab-button-focus-background);
 	}
 
-	/* Focused and hovered at once uses its own background. */
-	&:not(.ck-disabled):hover:focus {
-		background: var(--ck-tab-button-focus-hover-background);
-	}
+	@media (hover: hover) {
+		/* Focused and hovered at once uses its own background. */
+		&:not(.ck-disabled):hover:focus {
+			background: var(--ck-tab-button-focus-hover-background);
+		}
 
-	/* Hover grows the indicator to its hover size only on inactive tabs; an active (.ck-on) tab keeps
-	   its active-size indicator on hover. */
-	&:not(.ck-disabled):not(.ck-on):hover {
-		--ck-tab-button-indicator-length: var(--ck-tab-button-indicator-hover-height);
-		--ck-tab-button-indicator-color: var(--ck-tab-button-indicator-hover-color);
+		/* Hover grows the indicator to its hover size only on inactive tabs; an active (.ck-on) tab keeps
+		   its active-size indicator on hover. */
+		&:not(.ck-disabled):not(.ck-on):hover {
+			--ck-tab-button-indicator-length: var(--ck-tab-button-indicator-hover-height);
+			--ck-tab-button-indicator-color: var(--ck-tab-button-indicator-hover-color);
+		}
 	}
 
 	&.ck-on {

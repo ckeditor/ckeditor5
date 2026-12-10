@@ -53,10 +53,18 @@
 		padding-right: 0;
 		margin-bottom: calc(-1 * var(--ck-spacing-tiny, var(--ck-spacing-xs)));
 
-		&:active, &:hover {
+		&:active {
 			box-shadow: none;
 			border-color: transparent;
 			background: none;
+		}
+
+		@media (hover: hover) {
+			&:hover {
+				box-shadow: none;
+				border-color: transparent;
+				background: none;
+			}
 		}
 	}
 }

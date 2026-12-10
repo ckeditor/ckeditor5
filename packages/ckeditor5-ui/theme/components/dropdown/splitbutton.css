@@ -56,7 +56,6 @@
 		z-index: var(--ck-layer-control-raised);
 	}
 
-	&:hover > .ck-splitbutton__action,
 	&.ck-splitbutton_open > .ck-splitbutton__action {
 		[dir="ltr"] & {
 			/* Don't round the action button on the right side */
@@ -68,6 +67,20 @@
 			/* Don't round the action button on the left side */
 			border-top-left-radius: unset;
 			border-bottom-left-radius: unset;
+		}
+	}
+
+	@media (hover: hover) {
+		&:hover > .ck-splitbutton__action {
+			[dir="ltr"] & {
+				border-top-right-radius: unset;
+				border-bottom-right-radius: unset;
+			}
+
+			[dir="rtl"] & {
+				border-top-left-radius: unset;
+				border-bottom-left-radius: unset;
+			}
 		}
 	}
 
@@ -123,12 +136,19 @@
 	/* When the split button is "open" (the arrow is on) or being hovered, it should get some styling
 	as a whole. The background of both buttons should stand out and there should be a visual
 	separation between both buttons. */
-	&.ck-splitbutton_open,
-	&:hover {
+	&.ck-splitbutton_open {
 		/* When the split button hovered as a whole, not as individual buttons. */
-		& > .ck-button:not(.ck-on):not(.ck-disabled):not(:hover) {
-			/* Fallback to `--ck-color-split-button-hover-background` for backward compatibility. */
-			background: var(--ck-split-button-hover-background, var(--ck-color-split-button-hover-background, var(--ck-color-interactive-hover-surface)));
+		@media (hover: hover) {
+			& > .ck-button:not(.ck-on):not(.ck-disabled):not(:hover) {
+				/* Fallback to `--ck-color-split-button-hover-background` for backward compatibility. */
+				background: var(--ck-split-button-hover-background, var(--ck-color-split-button-hover-background, var(--ck-color-interactive-hover-surface)));
+			}
+		}
+
+		@media (hover: none) {
+			& > .ck-button:not(.ck-on):not(.ck-disabled):not(:active) {
+				background: var(--ck-split-button-hover-background, var(--ck-color-split-button-hover-background, var(--ck-color-interactive-hover-surface)));
+			}
 		}
 
 		/* Splitbutton separator needs to be set with the ::after pseudoselector
@@ -162,27 +182,92 @@
 		}
 	}
 
+	@media (hover: hover) {
+		&:hover {
+			& > .ck-button:not(.ck-on):not(.ck-disabled):not(:hover) {
+				background: var(--ck-split-button-hover-background, var(--ck-color-split-button-hover-background, var(--ck-color-interactive-hover-surface)));
+			}
+
+			& > .ck-splitbutton__arrow:not(.ck-disabled)::after {
+				content: '';
+				position: absolute;
+				width: var(--ck-split-button-separator-width);
+				height: 100%;
+				background-color: var(--ck-split-button-hover-border-color, var(--ck-color-split-button-hover-border, var(--ck-color-border-control)));
+			}
+
+			& > .ck-splitbutton__arrow:focus::after {
+				--ck-color-split-button-hover-border: var(--ck-color-focus-border, var(--ck-color-interactive-focus-border));
+				background-color: var(--ck-split-button-focus-border-color, var(--ck-color-split-button-hover-border, var(--ck-color-interactive-focus-border)));
+			}
+
+			[dir="ltr"] & {
+				& > .ck-splitbutton__arrow:not(.ck-disabled)::after {
+					left: -1px;
+				}
+			}
+
+			[dir="rtl"] & {
+				& > .ck-splitbutton__arrow:not(.ck-disabled)::after {
+					right: -1px;
+				}
+			}
+		}
+	}
+
 	/* The button should display as a regular drop-down if the action button
 	is forced to fire the same action as the arrow button. */
 	&.ck-splitbutton_flatten {
-		&:hover,
 		&.ck-splitbutton_open {
 			& > .ck-splitbutton__action:not(.ck-disabled),
-			& > .ck-splitbutton__arrow:not(.ck-disabled),
-			& > .ck-splitbutton__arrow:not(.ck-disabled):not(:hover) {
+			& > .ck-splitbutton__arrow:not(.ck-disabled) {
 				background-color: var(--ck-color-button-on-background, var(--ck-button-on-background-color));
 
 				&::after {
 					display: none;
 				}
 			}
+
+			@media (hover: hover) {
+				& > .ck-splitbutton__arrow:not(.ck-disabled):not(:hover) {
+					background-color: var(--ck-color-button-on-background, var(--ck-button-on-background-color));
+
+					&::after {
+						display: none;
+					}
+				}
+			}
+
+			@media (hover: none) {
+				& > .ck-splitbutton__arrow:not(.ck-disabled):not(:active) {
+					background-color: var(--ck-color-button-on-background, var(--ck-button-on-background-color));
+
+					&::after {
+						display: none;
+					}
+				}
+			}
 		}
 
-		&.ck-splitbutton_open:hover {
-			& > .ck-splitbutton__action:not(.ck-disabled),
-			& > .ck-splitbutton__arrow:not(.ck-disabled),
-			& > .ck-splitbutton__arrow:not(.ck-disabled):not(:hover) {
-				background-color: var(--ck-color-button-on-hover-background, var(--ck-button-on-hover-background-color));
+		@media (hover: hover) {
+			&:hover {
+				& > .ck-splitbutton__action:not(.ck-disabled),
+				& > .ck-splitbutton__arrow:not(.ck-disabled),
+				& > .ck-splitbutton__arrow:not(.ck-disabled):not(:hover) {
+					background-color: var(--ck-color-button-on-background, var(--ck-button-on-background-color));
+
+					&::after {
+						display: none;
+					}
+				}
+			}
+
+			&.ck-splitbutton_open:hover {
+				& > .ck-splitbutton__action:not(.ck-disabled),
+				& > .ck-splitbutton__arrow:not(.ck-disabled),
+				& > .ck-splitbutton__arrow:not(.ck-disabled):not(:hover) {
+					background-color: var(--ck-color-button-on-hover-background, var(--ck-button-on-hover-background-color));
+				}
 			}
 		}
 	}

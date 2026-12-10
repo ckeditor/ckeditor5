@@ -18,8 +18,16 @@
 	/* Backward compatibility: reads the legacy `--ck-spacing-standard` first if overridden. */
 	min-width: calc(76px + var(--ck-spacing-standard, var(--ck-spacing-base)));
 
-	&:not(.ck-widget_selected):not(:hover) {
-		outline: var(--ck-html-object-embed-unfocused-outline-width) dashed var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+	@media (hover: hover) {
+		&:not(.ck-widget_selected):not(:hover) {
+			outline: var(--ck-html-object-embed-unfocused-outline-width) dashed var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+		}
+	}
+
+	@media (hover: none) {
+		&:not(.ck-widget_selected):not(:active) {
+			outline: var(--ck-html-object-embed-unfocused-outline-width) dashed var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+		}
 	}
 
 	&::before {

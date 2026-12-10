@@ -40,11 +40,17 @@
 				transition: none;
 			}
 
-			&:focus:not(.ck-disabled),
-			&:hover:not(.ck-disabled) {
+			&:focus:not(.ck-disabled) {
 				/* Disable the default .ck-button's border ring. */
 				border: 0;
 				box-shadow: inset 0 0 0 1px var(--ck-color-surface-canvas), 0 0 0 2px var(--ck-color-focus-border, var(--ck-color-interactive-focus-border));
+			}
+
+			@media (hover: hover) {
+				&:hover:not(.ck-disabled) {
+					border: 0;
+					box-shadow: inset 0 0 0 1px var(--ck-color-surface-canvas), 0 0 0 2px var(--ck-color-focus-border, var(--ck-color-interactive-focus-border));
+				}
 			}
 
 			/* Make sure the glyph is rendered in the center of the button */

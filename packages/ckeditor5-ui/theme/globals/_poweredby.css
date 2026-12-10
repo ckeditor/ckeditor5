@@ -72,10 +72,12 @@
 			height: var(--ck-powered-by-icon-height);
 		}
 
-		&:hover {
-			& a {
-				filter: grayscale(0%);
-				opacity: 1;
+		@media (hover: hover) {
+			&:hover {
+				& a {
+					filter: grayscale(0%);
+					opacity: 1;
+				}
 			}
 		}
 	}

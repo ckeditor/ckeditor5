@@ -32,8 +32,16 @@
 	from being "squashed" in tight spaces, e.g. in table cells (https://github.com/ckeditor/ckeditor5/issues/8331) */
 	min-width: 15em;
 
-	&:not(.ck-widget_selected):not(:hover) {
-		outline: var(--ck-html-embed-unfocused-outline-width) dashed var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+	@media (hover: hover) {
+		&:not(.ck-widget_selected):not(:hover) {
+			outline: var(--ck-html-embed-unfocused-outline-width) dashed var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+		}
+	}
+
+	@media (hover: none) {
+		&:not(.ck-widget_selected):not(:active) {
+			outline: var(--ck-html-embed-unfocused-outline-width) dashed var(--ck-color-widget-blurred-border, var(--ck-widget-blurred-border-color));
+		}
 	}
 
 	/* HTML embed widget itself should respect UI language direction */
@@ -85,9 +93,11 @@
 		background: var(--ck-color-focus-border, var(--ck-color-interactive-focus-border));
 	}
 
-	.ck.ck-editor__editable &:not(.ck-widget_selected):hover::before {
-		top: 0px;
-		padding: var(--ck-spacing-tiny, var(--ck-spacing-xs)) var(--ck-spacing-small, var(--ck-spacing-sm));
+	@media (hover: hover) {
+		.ck.ck-editor__editable &:not(.ck-widget_selected):hover::before {
+			top: 0px;
+			padding: var(--ck-spacing-tiny, var(--ck-spacing-xs)) var(--ck-spacing-small, var(--ck-spacing-sm));
+		}
 	}
 
 	/* ----- Emebed internals --------------------------------------------------------------------- */

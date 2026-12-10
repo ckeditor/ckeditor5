@@ -78,35 +78,37 @@
 			z-index: calc(var(--ck-z-default, var(--ck-z-base)) + 2)
 		}
 
-		&:hover {
-			/*
-			 * Display the "sonar" around the button when hovered.
-			 */
-			animation: ck-widget-type-around-button-sonar 1s ease infinite;
+		@media (hover: hover) {
+			&:hover {
+				/*
+				 * Display the "sonar" around the button when hovered.
+				 */
+				animation: ck-widget-type-around-button-sonar 1s ease infinite;
 
-			/*
-			 * Animate active button's icon.
-			 */
-			& svg {
-				& polyline {
-					animation: ck-widget-type-around-arrow-dash 2s linear;
-				}
-
-				& line {
-					animation: ck-widget-type-around-arrow-tip-dash 2s linear;
-				}
-			}
-
-			@media (prefers-reduced-motion: reduce) {
-				animation: none;
-
+				/*
+				 * Animate active button's icon.
+				 */
 				& svg {
 					& polyline {
-						animation: none;
+						animation: ck-widget-type-around-arrow-dash 2s linear;
 					}
 
 					& line {
-						animation: none;
+						animation: ck-widget-type-around-arrow-tip-dash 2s linear;
+					}
+				}
+
+				@media (prefers-reduced-motion: reduce) {
+					animation: none;
+
+					& svg {
+						& polyline {
+							animation: none;
+						}
+
+						& line {
+							animation: none;
+						}
 					}
 				}
 			}
@@ -132,6 +134,7 @@
 	/*
 	 * Show type around buttons when the widget is being hovered.
 	 */
+	/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- Only hover shows this control on a table, because a tap in a table does not select it. */
 	&:hover {
 		& > .ck-widget__type-around > .ck-widget__type-around__button {
 			opacity: 1;
@@ -152,9 +155,14 @@
 	 * - the widget is selected,
 	 * - or the button is being hovered (regardless of the widget state).
 	 */
-	&.ck-widget_selected > .ck-widget__type-around > .ck-widget__type-around__button,
-	& > .ck-widget__type-around > .ck-widget__type-around__button:hover {
+	&.ck-widget_selected > .ck-widget__type-around > .ck-widget__type-around__button {
 		background: var(--ck-color-widget-type-around-button-active, var(--ck-widget-type-around-button-active-background-color));
+	}
+
+	@media (hover: hover) {
+		& > .ck-widget__type-around > .ck-widget__type-around__button:hover {
+			background: var(--ck-color-widget-type-around-button-active, var(--ck-widget-type-around-button-active-background-color));
+		}
 	}
 
 	&.ck-widget_selected {
@@ -207,8 +215,10 @@
 		 * (despite being physically selected), so the outline color should be for the
 		 * unselected widget.
 		 */
-		&.ck-widget_selected:hover {
-			outline-color: var(--ck-color-widget-hover-border, var(--ck-widget-hover-border-color));
+		@media (hover: hover) {
+			&.ck-widget_selected:hover {
+				outline-color: var(--ck-color-widget-hover-border, var(--ck-widget-hover-border-color));
+			}
 		}
 
 		/*
@@ -226,6 +236,7 @@
 		 */
 		&.ck-widget_with-selection-handle {
 			&.ck-widget_selected,
+			/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 			&.ck-widget_selected:hover {
 				& > .ck-widget__selection-handle {
 					opacity: 0
@@ -267,9 +278,11 @@
 	 * extra outline displayed around the widget. Let's extend the "fake caret" to match
 	 * the full width of the widget.
 	 */
-	&:hover > .ck-widget__type-around > .ck-widget__type-around__fake-caret {
-		left: calc( -1 * var(--ck-widget-outline-thickness) );
-		right: calc( -1 * var(--ck-widget-outline-thickness) );
+	@media (hover: hover) {
+		&:hover > .ck-widget__type-around > .ck-widget__type-around__fake-caret {
+			left: calc( -1 * var(--ck-widget-outline-thickness) );
+			right: calc( -1 * var(--ck-widget-outline-thickness) );
+		}
 	}
 
 	/*
@@ -310,6 +323,7 @@
 .ck-editor__nested-editable.ck-editor__editable_selected {
 	& .ck-widget {
 		&.ck-widget_selected,
+		/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 		&:hover {
 			& > .ck-widget__type-around > .ck-widget__type-around__button {
 				opacity: 0;
@@ -323,6 +337,7 @@
  * Hide type around buttons of all widget parents when the widget is being hovered.
  */
 
+/* eslint-disable-next-line ckeditor5-rules/require-hover-media-query -- The hover rule that shows this control also applies on touch devices, so this override must apply there too. */
 .ck .ck-widget:has( .ck-widget.table:hover ) {
 	& > .ck-widget__type-around > .ck-widget__type-around__button {
 		opacity: 0;
@@ -334,11 +349,23 @@
  * Styles for the buttons when the widget is selected but the user clicked outside of the editor (blurred the editor).
  */
 
-.ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected > .ck-widget__type-around > .ck-widget__type-around__button:not(:hover) {
-	background: var(--ck-color-widget-type-around-button-blurred-editable, var(--ck-widget-type-around-button-blurred-background-color));
+@media (hover: hover) {
+	.ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected > .ck-widget__type-around > .ck-widget__type-around__button:not(:hover) {
+		background: var(--ck-color-widget-type-around-button-blurred-editable, var(--ck-widget-type-around-button-blurred-background-color));
 
-	& svg * {
-		stroke: var(--ck-widget-type-around-button-blurred-icon-color);
+		& svg * {
+			stroke: var(--ck-widget-type-around-button-blurred-icon-color);
+		}
+	}
+}
+
+@media (hover: none) {
+	.ck-editor__editable.ck-blurred .ck-widget.ck-widget_selected > .ck-widget__type-around > .ck-widget__type-around__button:not(:active) {
+		background: var(--ck-color-widget-type-around-button-blurred-editable, var(--ck-widget-type-around-button-blurred-background-color));
+
+		& svg * {
+			stroke: var(--ck-widget-type-around-button-blurred-icon-color);
+		}
 	}
 }
 

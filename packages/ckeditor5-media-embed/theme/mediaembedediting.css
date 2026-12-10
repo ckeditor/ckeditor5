@@ -41,10 +41,12 @@
 			font-style: italic;
 			text-overflow: ellipsis;
 
-			&:hover {
-				color: var(--ck-color-media-embed-placeholder-url-text-hover);
-				cursor: pointer;
-				text-decoration: underline;
+			@media (hover: hover) {
+				&:hover {
+					color: var(--ck-color-media-embed-placeholder-url-text-hover);
+					cursor: pointer;
+					text-decoration: underline;
+				}
 			}
 		}
 
@@ -78,8 +80,10 @@
 		& .ck-media__placeholder__url__text {
 			color: hsl(220, 100%, 90%);
 
-			&:hover {
-				color: hsl(0, 0%, 100%);
+			@media (hover: hover) {
+				&:hover {
+					color: hsl(0, 0%, 100%);
+				}
 			}
 		}
 	}
@@ -94,8 +98,10 @@
 		& .ck-media__placeholder__url__text {
 			color: hsl(302, 100%, 94%);
 
-			&:hover {
-				color: hsl(0, 0%, 100%);
+			@media (hover: hover) {
+				&:hover {
+					color: hsl(0, 0%, 100%);
+				}
 			}
 		}
 	}
@@ -111,8 +117,10 @@
 		& .ck-media__placeholder__url__text {
 			color: hsl(201, 100%, 86%);
 
-			&:hover {
-				color: hsl(0, 0%, 100%);
+			@media (hover: hover) {
+				&:hover {
+					color: hsl(0, 0%, 100%);
+				}
 			}
 		}
 	}
