@@ -125,6 +125,12 @@ export class CodeBlockCommand extends Command {
 		const allowedBlocks = blocks.filter( block => canBeCodeBlock( schema, block ) );
 
 		for ( const block of allowedBlocks ) {
+			// A block that was a code block before may keep the attribute from then, for example, a heading made of a code block.
+			// A new code block shows the copy button.
+			if ( !block.is( 'element', 'codeBlock' ) ) {
+				writer.removeAttribute( 'copyable', block );
+			}
+
 			writer.rename( block, 'codeBlock' );
 			writer.setAttribute( 'language', language, block );
 			schema.removeDisallowedAttributes( [ block ], writer );
@@ -139,6 +145,12 @@ export class CodeBlockCommand extends Command {
 			const nextBlock = allowedBlocks[ i + 1 ];
 
 			if ( currentBlock.previousSibling === nextBlock ) {
+				// The merged code block keeps the attributes of the first block. It should have no copy button when any
+				// of the merged code blocks had none.
+				if ( currentBlock.getAttribute( 'copyable' ) === false ) {
+					writer.setAttribute( 'copyable', false, nextBlock );
+				}
+
 				writer.appendElement( 'softBreak', nextBlock );
 				writer.merge( writer.createPositionBefore( currentBlock ) );
 			}
@@ -158,12 +170,14 @@ export class CodeBlockCommand extends Command {
 
 					writer.rename( elementAfter, 'paragraph' );
 					writer.removeAttribute( 'language', elementAfter );
+					writer.removeAttribute( 'copyable', elementAfter );
 					writer.remove( item );
 				}
 			}
 
 			writer.rename( block, 'paragraph' );
 			writer.removeAttribute( 'language', block );
+			writer.removeAttribute( 'copyable', block );
 		}
 	}
 }

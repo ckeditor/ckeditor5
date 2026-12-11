@@ -220,6 +220,55 @@ describe( 'CodeBlockCommand', () => {
 			);
 		} );
 
+		it( 'should remove the copyable attribute when changing a multi-line codeBlock to paragraphs', () => {
+			_setModelData( model,
+				'<codeBlock copyable="false" language="plaintext">foo<softBreak></softBreak>b[]ar</codeBlock>'
+			);
+
+			command.execute();
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph>foo</paragraph>' +
+				'<paragraph>b[]ar</paragraph>'
+			);
+		} );
+
+		it( 'should remove the copyable attribute that a block kept from being a code block before', () => {
+			_setModelData( model, '<paragraph>f[]oo</paragraph>' );
+
+			// For example, a heading made of a code block keeps the attribute, because renaming keeps all attributes.
+			model.change( writer => writer.setAttribute( 'copyable', false, model.document.getRoot().getChild( 0 ) ) );
+			command.execute();
+
+			expect( _getModelData( model ) ).toBe( '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+		} );
+
+		it( 'should keep the copyable attribute when a merged code block had it, whichever block comes first', () => {
+			_setModelData( model, '<paragraph>f[oo</paragraph><codeBlock copyable="false" language="plaintext">ba]r</codeBlock>' );
+
+			command.execute( { language: 'css' } );
+
+			expect( _getModelData( model ) ).toBe(
+				'<codeBlock copyable="false" language="css">f[oo<softBreak></softBreak>ba]r</codeBlock>'
+			);
+		} );
+
+		it( 'should not add the copyable attribute when merging blocks without it', () => {
+			_setModelData( model, '<paragraph>f[oo</paragraph><codeBlock language="plaintext">ba]r</codeBlock>' );
+
+			command.execute( { language: 'css' } );
+
+			expect( _getModelData( model ) ).toBe( '<codeBlock language="css">f[oo<softBreak></softBreak>ba]r</codeBlock>' );
+		} );
+
+		it( 'should keep the copyable attribute when changing the language of a code block', () => {
+			_setModelData( model, '<codeBlock copyable="false" language="plaintext">f[]oo</codeBlock>' );
+
+			command.execute( { language: 'css', forceValue: true } );
+
+			expect( _getModelData( model ) ).toBe( '<codeBlock copyable="false" language="css">f[]oo</codeBlock>' );
+		} );
+
 		it( 'should filter out attributes from nodes changed to codeBlock', () => {
 			_setModelData( model, '<paragraph alignment="right"><$text bold="true">f[o]o</$text></paragraph>' );
 

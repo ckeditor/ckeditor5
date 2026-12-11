@@ -15,7 +15,9 @@
 			],
 			"htmlOutput": [
 				{
-					"elements": "pre"
+					"elements": "pre",
+					"attributes": "data-copyable",
+					"_comment": "The `data-copyable=\"false\"` attribute is present only in code blocks that hide the copy button."
 				},
 				{
 					"elements": "code",

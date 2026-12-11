@@ -108,6 +108,8 @@ describe( 'GeneralHtmlSupport - RemoveFormatCommand integration', () => {
 				Table, TableProperties, TableCellProperties, TableColumnResize, TableCaption,
 				PageBreak, CodeBlock, BlockQuote, List, ListProperties
 			],
+			// The copy button is not a part of these tests and would only add a UI element to the expected editing view.
+			codeBlock: { copyButton: false, labelVisibility: 'always' },
 			htmlSupport: {
 				allow: [
 					{

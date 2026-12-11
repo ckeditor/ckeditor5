@@ -76,6 +76,46 @@ describe( 'CodeBlockElementSupport', () => {
 			'</pre>' );
 	} );
 
+	it( 'should not preserve the data-copyable attribute that the code block feature converts', () => {
+		dataFilter.allowElement( /^(pre|code)$/ );
+		dataFilter.allowAttributes( { name: /^(pre|code)$/, attributes: /^data-/ } );
+
+		editor.setData( '<pre data-copyable="false" data-foo="foo"><code>foobar</code></pre>' );
+
+		expect( getModelDataWithAttributes( model, { withoutSelection: true } ) ).toEqual( {
+			data: '<codeBlock copyable="false" htmlPreAttributes="(1)" language="plaintext">foobar</codeBlock>',
+			attributes: {
+				1: {
+					attributes: {
+						'data-foo': 'foo'
+					}
+				}
+			}
+		} );
+
+		expect( editor.getData() ).toBe(
+			'<pre data-copyable="false" data-foo="foo"><code class="language-plaintext">foobar</code></pre>'
+		);
+	} );
+
+	it( 'should preserve the data-copyable attribute with a value that the code block feature does not convert', () => {
+		dataFilter.allowElement( /^(pre|code)$/ );
+		dataFilter.allowAttributes( { name: /^(pre|code)$/, attributes: /^data-/ } );
+
+		editor.setData( '<pre data-copyable="no"><code>foobar</code></pre>' );
+
+		expect( getModelDataWithAttributes( model, { withoutSelection: true } ) ).toEqual( {
+			data: '<codeBlock htmlPreAttributes="(1)" language="plaintext">foobar</codeBlock>',
+			attributes: {
+				1: {
+					attributes: {
+						'data-copyable': 'no'
+					}
+				}
+			}
+		} );
+	} );
+
 	it( 'should not crash when the code block cannot be inserted into the current context', () => {
 		dataFilter.allowElement( /^(pre|code)$/ );
 		dataFilter.allowAttributes( { name: /^(pre|code)$/, attributes: { 'data-foo': /[\s\S]+/ } } );

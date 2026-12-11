@@ -9,6 +9,7 @@
 
 import { Plugin, type Editor, type MultiCommand, type PluginDependenciesOf } from '@ckeditor/ckeditor5-core';
 import { ShiftEnter, type ViewDocumentEnterEvent } from '@ckeditor/ckeditor5-enter';
+import { global } from '@ckeditor/ckeditor5-utils';
 
 import {
 	ViewUpcastWriter,
@@ -17,6 +18,7 @@ import {
 	type ModelGetSelectedContentEvent,
 	type ViewDocumentTabEvent,
 	type DowncastInsertEvent,
+	type DowncastAttributeEvent,
 	type UpcastElementEvent,
 	type UpcastTextEvent,
 	type ModelElement,
@@ -24,6 +26,7 @@ import {
 } from '@ckeditor/ckeditor5-engine';
 import {
 	ClipboardPipeline,
+	viewToPlainText,
 	type ViewDocumentClipboardInputEvent,
 	type ClipboardContentInsertionEvent
 } from '@ckeditor/ckeditor5-clipboard';
@@ -31,6 +34,7 @@ import {
 import { CodeBlockCommand } from './codeblockcommand.js';
 import { IndentCodeBlockCommand } from './indentcodeblockcommand.js';
 import { OutdentCodeBlockCommand } from './outdentcodeblockcommand.js';
+import { CopyCodeBlockCommand } from './copycodeblockcommand.js';
 import {
 	getNormalizedAndLocalizedLanguageDefinitions,
 	getLeadingWhiteSpaces,
@@ -43,7 +47,9 @@ import {
 	modelToDataViewSoftBreakInsertion,
 	dataViewToModelCodeBlockInsertion,
 	dataViewToModelTextNewlinesInsertion,
-	dataViewToModelOrphanNodeConsumer
+	dataViewToModelOrphanNodeConsumer,
+	dataViewToModelCopyableAttribute,
+	modelToDataViewCopyableAttribute
 } from './converters.js';
 
 const DEFAULT_ELEMENT = 'paragraph';
@@ -51,7 +57,14 @@ const DEFAULT_ELEMENT = 'paragraph';
 /**
  * The editing part of the code block feature.
  *
- * Introduces the `'codeBlock'` command and the `'codeBlock'` model element.
+ * Introduces the `'codeBlock'` model element and the `'codeBlock'`, `'indentCodeBlock'`, `'outdentCodeBlock'`,
+ * and `'copyCodeBlock'` commands.
+ *
+ * The `'codeBlock'` element can have the `copyable` attribute set to `false`. Such a code block is not offered
+ * for copying in the editor UI, so it has no copy button. The attribute does not stop the user from copying the code
+ * with <kbd>Ctrl</kbd>+<kbd>C</kbd>, and it does not stop the `'copyCodeBlock'` command. It is stored in the data
+ * as `data-copyable="false"` on the `<pre>` element.
+ * See {@link module:code-block/codeblockconfig~CodeBlockConfig#copyButton} to learn more.
  */
 export class CodeBlockEditing extends Plugin {
 	/**
@@ -101,7 +114,11 @@ export class CodeBlockEditing extends Plugin {
 			],
 
 			// A single tab.
-			indentSequence: '\t'
+			indentSequence: '\t',
+
+			copyButton: true,
+
+			labelVisibility: 'hover'
 		} );
 	}
 
@@ -116,12 +133,21 @@ export class CodeBlockEditing extends Plugin {
 
 		const normalizedLanguagesDefs = getNormalizedAndLocalizedLanguageDefinitions( editor );
 
+		// The default action of copying a code block. Listeners with a higher priority can change `data.text`,
+		// or stop the event and copy the content on their own.
+		this.on<CodeBlockCopyEvent>( 'copyCodeBlock', ( evt, { text } ) => {
+			evt.return = writeTextToClipboard( text );
+		}, { priority: 'low' } );
+
 		// The main command.
 		editor.commands.add( 'codeBlock', new CodeBlockCommand( editor ) );
 
 		// Commands that change the indentation.
 		editor.commands.add( 'indentCodeBlock', new IndentCodeBlockCommand( editor ) );
 		editor.commands.add( 'outdentCodeBlock', new OutdentCodeBlockCommand( editor ) );
+
+		// Copies the code block content to the clipboard.
+		editor.commands.add( 'copyCodeBlock', new CopyCodeBlockCommand( editor ) );
 
 		this.listenTo<ViewDocumentTabEvent>( view.document, 'tab', ( evt, data ) => {
 			const commandName = data.shiftKey ? 'outdentCodeBlock' : 'indentCodeBlock';
@@ -144,7 +170,7 @@ export class CodeBlockEditing extends Plugin {
 			// Disallow `$inlineObject` and its derivatives like `inlineWidget` inside `codeBlock` to ensure that only text,
 			// not other inline elements like inline images, are allowed. This maintains the semantic integrity of code blocks.
 			disallowChildren: '$inlineObject',
-			allowAttributes: [ 'language' ],
+			allowAttributes: [ 'language', 'copyable' ],
 			allowAttributesOf: '$listItem',
 			isBlock: true
 		} );
@@ -179,6 +205,14 @@ export class CodeBlockEditing extends Plugin {
 		);
 		editor.data.upcastDispatcher.on<UpcastTextEvent>( 'text', dataViewToModelTextNewlinesInsertion() );
 		editor.data.upcastDispatcher.on<UpcastElementEvent>( 'element:pre', dataViewToModelOrphanNodeConsumer(), { priority: 'high' } );
+
+		// The per–block copy button visibility. Converted regardless of the `codeBlock.copyButton` option,
+		// so it is not lost from the data when the button is disabled.
+		editor.data.upcastDispatcher.on<UpcastElementEvent>( 'element:code', dataViewToModelCopyableAttribute() );
+		editor.data.downcastDispatcher.on<DowncastAttributeEvent<ModelElement>>(
+			'attribute:copyable:codeBlock',
+			modelToDataViewCopyableAttribute()
+		);
 
 		// Intercept the clipboard input (paste) when the selection is anchored in the code block and force the clipboard
 		// data to be pasted as a single plain text. Otherwise, the code lines will split the code block and
@@ -308,6 +342,43 @@ export class CodeBlockEditing extends Plugin {
 		}, { context: 'pre' } );
 
 		this._initAriaAnnouncements( );
+	}
+
+	/**
+	 * Copies the plain text of a code block to the clipboard. Line breaks of the code block become `\n`.
+	 *
+	 * The copy buttons in code blocks and the {@link module:code-block/copycodeblockcommand~CopyCodeBlockCommand `'copyCodeBlock'`}
+	 * command use this method. It works in the read-only mode, too, because it does not change the content.
+	 *
+	 * ```ts
+	 * editor.plugins.get( 'CodeBlockEditing' ).copyCodeBlock( codeBlock )
+	 * 	.then( () => console.log( 'Copied.' ) )
+	 * 	.catch( () => console.log( 'Copying failed.' ) );
+	 * ```
+	 *
+	 * Before writing to the clipboard, the method fires the {@link ~CodeBlockEditing#event:copyCodeBlock `copyCodeBlock`} event.
+	 * Listen to it to change the copied text or to copy the content in another way.
+	 *
+	 * The text does not go through the clipboard output pipeline, so the listeners of
+	 * {@link module:clipboard/clipboardpipeline~ClipboardPipeline#event:outputTransformation `outputTransformation`}
+	 * do not change it.
+	 *
+	 * @param codeBlock The code block to copy.
+	 * @fires copyCodeBlock
+	 * @returns A promise resolved when the text has been written to the clipboard, and rejected when writing failed,
+	 * for example, because the browser denied the clipboard access. `undefined` when the given element is not a code block,
+	 * or when a {@link ~CodeBlockEditing#event:copyCodeBlock `copyCodeBlock`} event listener stopped the event without setting
+	 * `evt.return`.
+	 */
+	public copyCodeBlock( codeBlock: ModelElement ): Promise<void> | undefined {
+		if ( !codeBlock || !codeBlock.is( 'element', 'codeBlock' ) ) {
+			return;
+		}
+
+		return this.fire<CodeBlockCopyEvent>( 'copyCodeBlock', {
+			codeBlock,
+			text: getCodeBlockText( this.editor, codeBlock )
+		} );
 	}
 
 	/**
@@ -556,6 +627,82 @@ function leaveBlockEndOnEnter( editor: Editor, isSoftEnter: boolean ): boolean {
 	view.scrollToTheSelection();
 
 	return true;
+}
+
+/**
+ * Fired by {@link module:code-block/codeblockediting~CodeBlockEditing#copyCodeBlock `CodeBlockEditing#copyCodeBlock()`}
+ * before the code block content is written to the clipboard. The copy buttons in code blocks and the `'copyCodeBlock'`
+ * command copy through this event.
+ *
+ * The default listener, with the `low` priority, writes `data.text` to the clipboard and sets `evt.return` to the
+ * promise of that write.
+ *
+ * Change `data.text` in a listener with a higher priority to copy a different text:
+ *
+ * ```ts
+ * editor.plugins.get( 'CodeBlockEditing' ).on( 'copyCodeBlock', ( evt, data ) => {
+ * 	data.text = data.text.replace( /^\$ /gm, '' );
+ * } );
+ * ```
+ *
+ * Stop the event to prevent the default copying, for example, to copy the content in another way. Set `evt.return` to
+ * a promise to tell the code block copy button whether the copying succeeded. When `evt.return` is not set,
+ * the button shows no feedback:
+ *
+ * ```ts
+ * editor.plugins.get( 'CodeBlockEditing' ).on( 'copyCodeBlock', ( evt, { codeBlock, text } ) => {
+ * 	if ( codeBlock.getAttribute( 'language' ) === 'javascript' ) {
+ * 		// Your application's own clipboard handling.
+ * 		evt.return = myApp.copyScript( text );
+ * 		evt.stop();
+ * 	}
+ * } );
+ * ```
+ *
+ * @eventName ~CodeBlockEditing#copyCodeBlock
+ */
+export type CodeBlockCopyEvent = {
+	name: 'copyCodeBlock';
+	args: [ data: CodeBlockCopyEventData ];
+	return: Promise<void> | undefined;
+};
+
+/**
+ * The data of the {@link module:code-block/codeblockediting~CodeBlockEditing#event:copyCodeBlock `copyCodeBlock`} event.
+ */
+export interface CodeBlockCopyEventData {
+
+	/**
+	 * The copied code block.
+	 */
+	codeBlock: ModelElement;
+
+	/**
+	 * The plain text that will be written to the clipboard. Line breaks of the code block are represented by `\n`.
+	 */
+	text: string;
+}
+
+/**
+ * Returns the plain text of a code block. Soft breaks become `\n`.
+ *
+ * The content goes through the data pipeline as in copying with the keyboard, so inline elements of other features,
+ * for example, merge fields, give the same text as there.
+ */
+function getCodeBlockText( { data }: Editor, codeBlock: ModelElement ): string {
+	const viewFragment = data.toView( codeBlock, { isClipboardPipeline: true } );
+
+	return viewToPlainText( data.htmlProcessor.domConverter, viewFragment );
+}
+
+/**
+ * Writes a text to the clipboard.
+ *
+ * The function is `async` so the result is a rejected promise rather than an exception also when the Clipboard API
+ * is not available, for example, outside of a secure context.
+ */
+async function writeTextToClipboard( text: string ): Promise<void> {
+	await global.window.navigator.clipboard.writeText( text );
 }
 
 function isEmptyishTextNode( node: ModelNode | null ) {

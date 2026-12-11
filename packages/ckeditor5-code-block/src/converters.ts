@@ -9,12 +9,14 @@
 
 import type { GetCallback } from '@ckeditor/ckeditor5-utils';
 import type {
+	DowncastAttributeEvent,
 	DowncastInsertEvent,
 	ModelElement,
 	Model,
 	UpcastElementEvent,
 	UpcastTextEvent,
-	EditingView
+	EditingView,
+	ViewElement
 } from '@ckeditor/ckeditor5-engine';
 import type { CodeBlockLanguageDefinition } from './codeblockconfig.js';
 import { getPropertyAssociation } from './utils.js';
@@ -351,5 +353,92 @@ export function dataViewToModelOrphanNodeConsumer(): GetCallback<UpcastElementEv
 			// Second argument in `consumable.consume` is discarded for text nodes.
 			consumable.consume( child, { name: true } );
 		}
+	};
+}
+
+/**
+ * A view-to-model converter for the `data-copyable` attribute of the `<pre>` element. It sets the `copyable`
+ * attribute of the `codeBlock` model element converted from the `<code>` element.
+ *
+ * Only the `"false"` value is converted, because code blocks are copyable by default. The attribute is consumed
+ * so that other features, such as General HTML Support, do not preserve it again.
+ *
+ * Sample input:
+ *
+ * ```html
+ * <pre data-copyable="false"><code class="language-javascript">foo();</code></pre>
+ * ```
+ *
+ * Sample output:
+ *
+ * ```html
+ * <codeBlock language="javascript" copyable="false">foo();</codeBlock>
+ * ```
+ *
+ * It must be added after {@link module:code-block/converters~dataViewToModelCodeBlockInsertion}.
+ *
+ * @returns Returns a conversion callback.
+ * @internal
+ */
+export function dataViewToModelCopyableAttribute(): GetCallback<UpcastElementEvent> {
+	// A `<pre>` element can hold several `<code>` elements. Its attribute can be consumed only once, but it applies to
+	// the code blocks of all of them.
+	const viewPreElementsWithConsumedAttribute = new WeakSet<ViewElement>();
+
+	return ( evt, { viewItem, modelRange }, { consumable, writer } ) => {
+		const viewPreElement = viewItem.parent;
+		const codeBlock = modelRange && modelRange.start.nodeAfter;
+
+		if ( !viewPreElement || !viewPreElement.is( 'element', 'pre' ) || viewPreElement.getAttribute( 'data-copyable' ) !== 'false' ) {
+			return;
+		}
+
+		if ( !codeBlock || !codeBlock.is( 'element', 'codeBlock' ) ) {
+			return;
+		}
+
+		if ( consumable.consume( viewPreElement, { attributes: [ 'data-copyable' ] } ) ) {
+			viewPreElementsWithConsumedAttribute.add( viewPreElement );
+		} else if ( !viewPreElementsWithConsumedAttribute.has( viewPreElement ) ) {
+			return;
+		}
+
+		writer.setAttribute( 'copyable', false, codeBlock );
+	};
+}
+
+/**
+ * A model-to-data view converter for the `copyable` attribute of the `codeBlock` element. Only the `false` value
+ * is converted, because code blocks are copyable by default.
+ *
+ * Sample input:
+ *
+ * ```html
+ * <codeBlock language="javascript" copyable="false">foo();</codeBlock>
+ * ```
+ *
+ * Sample output:
+ *
+ * ```html
+ * <pre data-copyable="false"><code class="language-javascript">foo();</code></pre>
+ * ```
+ *
+ * @returns Returns a conversion callback.
+ * @internal
+ */
+export function modelToDataViewCopyableAttribute(): GetCallback<DowncastAttributeEvent<ModelElement>> {
+	return ( evt, { item, attributeNewValue }, { writer, mapper, consumable } ) => {
+		const viewPreElement = mapper.toViewElement( item )?.parent;
+
+		if ( attributeNewValue !== false || !viewPreElement || !viewPreElement.is( 'element', 'pre' ) ) {
+			return;
+		}
+
+		if ( !consumable.consume( item, evt.name ) ) {
+			return;
+		}
+
+		// The data view is always converted from scratch, so the attribute is only set, never changed or removed.
+		writer.setAttribute( 'data-copyable', 'false', viewPreElement );
 	};
 }

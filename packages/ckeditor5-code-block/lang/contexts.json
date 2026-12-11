@@ -5,5 +5,8 @@
 	"Entering %0 code snippet": "Assistive technologies label for entering the code block with a specified programming language. Example: 'Entering JavaScript code snippet'",
 	"Entering code snippet": "Assistive technologies label for entering the code block with unspecified programming language.",
 	"Leaving code snippet": "Assistive technologies label for leaving the code block with unspecified programming language.",
-	"Code block": "The accessible label of the menu bar button that inserts a code block into editor content."
+	"Code block": "The accessible label of the menu bar button that inserts a code block into editor content.",
+	"Copy code": "The label and tooltip of the button in the corner of a code block that copies the code block content to the clipboard.",
+	"Copied": "The tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment after the code block content was copied to the clipboard.",
+	"Could not copy code": "The label and tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment when copying the code block content to the clipboard failed."
 }

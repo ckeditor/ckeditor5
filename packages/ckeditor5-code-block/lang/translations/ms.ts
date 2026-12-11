@@ -21,7 +21,13 @@ const translations: Translations = {
 			// Assistive technologies label for leaving the code block with unspecified programming language.
 			'Leaving code snippet': 'Meninggalkan coretan kod',
 			// The accessible label of the menu bar button that inserts a code block into editor content.
-			'Code block': 'Sekatan kod'
+			'Code block': 'Sekatan kod',
+			// The label and tooltip of the button in the corner of a code block that copies the code block content to the clipboard.
+			'Copy code': 'Salin kod',
+			// The tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment after the code block content was copied to the clipboard.
+			'Copied': 'Disalin',
+			// The label and tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment when copying the code block content to the clipboard failed.
+			'Could not copy code': 'Tidak dapat menyalin kod'
 		}
 	}
 };

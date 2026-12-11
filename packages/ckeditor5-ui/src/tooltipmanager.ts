@@ -795,7 +795,7 @@ export class TooltipManager extends TooltipManagerBase {
 	}
 
 	/**
-	 * Updates the position of the tooltip so it stays in sync with the element it is pinned to.
+	 * Updates the text and the position of the tooltip so they stay in sync with the element it is pinned to.
 	 *
 	 * Hides the tooltip when the element is no longer visible in DOM or the tooltip text was removed.
 	 */
@@ -815,6 +815,9 @@ export class TooltipManager extends TooltipManagerBase {
 
 			return;
 		}
+
+		// The text changes, for example, when a button shows the result of its action while the tooltip is open.
+		this.tooltipTextView.text = tooltipData.text;
 
 		this.balloonPanelView.pin( {
 			target: this._currentElementWithTooltip,

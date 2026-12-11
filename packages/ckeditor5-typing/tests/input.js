@@ -32,6 +32,8 @@ describe( 'Input', () => {
 
 			editor = await ClassicTestEditor.create( domElement, {
 				plugins: [ Input, Paragraph, Bold, Widget, CodeBlock, BlockQuote ],
+				// The copy button is not a part of these tests and would only add a UI element to the expected editing view.
+				codeBlock: { copyButton: false, labelVisibility: 'always' },
 				initialData: '<p>foo</p>'
 			} );
 

@@ -3,10 +3,13 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { Model, _setModelData, _getModelData } from '@ckeditor/ckeditor5-engine';
+import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
+import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 
-import { canBeCodeBlock, getTextNodeAtLineStart } from '../src/utils.js';
+import { CodeBlockEditing } from '../src/codeblockediting.js';
+import { canBeCodeBlock, getTextNodeAtLineStart, highlightSelectedCodeBlocks } from '../src/utils.js';
 
 describe( 'CodeBlock - utils', () => {
 	describe( 'canBecomeCodeBlock()', () => {
@@ -216,5 +219,150 @@ describe( 'CodeBlock - utils', () => {
 				expect( actualResult ).toBe( output || null );
 			} );
 		}
+	} );
+
+	describe( 'highlightSelectedCodeBlocks()', () => {
+		let editor, model, root, element;
+
+		beforeEach( async () => {
+			element = document.createElement( 'div' );
+			document.body.appendChild( element );
+
+			editor = await ClassicTestEditor.create( element, {
+				plugins: [ CodeBlockEditing, Paragraph ]
+			} );
+
+			model = editor.model;
+			root = model.document.getRoot();
+
+			highlightSelectedCodeBlocks( editor, 'ck-test-selected' );
+
+			editor.editing.view.document.isFocused = true;
+		} );
+
+		afterEach( async () => {
+			element.remove();
+			await editor.destroy();
+		} );
+
+		function getViewPreElements() {
+			return Array.from( editor.editing.view.document.getRoot().getChildren() ).filter( child => child.is( 'element', 'pre' ) );
+		}
+
+		function getSelectedFlags() {
+			return getViewPreElements().map( viewPreElement => viewPreElement.hasClass( 'ck-test-selected' ) );
+		}
+
+		it( 'should not be added while the editing view is not focused', () => {
+			editor.editing.view.document.isFocused = false;
+
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			expect( getSelectedFlags() ).toEqual( [ false ] );
+		} );
+
+		it( 'should be removed when the editing view loses the focus and added again when it gets the focus', () => {
+			const { view } = editor.editing;
+
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			// The focus observer changes the view after it changes the focus.
+			view.document.isFocused = false;
+			view.change( () => {} );
+			expect( getSelectedFlags() ).toEqual( [ false ] );
+
+			view.document.isFocused = true;
+			view.change( () => {} );
+			expect( getSelectedFlags() ).toEqual( [ true ] );
+		} );
+
+		it( 'should not change the view when the focus changes, but wait for the change that the focus observer makes', () => {
+			const { view } = editor.editing;
+
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			const changeSpy = vi.spyOn( view, 'change' );
+
+			view.document.isFocused = false;
+
+			expect( changeSpy ).not.toHaveBeenCalled();
+			expect( getSelectedFlags() ).toEqual( [ true ] );
+		} );
+
+		it( 'should not check the selection on a change of the view that follows no model change', () => {
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			const getSelectedBlocksSpy = vi.spyOn( model.document.selection, 'getSelectedBlocks' );
+
+			editor.editing.view.change( writer => {
+				writer.setAttribute( 'data-foo', 'bar', editor.editing.view.document.getRoot() );
+			} );
+
+			expect( getSelectedBlocksSpy ).not.toHaveBeenCalled();
+			expect( getSelectedFlags() ).toEqual( [ true ] );
+		} );
+
+		it( 'should be added to the code block with the selection', () => {
+			_setModelData( model,
+				'<codeBlock language="plaintext">foo</codeBlock><codeBlock language="plaintext">b[]ar</codeBlock>'
+			);
+
+			expect( getSelectedFlags() ).toEqual( [ false, true ] );
+		} );
+
+		it( 'should be added to all code blocks in the selection', () => {
+			_setModelData( model,
+				'<codeBlock language="plaintext">f[oo</codeBlock>' +
+				'<paragraph>bar</paragraph>' +
+				'<codeBlock language="plaintext">b]az</codeBlock>'
+			);
+
+			expect( getSelectedFlags() ).toEqual( [ true, true ] );
+		} );
+
+		it( 'should move with the selection', () => {
+			_setModelData( model,
+				'<codeBlock language="plaintext">f[]oo</codeBlock>' +
+				'<paragraph>bar</paragraph>' +
+				'<codeBlock language="plaintext">baz</codeBlock>'
+			);
+
+			model.change( writer => writer.setSelection( root.getChild( 2 ), 0 ) );
+			expect( getSelectedFlags() ).toEqual( [ false, true ] );
+
+			model.change( writer => writer.setSelection( root.getChild( 1 ), 0 ) );
+			expect( getSelectedFlags() ).toEqual( [ false, false ] );
+		} );
+
+		it( 'should stay on the code block while typing in it', () => {
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			model.change( writer => writer.insertText( 'x', model.document.selection.getFirstPosition() ) );
+
+			expect( getSelectedFlags() ).toEqual( [ true ] );
+		} );
+
+		it( 'should not be added to the data', () => {
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			expect( editor.getData() ).toBe( '<pre><code class="language-plaintext">foo</code></pre>' );
+		} );
+
+		it( 'should not be added when the code block was converted to a different view structure', () => {
+			editor.editing.downcastDispatcher.on( 'insert:codeBlock', ( evt, data, conversionApi ) => {
+				if ( !conversionApi.consumable.consume( data.item, 'insert' ) ) {
+					return;
+				}
+
+				const div = conversionApi.writer.createContainerElement( 'div' );
+
+				conversionApi.writer.insert( conversionApi.mapper.toViewPosition( model.createPositionBefore( data.item ) ), div );
+				conversionApi.mapper.bindElements( data.item, div );
+			}, { priority: 'high' } );
+
+			_setModelData( model, '<codeBlock language="plaintext">f[]oo</codeBlock>' );
+
+			expect( editor.editing.view.document.getRoot().getChild( 0 ).hasClass( 'ck-test-selected' ) ).toBe( false );
+		} );
 	} );
 } );

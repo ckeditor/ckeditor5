@@ -105,6 +105,72 @@ Although live code block highlighting ***is impossible when editing*** in CKEdit
 
 The code language {@link module:code-block/codeblockconfig~CodeBlockConfig#languages configuration} helps to integrate with external code highlighters (for example, [highlight.js](https://highlightjs.org/) or [Prism](https://prismjs.com/)). Refer to the documentation of the highlighter of your choice and make sure the CSS classes configured in `codeBlock.languages` correspond with the code syntax autodetection feature of the highlighter.
 
+## Copying code blocks
+
+Each code block has a copy button {@icon @ckeditor/ckeditor5-icons/theme/icons/copy.svg Copy code} next to its language label. The label and the button show when you hover the code block or place the selection in it. Click the button to copy the plain text of the entire code block to the clipboard, with its indentation and line breaks. After copying, the button shows a check mark for a moment. Inline elements of other features, for example, merge fields, are copied the same way as with <kbd>Ctrl</kbd>+<kbd>C</kbd>. Features that change the content copied with <kbd>Ctrl</kbd>+<kbd>C</kbd>, for example, track changes that accept suggestions in the copied content, do not change the text copied with the button. The button works both when editing and in the read-only mode. In the read-only mode, you can also reach it with the <kbd>Tab</kbd> key and press it with <kbd>Enter</kbd> or <kbd>Space</kbd>. The <kbd>Tab</kbd> key reaches the buttons only when the whole editor is read-only, not in content that cannot be edited for another reason, for example, a read-only root of a multi-root editor.
+
+The button needs the [Clipboard API](https://developer.mozilla.org/en-US/docs/Web/API/Clipboard_API), which browsers offer only in a secure context (HTTPS or `localhost`). If the browser does not allow copying, the button shows a message about it.
+
+### Turning the copy button off
+
+To remove the copy button from all code blocks, set the {@link module:code-block/codeblockconfig~CodeBlockConfig#copyButton `codeBlock.copyButton`} configuration option to `false`:
+
+```js
+ClassicEditor
+	.create( {
+		/* ... */
+		codeBlock: {
+			copyButton: false
+		}
+	} )
+	.then( /* ... */ )
+	.catch( /* ... */ );
+```
+
+### Showing the language label all the time
+
+By default, the language label and the copy button show only when you hover the code block, place the selection in it, or focus the button. On devices that cannot hover, for example, touch screens, they always show. To show them all the time on every device, set the {@link module:code-block/codeblockconfig~CodeBlockConfig#labelVisibility `codeBlock.labelVisibility`} configuration option to `'always'`:
+
+```js
+ClassicEditor
+	.create( {
+		/* ... */
+		codeBlock: {
+			labelVisibility: 'always'
+		}
+	} )
+	.then( /* ... */ )
+	.catch( /* ... */ );
+```
+
+### Hiding the button in a particular code block
+
+To hide the button in one code block, set `data-copyable="false"` on its `<pre>` element. The editor keeps this attribute in the HTML data. The {@link features/markdown Markdown output} does not keep it:
+
+```html
+<pre data-copyable="false"><code class="language-plaintext">This code block has no copy button.</code></pre>
+```
+
+In the editor model, it is the `copyable` attribute of the `codeBlock` element, so your code can also set it. Other features can read it, too, to decide whether to offer copying the code block:
+
+```js
+editor.model.change( writer => {
+	writer.setAttribute( 'copyable', false, codeBlock );
+} );
+```
+
+The attribute does not stop users from selecting the code and copying it with <kbd>Ctrl</kbd>+<kbd>C</kbd>. It does not stop the `'copyCodeBlock'` command or the `CodeBlockEditing#copyCodeBlock()` method either.
+
+### Customizing the copied content
+
+The copy button and the `'copyCodeBlock'` command copy a code block with the {@link module:code-block/codeblockediting~CodeBlockEditing#copyCodeBlock `CodeBlockEditing#copyCodeBlock()`} method. Before the method writes to the clipboard, it fires the {@link module:code-block/codeblockediting~CodeBlockEditing#event:copyCodeBlock `copyCodeBlock`} event. Listen to this event to change the copied text, or stop it to copy the content in another way. For example, this removes the `$ ` prompts from shell commands:
+
+```js
+editor.plugins.get( 'CodeBlockEditing' ).on( 'copyCodeBlock', ( evt, data ) => {
+	data.text = data.text.replace( /^\$ /gm, '' );
+} );
+```
+
 ## Tips and tweaks
 
 ### Editing text around code blocks
@@ -166,6 +232,7 @@ Here are some similar CKEditor&nbsp;5 features that you may find helpful:
 The {@link module:code-block/codeblock~CodeBlock} plugin registers:
 
 * The `'codeBlock'` split button with a dropdown allowing to choose the language of the block.
+* The copy button in each code block. See [Copying code blocks](#copying-code-blocks).
 * The {@link module:code-block/codeblockcommand~CodeBlockCommand `'codeBlock'`} command.
 
 	The command converts selected WYSIWYG editor content into a code block. If no content is selected, it creates a new code block at the place of the selection.
@@ -211,6 +278,39 @@ The {@link module:code-block/codeblock~CodeBlock} plugin registers:
 
 	* The `'indentCodeBlock'` command is enabled when the selection is anchored anywhere in the code block and it allows increasing the indentation of the lines of code. The indentation character (sequence) is configurable using the {@link module:code-block/codeblockconfig~CodeBlockConfig#indentSequence `codeBlock.indentSequence`} configuration.
 	* The `'outdentCodeBlock'` command is enabled when the indentation of any code lines within the selection can be decreased. Executing it will remove the indentation character (sequence) from these lines, as configured by {@link module:code-block/codeblockconfig~CodeBlockConfig#indentSequence `codeBlock.indentSequence`}.
+* The {@link module:code-block/copycodeblockcommand~CopyCodeBlockCommand `'copyCodeBlock'`} command.
+
+	The command copies the plain text of the code block with the selection to the clipboard. It is enabled when the selection is in a code block, so you can use it for a toolbar button or a keystroke. It does not change the content, so it works in the read-only mode, too. It returns a promise that tells whether the copying succeeded, or `undefined` when nothing was copied, for example, because the command is disabled:
+
+	```js
+	editor.execute( 'copyCodeBlock' )
+		?.then( () => console.log( 'Copied.' ) )
+		.catch( () => console.log( 'Copying failed.' ) );
+	```
+
+	When you run the command from a keystroke, handle the rejected promise, so a failed copying does not end up as an unhandled rejection in the console. Run it only when the command is enabled, so outside code blocks the keystroke still reaches the browser and other features:
+
+	```js
+	editor.keystrokes.set( 'Ctrl+Shift+Alt+K', ( keyEventData, cancel ) => {
+		if ( !editor.commands.get( 'copyCodeBlock' ).isEnabled ) {
+			return;
+		}
+
+		editor.execute( 'copyCodeBlock' )?.catch( () => {
+			// For example, show a notification.
+		} );
+
+		cancel();
+	} );
+	```
+
+	Pick a keystroke that does not collide with the browser or with characters typed with <kbd>AltGr</kbd> in the keyboard layouts of your users. On Windows, <kbd>AltGr</kbd> arrives as <kbd>Ctrl</kbd>+<kbd>Alt</kbd>, and on macOS, <kbd>Ctrl</kbd> becomes <kbd>Cmd</kbd>.
+
+	To copy any other code block, use the {@link module:code-block/codeblockediting~CodeBlockEditing#copyCodeBlock `CodeBlockEditing#copyCodeBlock()`} method:
+
+	```js
+	editor.plugins.get( 'CodeBlockEditing' ).copyCodeBlock( codeBlock );
+	```
 
 <info-box>
 	We recommend using the official {@link framework/development-tools/inspector CKEditor&nbsp;5 inspector} for development and debugging. It will give you tons of useful information about the state of the editor such as internal data structures, selection, commands, and many more.

@@ -8,6 +8,7 @@ import { CodeBlockEditing } from '../src/codeblockediting.js';
 import { CodeBlockCommand } from '../src/codeblockcommand.js';
 import { IndentCodeBlockCommand } from '../src/indentcodeblockcommand.js';
 import { OutdentCodeBlockCommand } from '../src/outdentcodeblockcommand.js';
+import { CopyCodeBlockCommand } from '../src/copycodeblockcommand.js';
 
 import { AlignmentEditing } from '@ckeditor/ckeditor5-alignment';
 import { BoldEditing, CodeEditing } from '@ckeditor/ckeditor5-basic-styles';
@@ -108,6 +109,22 @@ describe( 'CodeBlockEditing', () => {
 				} );
 			} );
 		} );
+
+		describe( 'copyButton', () => {
+			describe( 'default value', () => {
+				it( 'should be set', () => {
+					expect( editor.config.get( 'codeBlock.copyButton' ) ).toBe( true );
+				} );
+			} );
+		} );
+
+		describe( 'labelVisibility', () => {
+			describe( 'default value', () => {
+				it( 'should be set', () => {
+					expect( editor.config.get( 'codeBlock.labelVisibility' ) ).toBe( 'hover' );
+				} );
+			} );
+		} );
 	} );
 
 	it( 'adds a "codeBlock" command', () => {
@@ -120,6 +137,14 @@ describe( 'CodeBlockEditing', () => {
 
 	it( 'adds an "outdentCodeBlock" command', () => {
 		expect( editor.commands.get( 'outdentCodeBlock' ) ).toBeInstanceOf( OutdentCodeBlockCommand );
+	} );
+
+	it( 'adds a "copyCodeBlock" command', () => {
+		expect( editor.commands.get( 'copyCodeBlock' ) ).toBeInstanceOf( CopyCodeBlockCommand );
+	} );
+
+	it( 'allows the copyable attribute on codeBlock', () => {
+		expect( model.schema.checkAttribute( [ '$root', 'codeBlock' ], 'copyable' ) ).toBe( true );
 	} );
 
 	it( 'allows for codeBlock in the $root', () => {
@@ -1016,6 +1041,54 @@ describe( 'CodeBlockEditing', () => {
 	} );
 
 	describe( 'data pipeline m -> v conversion', () => {
+		describe( 'copyable attribute', () => {
+			it( 'should convert copyable="false" to the data-copyable attribute of pre', () => {
+				_setModelData( model, '<codeBlock copyable="false" language="plaintext">Foo</codeBlock>' );
+
+				expect( editor.getData() ).toBe( '<pre data-copyable="false"><code class="language-plaintext">Foo</code></pre>' );
+			} );
+
+			it( 'should not convert copyable="true", because code blocks are copyable by default', () => {
+				_setModelData( model, '<codeBlock copyable="true" language="plaintext">Foo</codeBlock>' );
+
+				expect( editor.getData() ).toBe( '<pre><code class="language-plaintext">Foo</code></pre>' );
+			} );
+
+			it( 'should not convert copyable when the attribute was consumed by another converter', () => {
+				editor.data.downcastDispatcher.on( 'attribute:copyable:codeBlock', ( evt, data, conversionApi ) => {
+					conversionApi.consumable.consume( data.item, evt.name );
+				}, { priority: 'high' } );
+
+				_setModelData( model, '<codeBlock copyable="false" language="plaintext">Foo</codeBlock>' );
+
+				expect( editor.getData() ).toBe( '<pre><code class="language-plaintext">Foo</code></pre>' );
+			} );
+
+			it( 'should not convert copyable when the code block was converted to an element without the pre parent', () => {
+				editor.data.downcastDispatcher.on( 'insert:codeBlock', ( evt, { item }, { consumable, writer, mapper } ) => {
+					const div = writer.createContainerElement( 'div' );
+
+					consumable.consume( item, evt.name );
+					writer.insert( mapper.toViewPosition( model.createPositionBefore( item ) ), div );
+					mapper.bindElements( item, div );
+				}, { priority: 'high' } );
+
+				_setModelData( model, '<codeBlock copyable="false" language="plaintext">Foo</codeBlock>' );
+
+				expect( editor.getData() ).toBe( '<div>Foo</div>' );
+			} );
+
+			it( 'should not convert copyable when the code block was not converted to a view element', () => {
+				editor.data.downcastDispatcher.on( 'insert:codeBlock', ( evt, { item }, { consumable } ) => {
+					consumable.consume( item, evt.name );
+				}, { priority: 'high' } );
+
+				_setModelData( model, '<codeBlock copyable="false" language="plaintext"></codeBlock>' );
+
+				expect( editor.getData() ).toBe( '' );
+			} );
+		} );
+
 		it( 'should convert empty codeBlock to empty pre tag', () => {
 			_setModelData( model, '<codeBlock language="plaintext"></codeBlock>' );
 
@@ -1192,6 +1265,64 @@ describe( 'CodeBlockEditing', () => {
 	} );
 
 	describe( 'data pipeline v -> m conversion', () => {
+		describe( 'data-copyable attribute', () => {
+			it( 'should convert data-copyable="false" to the copyable attribute', () => {
+				editor.setData( '<pre data-copyable="false"><code>foo</code></pre>' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+					'<codeBlock copyable="false" language="plaintext">foo</codeBlock>'
+				);
+			} );
+
+			it( 'should not convert data-copyable="true", because code blocks are copyable by default', () => {
+				editor.setData( '<pre data-copyable="true"><code>foo</code></pre>' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe( '<codeBlock language="plaintext">foo</codeBlock>' );
+			} );
+
+			it( 'should not convert other values of data-copyable', () => {
+				editor.setData( '<pre data-copyable="no"><code>foo</code></pre>' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe( '<codeBlock language="plaintext">foo</codeBlock>' );
+			} );
+
+			it( 'should convert data-copyable="false" to the copyable attribute of each code block of the pre element', () => {
+				editor.setData( '<pre data-copyable="false"><code>foo</code><code>bar</code></pre>' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+					'<codeBlock copyable="false" language="plaintext">foo</codeBlock>' +
+					'<codeBlock copyable="false" language="plaintext">bar</codeBlock>'
+				);
+			} );
+
+			it( 'should keep the data-copyable attribute in the data', () => {
+				editor.setData( '<pre data-copyable="false"><code class="language-plaintext">foo</code></pre>' );
+
+				expect( editor.getData() ).toBe( '<pre data-copyable="false"><code class="language-plaintext">foo</code></pre>' );
+			} );
+
+			it( 'should not convert data-copyable when the attribute was consumed by another converter', () => {
+				editor.data.upcastDispatcher.on( 'element:code', ( evt, data, conversionApi ) => {
+					conversionApi.consumable.consume( data.viewItem.parent, { attributes: [ 'data-copyable' ] } );
+				}, { priority: 'high' } );
+
+				editor.setData( '<pre data-copyable="false"><code>foo</code></pre>' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe( '<codeBlock language="plaintext">foo</codeBlock>' );
+			} );
+
+			it( 'should not convert data-copyable when pre > code was not converted to a code block', () => {
+				editor.data.upcastDispatcher.on( 'element:code', ( evt, data, conversionApi ) => {
+					conversionApi.consumable.consume( data.viewItem, { name: true } );
+					data.modelRange = conversionApi.writer.createRange( data.modelCursor );
+				}, { priority: 'high' } );
+
+				editor.setData( '<pre data-copyable="false"><code>foo</code></pre>' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe( '<paragraph></paragraph>' );
+			} );
+		} );
+
 		it( 'should not convert empty pre tag to code block', () => {
 			editor.setData( '<pre></pre>' );
 
@@ -1858,6 +1989,162 @@ describe( 'CodeBlockEditing', () => {
 				expect( _stringifyModel( model.getSelectedContent( model.document.selection ) ) ).toBe(
 					'<codeBlock language="css">ar</codeBlock><paragraph>x</paragraph>'
 				);
+			} );
+		} );
+	} );
+
+	describe( 'copyCodeBlock()', () => {
+		let plugin, writeTextStub;
+
+		beforeEach( () => {
+			plugin = editor.plugins.get( CodeBlockEditing );
+
+			writeTextStub = vi.fn( () => Promise.resolve() );
+			vi.spyOn( navigator, 'clipboard', 'get' ).mockReturnValue( { writeText: writeTextStub } );
+		} );
+
+		it( 'should copy the plain text of the given code block, with line breaks as \\n', async () => {
+			// The data pipeline keeps the white spaces of the code, unlike `_setModelData()`.
+			editor.setData( '<p>foo</p><pre><code>\tbar()\n\n  baz </code></pre>' );
+
+			await plugin.copyCodeBlock( root.getChild( 1 ) );
+
+			expect( writeTextStub ).toHaveBeenCalledExactlyOnceWith( '\tbar()\n\n  baz ' );
+		} );
+
+		it( 'should copy the given code block, not the one with the selection', async () => {
+			_setModelData( model,
+				'<codeBlock language="plaintext">foo</codeBlock>' +
+				'<codeBlock language="plaintext">b[a]r</codeBlock>'
+			);
+
+			await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+			expect( writeTextStub ).toHaveBeenCalledExactlyOnceWith( 'foo' );
+		} );
+
+		it( 'should copy other inline elements allowed in a code block as their text in the data', async () => {
+			// For example, a merge field, which is a placeholder like `{{name}}` in the data.
+			model.schema.register( 'inlineField', { allowIn: 'codeBlock', isInline: true } );
+			editor.conversion.for( 'editingDowncast' ).elementToElement( { model: 'inlineField', view: 'span' } );
+			editor.conversion.for( 'dataDowncast' ).elementToElement( {
+				model: 'inlineField',
+				view: ( modelElement, { writer } ) => writer.createEmptyElement( 'img', { alt: '{{name}}' } )
+			} );
+			_setModelData( model, '<codeBlock language="plaintext">foo <inlineField></inlineField>!</codeBlock>' );
+
+			await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+			expect( writeTextStub ).toHaveBeenCalledWith( 'foo {{name}}!' );
+		} );
+
+		it( 'should convert the code block to the data as for the clipboard', async () => {
+			const toViewSpy = vi.spyOn( editor.data, 'toView' );
+
+			_setModelData( model, '<codeBlock language="plaintext">foo</codeBlock>' );
+
+			await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+			expect( toViewSpy ).toHaveBeenCalledExactlyOnceWith( root.getChild( 0 ), { isClipboardPipeline: true } );
+		} );
+
+		it( 'should copy an empty code block as an empty string', async () => {
+			_setModelData( model, '<codeBlock language="plaintext"></codeBlock>' );
+
+			await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+			expect( writeTextStub ).toHaveBeenCalledWith( '' );
+		} );
+
+		it( 'should do nothing and return undefined when the given element is not a code block', () => {
+			_setModelData( model, '<paragraph>foo</paragraph>' );
+
+			expect( plugin.copyCodeBlock( root.getChild( 0 ) ) ).toBeUndefined();
+			expect( plugin.copyCodeBlock( null ) ).toBeUndefined();
+			expect( writeTextStub ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should copy in the read-only mode', async () => {
+			_setModelData( model, '<codeBlock language="plaintext">foo</codeBlock>' );
+
+			editor.enableReadOnlyMode( 'test' );
+
+			await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+			expect( writeTextStub ).toHaveBeenCalledWith( 'foo' );
+		} );
+
+		it( 'should return a promise rejected when writing to the clipboard failed', async () => {
+			const error = new Error( 'Denied.' );
+
+			writeTextStub.mockReturnValue( Promise.reject( error ) );
+			_setModelData( model, '<codeBlock language="plaintext">foo</codeBlock>' );
+
+			await expect( plugin.copyCodeBlock( root.getChild( 0 ) ) ).rejects.toBe( error );
+		} );
+
+		it( 'should return a rejected promise when the Clipboard API is not available', async () => {
+			vi.spyOn( navigator, 'clipboard', 'get' ).mockReturnValue( undefined );
+			_setModelData( model, '<codeBlock language="plaintext">foo</codeBlock>' );
+
+			await expect( plugin.copyCodeBlock( root.getChild( 0 ) ) ).rejects.toBeInstanceOf( TypeError );
+		} );
+
+		it( 'should not change the model', async () => {
+			_setModelData( model, '<codeBlock language="plaintext">foo</codeBlock>' );
+
+			const version = model.document.version;
+
+			await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+			expect( model.document.version ).toBe( version );
+		} );
+
+		describe( 'copyCodeBlock event', () => {
+			beforeEach( () => {
+				_setModelData( model, '<codeBlock language="javascript">foo</codeBlock>' );
+			} );
+
+			it( 'should be fired with the code block and its text', async () => {
+				const spy = vi.fn();
+
+				plugin.on( 'copyCodeBlock', spy );
+
+				await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+				expect( spy ).toHaveBeenCalledOnce();
+				expect( spy.mock.calls[ 0 ][ 1 ] ).toEqual( { codeBlock: root.getChild( 0 ), text: 'foo' } );
+			} );
+
+			it( 'should allow changing the copied text', async () => {
+				plugin.on( 'copyCodeBlock', ( evt, data ) => {
+					data.text = data.text.toUpperCase();
+				} );
+
+				await plugin.copyCodeBlock( root.getChild( 0 ) );
+
+				expect( writeTextStub ).toHaveBeenCalledWith( 'FOO' );
+			} );
+
+			it( 'should allow preventing the default copying', () => {
+				plugin.on( 'copyCodeBlock', evt => {
+					evt.stop();
+				} );
+
+				expect( plugin.copyCodeBlock( root.getChild( 0 ) ) ).toBeUndefined();
+				expect( writeTextStub ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should return the promise set by a listener that handled the copying', () => {
+				const promise = Promise.resolve();
+
+				plugin.on( 'copyCodeBlock', evt => {
+					evt.return = promise;
+					evt.stop();
+				} );
+
+				expect( plugin.copyCodeBlock( root.getChild( 0 ) ) ).toBe( promise );
+				expect( writeTextStub ).not.toHaveBeenCalled();
 			} );
 		} );
 	} );

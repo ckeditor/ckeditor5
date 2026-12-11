@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Code block copy button</title>
+		<script type="module" src="./copybutton.ts"></script>
+	</head>
+	<body>
+		<ck-manual-header>
+			<h2>Code block copy button</h2>
+			<ol>
+				<li>
+					The code blocks should have no language label until you hover them or, with the editor focused,
+					place the selection in them. Then the first, the second and the last code block should show a light
+					label with a border and a "Copy code" button in it. The button should be 24&times;24px, including its rounded
+					corners. The label and the button should not stick out of the one-line code block. Clicking outside
+					the editor should hide the label of the code block with the selection.
+				</li>
+				<li>
+					Click the button. Its icon should change to a green check mark for 2 seconds, its tooltip should
+					change to "Copied" (also when the tooltip is open), and a screen reader should announce "Copied".
+					Paste the clipboard into a text editor: it should be the exact code with the indentation and empty
+					lines, and nothing else. The selection in the editor should not change.
+				</li>
+				<li>
+					The third code block has <code>data-copyable="false"</code>. It should have no button, and its
+					label should show on hover, like the others.
+				</li>
+				<li>
+					Check the "Read-only mode" checkbox. The buttons should still work. The <kbd>Tab</kbd> key should
+					move the focus to them and show their labels, with the focus border on the button, and
+					<kbd>Enter</kbd> or <kbd>Space</kbd> should copy the code. After copying, the label should stay until
+					the check mark disappears. With the focus on a button, <kbd>Alt</kbd>+<kbd>F10</kbd> should move
+					the focus to the toolbar.
+				</li>
+				<li>
+					Check the "Strip leading <code>$ </code>" checkbox. Copying the shell code block should copy
+					the commands without the <code>$ </code> prompts (a <code>copyCodeBlock</code> event listener).
+				</li>
+				<li>
+					Click "Toggle the button in the selected code block". The button should disappear or reappear
+					in the code block with the selection. "Log data" should show <code>data-copyable</code>.
+				</li>
+				<li>
+					Check the "Always show the labels" checkbox. The page should reload with
+					<code>codeBlock.labelVisibility: 'always'</code>, and all labels and buttons should show without
+					hovering.
+				</li>
+				<li>
+					Copying needs a secure context (<code>https</code> or <code>localhost</code>). Elsewhere, the button
+					should show "Could not copy code".
+				</li>
+			</ol>
+		</ck-manual-header>
+
+		<p>
+			<label><input type="checkbox" id="read-only"> Read-only mode</label>
+			<label><input type="checkbox" id="strip-prompts"> Strip leading <code>$ </code></label>
+			<label><input type="checkbox" id="always-show-labels"> Always show the labels</label>
+			<button type="button" id="toggle">Toggle the button in the selected code block</button>
+			<button type="button" id="log-data">Log data</button>
+		</p>
+
+		<div id="editor">
+			<p>A JavaScript code block:</p>
+			<pre><code class="language-javascript">function foo( bar ) {
+	if ( bar ) {
+
+		return 'A very long line of code that does not fit the code block and wraps to the next line.';
+	}
+}</code></pre>
+			<p>A shell code block:</p>
+			<pre><code class="language-plaintext">$ npm install ckeditor5
+$ npm run build</code></pre>
+			<p>A code block without the copy button:</p>
+			<pre data-copyable="false"><code class="language-css">body { color: red }</code></pre>
+			<p>A one-line code block:</p>
+			<pre><code class="language-javascript">foo();</code></pre>
+		</div>
+	</body>
+</html>

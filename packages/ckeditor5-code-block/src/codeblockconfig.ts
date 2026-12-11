@@ -127,6 +127,60 @@ export interface CodeBlockConfig {
 	 *
 	 */
 	indentSequence?: string;
+
+	/**
+	 * Whether code blocks have a button that copies their content to the clipboard.
+	 *
+	 * The button is displayed next to the language label of every code block, both in the editing and the read-only mode.
+	 * It copies the plain text of the entire code block with
+	 * {@link module:code-block/codeblockediting~CodeBlockEditing#copyCodeBlock `CodeBlockEditing#copyCodeBlock()`}.
+	 *
+	 * Set this option to `false` to never display the button:
+	 *
+	 * ```ts
+	 * ClassicEditor
+	 * 	.create( {
+	 * 		attachTo: document.querySelector( '#editor' ),
+	 * 		codeBlock: {
+	 * 			copyButton: false
+	 * 		}
+	 * 	} )
+	 * 	.then( ... )
+	 * 	.catch( ... );
+	 * ```
+	 *
+	 * To hide the button in a single code block, set the `data-copyable="false"` attribute on its `<pre>` element:
+	 *
+	 * ```html
+	 * <pre data-copyable="false"><code class="language-plaintext">No copy button here.</code></pre>
+	 * ```
+	 *
+	 * @default true
+	 */
+	copyButton?: boolean;
+
+	/**
+	 * When the language label and the copy button of code blocks show in the editing view:
+	 *
+	 * * `'hover'` &ndash; When the user hovers the code block, places the selection in it, or focuses its copy button.
+	 * On devices that cannot hover, they always show.
+	 * * `'always'` &ndash; All the time.
+	 *
+	 * ```ts
+	 * ClassicEditor
+	 * 	.create( {
+	 * 		attachTo: document.querySelector( '#editor' ),
+	 * 		codeBlock: {
+	 * 			labelVisibility: 'always'
+	 * 		}
+	 * 	} )
+	 * 	.then( ... )
+	 * 	.catch( ... );
+	 * ```
+	 *
+	 * @default 'hover'
+	 */
+	labelVisibility?: 'hover' | 'always';
 }
 
 /**

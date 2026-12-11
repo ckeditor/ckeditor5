@@ -979,6 +979,24 @@ describe( 'TooltipManager', () => {
 			expect( pinSpy ).toHaveBeenCalledTimes( 2 );
 		} );
 
+		it( 'should update the text if the attribute was changed', async () => {
+			utils.dispatchMouseEnter( elements.a );
+			utils.waitForTheTooltipToShow();
+			vi.useRealTimers();
+
+			// ResizeObserver is asynchronous.
+			await wait( 100 );
+
+			expect( tooltipManager.tooltipTextView.text ).toBe( 'A' );
+
+			elements.a.dataset.ckeTooltipText = 'Copied';
+
+			await wait( 100 );
+
+			expect( tooltipManager.tooltipTextView.text ).toBe( 'Copied' );
+			expect( pinSpy ).toHaveBeenCalledTimes( 2 );
+		} );
+
 		// Ensure that all changes to the tooltip are set before pinning it due to positioning issues.
 		// See https://github.com/ckeditor/ckeditor5/issues/16365
 		it( 'should set proper class to ballonPanelView before the tooltip is shown', () => {

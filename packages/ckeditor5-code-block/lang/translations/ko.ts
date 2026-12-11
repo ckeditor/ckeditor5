@@ -21,7 +21,13 @@ const translations: Translations = {
 			// Assistive technologies label for leaving the code block with unspecified programming language.
 			'Leaving code snippet': '코드 스니펫 남기는 중',
 			// The accessible label of the menu bar button that inserts a code block into editor content.
-			'Code block': '코드 블록'
+			'Code block': '코드 블록',
+			// The label and tooltip of the button in the corner of a code block that copies the code block content to the clipboard.
+			'Copy code': '코드 복사',
+			// The tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment after the code block content was copied to the clipboard.
+			'Copied': '복사됨',
+			// The label and tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment when copying the code block content to the clipboard failed.
+			'Could not copy code': '코드를 복사할 수 없습니다'
 		}
 	}
 };

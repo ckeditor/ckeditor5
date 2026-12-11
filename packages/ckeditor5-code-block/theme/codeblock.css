@@ -5,27 +5,54 @@
 
 :root,
 :host {
-	--ck-color-code-block-label-background: var(--ck-color-base-text-light);
+	--ck-color-code-block-label-background: var(--ck-color-surface-canvas);
 
 	/* The language label background and text. Declared `initial` and read with the current values as fallbacks, so the
 	   legacy `--ck-color-code-block-label-background` keeps working. */
 	--ck-code-block-label-background: initial;
 	--ck-code-block-label-text-color: initial;
+	--ck-code-block-label-border-color: var(--ck-color-border-subtle);
+	--ck-code-block-label-border-width: var(--ck-border-width-control);
+
+	/* The distance of the language label from the top and right edges of the code block, and its geometry. */
+	--ck-code-block-label-inset: var(--ck-spacing-padding-compact);
+	--ck-code-block-label-height: 24px;
+	--ck-code-block-label-border-radius: var(--ck-border-radius-control);
+
+	/* The copy button, which makes one element with the language label. Its background, text (icon) color and separator
+	   are declared `initial` and read with the label background, text and border colors as fallbacks. The icon is darker
+	   than the label text by default. */
+	--ck-code-block-copy-button-background-color: initial;
+	--ck-code-block-copy-button-hover-background-color: var(--ck-color-interactive-hover-surface);
+	--ck-code-block-copy-button-text-color: initial;
+	--ck-code-block-copy-button-copied-text-color: var(--ck-color-feedback-success);
+	--ck-code-block-copy-button-separator-color: initial;
+	--ck-code-block-copy-button-size: var(--ck-code-block-label-height);
+	/* The icons are drawn on a 20px grid. At 14px, their lines fall on whole pixels and stay sharp. */
+	--ck-code-block-copy-button-icon-size: 14px;
+}
+
+.ck.ck-editor__editable pre {
+	position: relative;
 }
 
 .ck.ck-editor__editable pre[data-language]::after {
 	content: attr(data-language);
 	position: absolute;
-	top: -1px;
-	right: 10px;
+	top: var(--ck-code-block-label-inset);
+	right: var(--ck-code-block-label-inset);
+	box-sizing: border-box;
+	height: var(--ck-code-block-label-height);
 	background: var(--ck-code-block-label-background, var(--ck-color-code-block-label-background));
-	border-radius: var(--ck-widget-label-border-radius);
+	border: var(--ck-code-block-label-border-width) solid var(--ck-code-block-label-border-color);
+	border-radius: var(--ck-code-block-label-border-radius);
 
 	font-size: 10px;
 	font-family: var(--ck-font-face, var(--ck-font-family));
-	line-height: 16px;
-	padding: var(--ck-spacing-tiny, var(--ck-spacing-xs)) var(--ck-spacing-medium, var(--ck-spacing-base));
-	color: var(--ck-code-block-label-text-color, var(--ck-color-text-inverse));
+	/* The height without the borders. */
+	line-height: calc(var(--ck-code-block-label-height) - 2 * var(--ck-code-block-label-border-width));
+	padding: 0 var(--ck-spacing-medium, var(--ck-spacing-base));
+	color: var(--ck-code-block-label-text-color, var(--ck-color-text-secondary));
 	white-space: nowrap;
 }
 
@@ -36,6 +63,104 @@
 	overflow-x: hidden;
 }
 
-.ck.ck-editor__editable pre {
-	position: relative;
+/* The language label and the copy button make one element: the label on the left, the button on the right.
+   Code blocks are always left-to-right, so the physical sides are used. */
+.ck.ck-editor__editable pre:has(> .ck-code-block-copy-button)[data-language]::after {
+	right: calc(var(--ck-code-block-label-inset) + var(--ck-code-block-copy-button-size));
+	border-right: 0;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+}
+
+.ck.ck-editor__editable pre > .ck.ck-code-block-copy-button {
+	position: absolute;
+	top: var(--ck-code-block-label-inset);
+	right: var(--ck-code-block-label-inset);
+	/* Above the language label, which is rendered later, so the focus ring of the button is not covered by it. */
+	z-index: 1;
+	/* Without the line box of an inline button, the button is as high as the label. */
+	display: flex;
+
+	/* The separator between the language label and the button. */
+	&::before {
+		content: "";
+		position: absolute;
+		top: 25%;
+		left: 0;
+		z-index: 1;
+		width: var(--ck-border-width-divider);
+		height: 50%;
+		background: var(--ck-code-block-copy-button-separator-color, var(--ck-code-block-label-border-color));
+		pointer-events: none;
+	}
+
+	/* A focused or pressed button shows its whole border, in place of the separator. */
+	&:has(> .ck.ck-button:is(:focus, :active))::before {
+		content: none;
+	}
+
+	& > .ck.ck-button {
+		--ck-icon-size: var(--ck-code-block-copy-button-icon-size);
+		/* The resolved button tokens, not the `--ck-button-default-*` ones, which the legacy `--ck-color-button-default-*`
+		   tokens of an integrator's theme would override. */
+		--ck-button-background: var(--ck-code-block-copy-button-background-color,
+			var(--ck-code-block-label-background, var(--ck-color-code-block-label-background)));
+		--ck-button-hover-background: var(--ck-code-block-copy-button-hover-background-color);
+		--ck-button-active-background: var(--ck-code-block-copy-button-hover-background-color);
+		--ck-button-default-text-color: var(--ck-code-block-copy-button-text-color,
+			var(--ck-code-block-label-text-color, var(--ck-color-text)));
+		--ck-button-default-hover-text-color: var(--ck-button-default-text-color);
+		--ck-button-default-active-text-color: var(--ck-button-default-text-color);
+		/* The token rather than the `border` property, so a focused or pressed button shows the focus border color. */
+		--ck-button-border: var(--ck-code-block-label-border-width) solid var(--ck-code-block-label-border-color);
+
+		box-sizing: border-box;
+		width: var(--ck-code-block-copy-button-size);
+		height: var(--ck-code-block-copy-button-size);
+		min-width: 0;
+		min-height: 0;
+		padding: 0;
+		border-left-width: 0;
+		border-radius: 0 var(--ck-code-block-label-border-radius) var(--ck-code-block-label-border-radius) 0;
+		cursor: pointer;
+
+		&:focus,
+		&:active {
+			border-left-width: var(--ck-code-block-label-border-width);
+		}
+
+		/* The check mark shown for a moment after the code was copied. */
+		&.ck-code-block-copy-button__button_copied {
+			--ck-button-default-text-color: var(--ck-code-block-copy-button-copied-text-color);
+		}
+	}
+}
+
+/* A code block without the language label has the button alone. */
+.ck.ck-editor__editable pre:not([data-language]) > .ck.ck-code-block-copy-button {
+	&::before {
+		content: none;
+	}
+
+	& > .ck.ck-button {
+		border-left-width: var(--ck-code-block-label-border-width);
+		border-radius: var(--ck-code-block-label-border-radius);
+	}
+}
+
+/* With `codeBlock.labelVisibility` set to `'hover'`, the language label and the copy button show when the code block is
+   hovered, when it has the selection, when the button is focused, and while the button shows that the code was copied.
+   Devices that cannot hover always show them. */
+@media (hover: hover) {
+	.ck.ck-editor__editable pre.ck-code-block_label-on-hover:not(
+		:hover,
+		.ck-code-block_selected,
+		:has(> .ck-code-block-copy-button > :is(:focus, .ck-code-block-copy-button__button_copied))
+	) {
+		/* Hidden with the opacity, not the visibility, so the Tab key can still focus the button. */
+		&[data-language]::after,
+		& > .ck.ck-code-block-copy-button {
+			opacity: 0;
+		}
+	}
 }

@@ -8,11 +8,16 @@
  */
 
 export { CodeBlock } from './codeblock.js';
-export { CodeBlockEditing } from './codeblockediting.js';
+export {
+	CodeBlockEditing,
+	type CodeBlockCopyEvent,
+	type CodeBlockCopyEventData
+} from './codeblockediting.js';
 export { CodeBlockUI } from './codeblockui.js';
 export { CodeBlockCommand } from './codeblockcommand.js';
 export { IndentCodeBlockCommand } from './indentcodeblockcommand.js';
 export { OutdentCodeBlockCommand } from './outdentcodeblockcommand.js';
+export { CopyCodeBlockCommand } from './copycodeblockcommand.js';
 export type { CodeBlockConfig, CodeBlockLanguageDefinition } from './codeblockconfig.js';
 
 export {
@@ -20,7 +25,9 @@ export {
 	modelToDataViewSoftBreakInsertion as _modelToDataViewCodeBlockSoftBreakInsertion,
 	dataViewToModelCodeBlockInsertion as _dataViewToModelCodeBlockInsertion,
 	dataViewToModelTextNewlinesInsertion as _dataViewToModelCodeBlockTextNewlinesInsertion,
-	dataViewToModelOrphanNodeConsumer as _dataViewToModelCodeBlockOrphanNodeConsumer
+	dataViewToModelOrphanNodeConsumer as _dataViewToModelCodeBlockOrphanNodeConsumer,
+	dataViewToModelCopyableAttribute as _dataViewToModelCodeBlockCopyableAttribute,
+	modelToDataViewCopyableAttribute as _modelToDataViewCodeBlockCopyableAttribute
 } from './converters.js';
 
 export {
@@ -32,7 +39,8 @@ export {
 	isModelSelectionInCodeBlock as _isModelSelectionInCodeBlock,
 	canBeCodeBlock as _canBeCodeBlock,
 	getCodeBlockAriaAnnouncement as _getCodeBlockAriaAnnouncement,
-	getTextNodeAtLineStart as _getCodeBlockTextNodeAtLineStart
+	getTextNodeAtLineStart as _getCodeBlockTextNodeAtLineStart,
+	highlightSelectedCodeBlocks as _highlightSelectedCodeBlocks
 } from './utils.js';
 
 import '../theme/index-editor.css';

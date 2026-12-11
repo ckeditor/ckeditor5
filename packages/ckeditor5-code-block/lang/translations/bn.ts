@@ -21,7 +21,13 @@ const translations: Translations = {
 			// Assistive technologies label for leaving the code block with unspecified programming language.
 			'Leaving code snippet': 'কোড স্নিপেট ছেড়ে যাচ্ছে',
 			// The accessible label of the menu bar button that inserts a code block into editor content.
-			'Code block': 'কোড ব্লক'
+			'Code block': 'কোড ব্লক',
+			// The label and tooltip of the button in the corner of a code block that copies the code block content to the clipboard.
+			'Copy code': 'কোড কপি করুন',
+			// The tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment after the code block content was copied to the clipboard.
+			'Copied': 'কপি করা হয়েছে',
+			// The label and tooltip of the code block copy button, and an assistive technologies announcement, shown for a moment when copying the code block content to the clipboard failed.
+			'Could not copy code': 'কোড কপি করা যায়নি'
 		}
 	}
 };

@@ -9,6 +9,7 @@ import type {
 	CodeBlockConfig,
 	CodeBlockEditing,
 	CodeBlockUI,
+	CopyCodeBlockCommand,
 	IndentCodeBlockCommand,
 	OutdentCodeBlockCommand
 } from './index.js';
@@ -34,5 +35,6 @@ declare module '@ckeditor/ckeditor5-core' {
 		codeBlock: CodeBlockCommand;
 		indentCodeBlock: IndentCodeBlockCommand;
 		outdentCodeBlock: OutdentCodeBlockCommand;
+		copyCodeBlock: CopyCodeBlockCommand;
 	}
 }

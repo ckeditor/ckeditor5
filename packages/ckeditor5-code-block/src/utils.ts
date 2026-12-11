@@ -17,6 +17,7 @@ import type {
 	ModelSchema,
 	ModelText,
 	ViewUpcastWriter,
+	ViewDowncastWriter,
 	ViewDocumentFragment,
 	ViewElement
 } from '@ckeditor/ckeditor5-engine';
@@ -360,4 +361,90 @@ export function getTextNodeAtLineStart( position: ModelPosition, model: Model ):
 	const nodeAtStart = position.nodeAfter;
 
 	return nodeAtStart && nodeAtStart.is( '$text' ) ? nodeAtStart : null;
+}
+
+/**
+ * Adds a class to the editing view `<pre>` elements of the code blocks with the selection while the editing view is focused,
+ * and removes it when the selection leaves them or the editing view loses the focus.
+ *
+ * It works like `inlineHighlight()` of the typing package does for inline elements:
+ *
+ * * The class is removed before the conversion starts, by callbacks added with the `'highest'` priority
+ * to {@link module:engine/conversion/downcastdispatcher~DowncastDispatcher} events.
+ * * The class is added in a view post-fixer, after the changes in the model are converted to the view. When the focus
+ * changes, the post-fixer also removes it, in the rendering that the focus change causes.
+ *
+ * This way, adding and removing the class does not interfere with the conversion or the rendering of the selection.
+ *
+ * @param editor The editor instance.
+ * @param className The class to add to the `<pre>` elements.
+ * @internal
+ */
+export function highlightSelectedCodeBlocks( editor: Editor, className: string ): void {
+	const { editing, model, conversion } = editor;
+	const { view, mapper } = editing;
+	const highlightedViewPreElements = new Set<ViewElement>();
+
+	// The post-fixer runs on every change of the view, so it updates the class only after the selection or the focus changed.
+	let needsUpdate = true;
+
+	view.document.registerPostFixer( writer => {
+		if ( !needsUpdate ) {
+			return false;
+		}
+
+		needsUpdate = false;
+
+		let changed = removeHighlight( writer );
+
+		if ( !view.document.isFocused ) {
+			return changed;
+		}
+
+		for ( const block of model.document.selection.getSelectedBlocks() ) {
+			const viewPreElement = block.is( 'element', 'codeBlock' ) ? mapper.toViewElement( block )?.parent : null;
+
+			if ( viewPreElement && viewPreElement.is( 'element', 'pre' ) && !viewPreElement.hasClass( className ) ) {
+				writer.addClass( className, viewPreElement );
+				highlightedViewPreElements.add( viewPreElement );
+				changed = true;
+			}
+		}
+
+		return changed;
+	} );
+
+	conversion.for( 'editingDowncast' ).add( dispatcher => {
+		// Make sure the class is removed on every possible event, before the conversion is started.
+		dispatcher.on( 'insert', removeHighlightBeforeConversion, { priority: 'highest' } );
+		dispatcher.on( 'remove', removeHighlightBeforeConversion, { priority: 'highest' } );
+		dispatcher.on( 'attribute', removeHighlightBeforeConversion, { priority: 'highest' } );
+		dispatcher.on( 'selection', removeHighlightBeforeConversion, { priority: 'highest' } );
+	} );
+
+	// The focus observer renders the view after a focus change, at the right moment. Rendering here could write a stale
+	// selection to the DOM.
+	editor.listenTo( view.document, 'change:isFocused', () => {
+		needsUpdate = true;
+	} );
+
+	function removeHighlightBeforeConversion() {
+		needsUpdate = true;
+
+		view.change( writer => {
+			removeHighlight( writer );
+		} );
+	}
+
+	function removeHighlight( writer: ViewDowncastWriter ): boolean {
+		const changed = highlightedViewPreElements.size > 0;
+
+		for ( const viewPreElement of highlightedViewPreElements ) {
+			writer.removeClass( className, viewPreElement );
+		}
+
+		highlightedViewPreElements.clear();
+
+		return changed;
+	}
 }
