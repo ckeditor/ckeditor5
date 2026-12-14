@@ -73,10 +73,16 @@ const STATE_LABELS = {
 // The keys of the data of a component, of a panel, and of a token entry. A key that the renderer does not know, such as
 // a leftover `description` or a misspelled `note`, would be ignored without a word, so the renderer throws instead, and
 // the script tests fail. The docs build only logs the error and leaves the `{@exec …}` text on the page.
+//
+// The `unset` key of a token entry describes in words what a token declared `initial` gives while it is not set, for a token
+// that the theme reads with different defaults, such as a border color that keeps the resting border of each variant. The
+// row shows it after "Not set", so it continues that phrase, as in `unset: 'keeps the resting border of the button'`.
+// The popover of a token that falls back to this token ends with the same text, so the text must hold for that token too.
+// A token with one default shows the default that the renderer finds, so `unset` throws for it (see `validateUnsetTexts()`).
 const DATA_KEYS = {
 	component: { required: [ 'id', 'files', 'panels' ], optional: [ 'footer' ] },
 	panel: { required: [ 'id', 'label', 'tokens' ], optional: [ 'note' ] },
-	token: { required: [ 'name' ], optional: [ 'state' ] }
+	token: { required: [ 'name' ], optional: [ 'state', 'unset' ] }
 };
 
 // What to do instead of a key of the old data format.
@@ -109,6 +115,9 @@ const LINK_ICON =
 
 // The color dots in the header of a panel show up to this many colors.
 const MAX_DOTS = 5;
+
+// A `{@link …}` expression in a text of the data, in a group, so that splitting a text keeps the expressions.
+const LINK_EXPRESSION = /(\{@link [^}]+\})/;
 
 // How a token declared `initial` that inherits a property describes the inherited value. The UI sets the text color on
 // its elements, so a token that inherits `color` takes the UI text color. Any other property is named as it is.
@@ -188,16 +197,25 @@ function getCachedComponent( dataPath, themePath ) {
 	}
 
 	const component = loadDataFile( dataPath );
-	// Only the token names and the files of the other data files are read, so a mistake in their panels does not stop the
-	// panels of this component. A data file that cannot be loaded, or that does not export an object, stops them all, and the
-	// error names it.
+	// Only the token names, the `unset` texts, and the files of the other data files are read, so a mistake in their panels
+	// does not stop the panels of this component. A popover checks only that such a text has words and that the token has
+	// different defaults (see `getUnsetText()`). The rest is checked when the panels of that data file are rendered.
+	// A data file that cannot be loaded, or that does not export an object, stops them all, and the error names it.
 	const homeFiles = new Map();
+	const pageUnsetTexts = new Map();
 
 	for ( const data of dataFiles.map( loadDataFile ) ) {
 		const files = asList( data.files ).filter( isText );
 
-		for ( const name of getListedNames( data ) ) {
+		// The text and the files of a token come from the same data file, also when two data files list the token.
+		for ( const { name, unset } of getTokenEntries( data ) ) {
 			homeFiles.set( name, files );
+
+			if ( isText( unset ) ) {
+				pageUnsetTexts.set( name, unset );
+			} else {
+				pageUnsetTexts.delete( name );
+			}
 		}
 	}
 
@@ -207,7 +225,8 @@ function getCachedComponent( dataPath, themePath ) {
 		pageTokens: new Set( homeFiles.keys() ),
 		context: collectComponentContext( component, themePath, getThemeContext( themePath, themeVersion ), {
 			dataFile: getDataFileName( dataPath ),
-			homeFiles
+			homeFiles,
+			pageUnsetTexts
 		} )
 	};
 
@@ -287,13 +306,19 @@ function getVersion( files ) {
 	return files.map( file => `${ file }:${ statSync( file, { throwIfNoEntry: false } )?.mtimeMs ?? 'removed' }` ).join( '|' );
 }
 
-// Returns the names of the tokens that a data file lists, and skips the parts of a wrong shape, which only the panels of
-// that data file report.
-function getListedNames( component ) {
+// Returns the token entries that a data file lists, with a name, and skips the parts of a wrong shape, which only the
+// panels of that data file report.
+function getTokenEntries( component ) {
 	return asList( component.panels )
 		.flatMap( panel => asList( panel && panel.tokens ) )
-		.map( token => token && token.name )
-		.filter( name => typeof name === 'string' );
+		.filter( token => isPlainObject( token ) && isText( token.name ) );
+}
+
+// Returns the `unset` texts of the tokens that a data file lists, by token name.
+function getUnsetTexts( component ) {
+	return new Map( getTokenEntries( component )
+		.filter( token => isText( token.unset ) )
+		.map( token => [ token.name, token.unset ] ) );
 }
 
 function asList( value ) {
@@ -415,16 +440,17 @@ function collectThemeContext( themePath, layers = LAYERS ) {
 /**
  * Collects what the rows of a component need: the theme, with the tokens of the component, the declarations that read
  * the tokens in the files of the component and in all component files, the names that the files of the component read or
- * declare, the tokens listed in its panels, and the files of the data file that lists each token of the page, when they
- * are given (see `getHomeFiles()`).
+ * declare, the tokens listed in its panels, the `unset` texts of its panels, and, when they are given, the files of the
+ * data file that lists each token of the page (see `getHomeFiles()`) and the `unset` texts of the other data files, which
+ * only the popovers use (see `getUnsetText()`).
  *
  * Every token that the files of the component declare on `:root` must be listed in exactly one panel, and a panel can list
- * only those tokens. Every listed token needs a description in its doc comment, and every token name in a note must be
- * read or declared in the files of the component. The errors about the shape of the data name the data file, when it is
- * given.
+ * only those tokens. Every listed token needs a description in its doc comment, every token name in a note must be read
+ * or declared in the files of the component, and every `unset` text must pass `validateUnsetTexts()`. The errors about
+ * the shape of the data name the data file, when it is given.
  */
 function collectComponentContext( component, themePath, theme = collectThemeContext( themePath ),
-	{ dataFile = null, homeFiles = new Map() } = {} ) {
+	{ dataFile = null, homeFiles = new Map(), pageUnsetTexts = new Map() } = {} ) {
 	validateComponentData( component, dataFile );
 
 	const files = component.files;
@@ -492,13 +518,69 @@ function collectComponentContext( component, themePath, theme = collectThemeCont
 		aliases: theme.aliases,
 		allUsages: theme.usages,
 		layerOfFile: theme.layerOfFile,
+		tokensByFile: theme.tokensByFile,
 		homeFiles,
+		// The row of a token shows only a text of its own panel, which `validateUnsetTexts()` checks below.
+		unsetTexts: getUnsetTexts( component ),
+		pageUnsetTexts,
 		ownNames: collectOwnNames( files.map( file => path.join( themePath, file ) ) )
 	};
 
 	validateNotes( component, context );
+	validateUnsetTexts( component, context );
 
 	return context;
+}
+
+/**
+ * Checks that every `unset` text of the data belongs to a token declared `initial`, and not deprecated, that the theme
+ * reads with different defaults. For any other token the row shows the value or the default that the renderer finds, or
+ * the token to use instead, and a text in the data would hide it and go stale when the CSS changes. The token names in
+ * the text are checked as in a note, except that a token that any file of the theme declares on `:root` counts too.
+ */
+function validateUnsetTexts( component, context ) {
+	for ( const panel of component.panels ) {
+		for ( const { name, unset } of panel.tokens ) {
+			if ( unset === undefined ) {
+				continue;
+			}
+
+			const token = context.tokens.get( name );
+			const where = `${ name } in the "${ panel.id }" ${ component.id } token panel has "unset"`;
+			const hint = 'Leave out "unset": it is only for a token declared `initial` that the theme reads with different defaults.';
+
+			if ( token.deprecated ) {
+				throw new Error( `${ where }, but it is deprecated, so the row shows the token to use instead, ${ token.deprecated }. ` +
+					'Leave out "unset", or move it to the entry of that token.' );
+			}
+
+			if ( token.value !== 'initial' ) {
+				throw new Error( `${ where }, but it is declared with the value \`${ token.value }\` in ${ token.file }, which the ` +
+					`row shows. ${ hint }` );
+			}
+
+			const defaults = groupByDefault( findReads( name, context ) );
+
+			if ( defaults.length === 1 ) {
+				const [ { result, reads } ] = sortByLocation( defaults );
+
+				throw new Error( `${ where }, but the theme reads it with one default, which the row shows: ` +
+					`${ describeDefault( result ) }, at ${ joinList( reads.map( describeRead ) ) }. ${ hint }` );
+			}
+
+			if ( !defaults.length ) {
+				throw new Error( `${ where }, but the component files do not read it with a fallback that gives a value, so there ` +
+					'is no default to describe. Give the reads of the token a fallback in the CSS, and then leave out "unset" if ' +
+					'they give one default.' );
+			}
+
+			// The names are checked last, so a text that should not be there at all says so first. The defaults can come from
+			// the files of other components, such as a container, so the text can name any token that the theme declares on
+			// `:root`, as well as the names that the files of the component read or declare.
+			checkTokenNames( unset, `The "unset" text of ${ name } in the "${ panel.id }" ${ component.id } token panel`, context,
+				{ inTheme: true } );
+		}
+	}
 }
 
 /**
@@ -573,8 +655,14 @@ function checkComponentData( component ) {
 				`Token ${ tokenIndex + 1 } of the "${ panel.id }" ${ component.id } token panel`;
 
 			checkKeys( token, DATA_KEYS.token, tokenWhere );
-			checkTexts( token, [ 'name' ], tokenWhere );
+			checkTexts( token, [ 'name', 'unset' ], tokenWhere );
 			checkStates( token.state, tokenWhere );
+
+			// An empty text would leave the row with "Not set" and a separator after it, but no source.
+			if ( token.unset !== undefined && !hasWords( token.unset ) ) {
+				throw new Error( `${ tokenWhere } has an empty "unset". Describe in words what the token gives while it is not ` +
+					'set, or leave out "unset".' );
+			}
 		}
 	}
 }
@@ -630,6 +718,11 @@ function isText( value ) {
 	return typeof value === 'string';
 }
 
+// Whether a value is a text with something other than white space.
+function hasWords( value ) {
+	return isText( value ) && value.trim() !== '';
+}
+
 function checkKeys( object, { required, optional }, where ) {
 	for ( const key of Object.keys( object ) ) {
 		if ( !required.includes( key ) && !optional.includes( key ) ) {
@@ -667,26 +760,39 @@ function getStates( state ) {
  */
 function validateNotes( component, context ) {
 	for ( const panel of component.panels ) {
-		for ( const [ , name ] of ( panel.note || '' ).matchAll( /`(--ck-[^`\s]*)`/g ) ) {
-			const where = `The note of the "${ panel.id }" ${ component.id } token panel names ${ name }`;
-			const prefix = name.endsWith( '*' ) ? name.slice( 0, -1 ) : null;
+		checkTokenNames( panel.note, `The note of the "${ panel.id }" ${ component.id } token panel`, context );
+	}
+}
 
-			if ( ( prefix ?? name ).includes( '*' ) ) {
-				throw new Error( `${ where }, with a \`*\` that is not at the end. Only a trailing \`*\` matches, as a prefix.` );
-			}
+// Checks the token names in backticks in a text of the data, as `validateNotes()` describes. With `inTheme`, a name that
+// any file of the theme declares on `:root`, in the theme globals or in another component file, counts too.
+function checkTokenNames( text, owner, context, { inTheme = false } = {} ) {
+	const names = inTheme ? [ ...context.ownNames, ...context.declarations.keys() ] : [ ...context.ownNames ];
 
-			if ( prefix === '--ck-' ) {
-				throw new Error( `${ where }, which matches every token. Name the tokens, or a longer prefix.` );
-			}
+	for ( const [ , name ] of ( text || '' ).matchAll( /`(--ck-[^`\s]*)`/g ) ) {
+		const where = `${ owner } names ${ name }`;
+		const prefix = name.endsWith( '*' ) ? name.slice( 0, -1 ) : null;
 
-			const isKnown = prefix !== null ?
-				[ ...context.ownNames ].some( ownName => ownName.startsWith( prefix ) ) :
-				context.ownNames.has( name );
+		if ( ( prefix ?? name ).includes( '*' ) ) {
+			throw new Error( `${ where }, with a \`*\` that is not at the end. Only a trailing \`*\` matches, as a prefix.` );
+		}
 
-			if ( !isKnown ) {
-				throw new Error( `${ where }, which ${ joinList( context.files ) } ` +
+		if ( prefix === '--ck-' ) {
+			throw new Error( `${ where }, which matches every token. Name the tokens, or a longer prefix.` );
+		}
+
+		const isKnown = prefix !== null ?
+			names.some( knownName => knownName.startsWith( prefix ) ) :
+			names.includes( name );
+
+		if ( !isKnown ) {
+			const files = joinList( context.files );
+
+			throw new Error( inTheme ?
+				`${ where }, which no file of the theme declares on \`:root\` and ${ files } ` +
+					`${ context.files.length === 1 ? 'neither reads nor declares' : 'neither read nor declare' }.` :
+				`${ where }, which ${ files } ` +
 					`${ context.files.length === 1 ? 'neither reads nor declares' : 'neither read nor declare' }.` );
-			}
 		}
 	}
 }
@@ -714,11 +820,11 @@ function collectOwnNames( filePaths ) {
 }
 
 /**
- * Returns the declarations of a component file outside of its `:root` rules, as `{ property, value, file }`. They are the
- * places where the file reads its tokens.
+ * Returns the declarations of a component file outside of its `:root` rules, as `{ property, value, file, line }`. They are
+ * the places where the file reads its tokens. The line is where the declaration starts, so an error can point to it.
  */
 function collectUsages( filePath, file ) {
-	const ast = parse( readFileSync( filePath, 'utf-8' ), { parseCustomProperty: false } );
+	const ast = parse( readFileSync( filePath, 'utf-8' ), { parseCustomProperty: false, positions: true } );
 	const usages = [];
 
 	walk( ast, function( node ) {
@@ -726,7 +832,7 @@ function collectUsages( filePath, file ) {
 			return;
 		}
 
-		usages.push( { property: node.property, value: generate( node.value ).trim(), file } );
+		usages.push( { property: node.property, value: generate( node.value ).trim(), file, line: node.loc.start.line } );
 	} );
 
 	return usages;
@@ -752,11 +858,16 @@ function toThemeRelative( filePath, themePath ) {
  * fallbacks in several component files, while the toolbar reads its token with one fallback of its own.
  */
 function findPointOfUse( name, context ) {
+	return getOnePointOfUse( name, findReads( name, context ) );
+}
+
+// Returns the reads of a token that give a default (see `collectReads()`), in the two steps of `findPointOfUse()`.
+function findReads( name, context ) {
 	const homeFiles = getHomeFiles( name, context );
 	const { allUsages, declarations, aliases } = context;
-	const own = getPointOfUse( name, allUsages.filter( usage => homeFiles.includes( usage.file ) ), declarations, aliases );
+	const own = collectReads( name, allUsages.filter( usage => homeFiles.includes( usage.file ) ), declarations, aliases );
 
-	return own.length ? own : getPointOfUse( name, allUsages, declarations, aliases );
+	return own.length ? own : collectReads( name, allUsages, declarations, aliases );
 }
 
 /**
@@ -784,29 +895,110 @@ function getHomeFiles( name, context ) {
  * of the token, such as `--_ck-button-state-border: var(--ck-button-on-border)`, is followed to where the helper is read.
  * A fallback that reads an alias follows the token that the alias reads, as the "from" tokens of a row do, so the panel never
  * suggests overriding a name that the theme keeps only for compatibility. Every place that reads the token must give
- * the same result, or the panel could not show one source.
+ * the same result, or the panel could not show one source. A token that the theme reads with different defaults on
+ * purpose describes its default in words, with the `unset` key of its entry in the data (see `validateUnsetTexts()`).
  */
 function getPointOfUse( name, usages, declarations, aliases = new Map() ) {
-	const results = collectPointsOfUse( name, usages, declarations, aliases, new Set() );
-
-	// The token is checked after the helpers that take its value were followed too.
-	if ( results.length > 1 ) {
-		throw new Error( `${ name } is read with different fallbacks, so the panel cannot show one source: ` +
-			results.map( result => JSON.stringify( result ) ).join( ', ' ) + '.' );
-	}
-
-	return results;
+	return getOnePointOfUse( name, collectReads( name, usages, declarations, aliases ) );
 }
 
-// Returns the distinct results of `getPointOfUse()` for a token or a helper, without the check that there is one.
-function collectPointsOfUse( name, usages, declarations, aliases, seen ) {
-	if ( seen.has( name ) ) {
+// Returns the one default of the given reads of a token, or none, and throws for several, with each read of each default.
+function getOnePointOfUse( name, reads ) {
+	const defaults = groupByDefault( reads );
+
+	// The reads include the reads of the helpers that take the value of the token, so their fallbacks count too.
+	if ( defaults.length > 1 ) {
+		throw new Error( `${ name } is declared \`initial\` and read with ${ defaults.length } different defaults, so the token ` +
+			'panel cannot show one source:\n' +
+			sortByLocation( defaults )
+				.map( ( { result, reads } ) => `* ${ describeDefault( result ) }, at ${ joinList( reads.map( describeRead ) ) }.` )
+				.join( '\n' ) +
+			'\nGive these reads the same fallback, or, when the defaults differ on purpose, describe the default of the token in ' +
+			'words with "unset" in its entry of the token panel data.' );
+	}
+
+	return defaults.map( ( { result } ) => result );
+}
+
+// Groups the reads of a token by the default that they give, in the order of the first read of each default. A declaration
+// that reads the token more than once with the same default, such as `border-radius: var(--a, 2px) 0 0 var(--a, 2px)`, is
+// listed once for each path of helpers.
+function groupByDefault( reads ) {
+	const defaults = new Map();
+
+	for ( const read of reads ) {
+		const key = JSON.stringify( read.result );
+
+		if ( !defaults.has( key ) ) {
+			defaults.set( key, { result: read.result, reads: [] } );
+		}
+
+		const { reads: listed } = defaults.get( key );
+		const isListed = listed.some( other => other.usage === read.usage && other.via.length === read.via.length &&
+			other.via.every( ( helper, index ) => helper === read.via[ index ] ) );
+
+		if ( !isListed ) {
+			listed.push( read );
+		}
+	}
+
+	return [ ...defaults.values() ];
+}
+
+// Returns the defaults of `groupByDefault()` for an error, with the reads of each default and the defaults themselves in
+// the order of the files and the lines, so the list follows the CSS instead of the order in which the helpers are followed.
+function sortByLocation( defaults ) {
+	// A read without a file, which only the tests give, comes last.
+	const compare = ( a, b ) => Number( !a.usage.file ) - Number( !b.usage.file ) ||
+		compareTexts( a.usage.file || '', b.usage.file || '' ) ||
+		( a.usage.line || 0 ) - ( b.usage.line || 0 );
+
+	return defaults
+		.map( ( { result, reads } ) => ( { result, reads: [ ...reads ].sort( compare ) } ) )
+		.sort( ( a, b ) => compare( a.reads[ 0 ], b.reads[ 0 ] ) );
+}
+
+// Compares two texts by their code units, so the order does not depend on the locale.
+function compareTexts( a, b ) {
+	return a < b ? -1 : Number( a > b );
+}
+
+// Describes a default of a token for an error, such as "follows --ck-button-focus-border-color".
+function describeDefault( result ) {
+	return result.kind === 'follows' ? `follows ${ result.token }` : describePointOfUse( result );
+}
+
+// Describes a read of a token for an error: where it is, the property, and the helpers that it goes through.
+function describeRead( { usage, via } ) {
+	const helpers = via.map( helper => `, through ${ helper.property } set at ${ getLocation( helper ) }` ).join( '' );
+
+	return `${ getLocation( usage ) } (${ usage.property }${ helpers })`;
+}
+
+// Returns where a declaration is, such as `components/button/button.css:491`.
+function getLocation( { file, line } ) {
+	if ( !file ) {
+		return 'an unknown file';
+	}
+
+	return line ? `${ file }:${ line }` : file;
+}
+
+/**
+ * Returns the reads of a token or a helper that give a default, as `{ result, usage, via }`: what the read gives, in the
+ * shape of an item of the list that `getPointOfUse()` returns, the declaration that reads it, and the declarations of the
+ * helpers that take the value of the token on the way, from the token on. A read that gives nothing, such as one with an
+ * empty fallback, is left out.
+ * A helper set to the token in several places is followed from each of them, so every read lists its own path. The names
+ * on the path stop a cycle of helpers.
+ */
+function collectReads( name, usages, declarations, aliases, namesBefore = [], via = [] ) {
+	if ( namesBefore.includes( name ) ) {
 		return [];
 	}
 
-	seen.add( name );
-
-	const results = [];
+	const namesOnPath = [ ...namesBefore, name ];
+	const reads = [];
 	// A token name has only word characters and hyphens, which match themselves in a regular expression.
 	const pattern = new RegExp( `var\\(\\s*${ name }\\s*[,)]`, 'g' );
 
@@ -819,20 +1011,25 @@ function collectPointsOfUse( name, usages, declarations, aliases, seen ) {
 			const comma = findTopLevelComma( inner );
 
 			if ( comma !== -1 ) {
-				results.push( describeFallback( inner.slice( comma + 1 ).trim(), { name, usage, declarations, aliases } ) );
+				const result = describeFallback( inner.slice( comma + 1 ).trim(), { name, usage, declarations, aliases } );
+
+				if ( result ) {
+					reads.push( { result, usage, via } );
+				}
 			} else if ( property.startsWith( '--_ck-' ) && value === match[ 0 ].replace( /[,)]$/, ')' ) ) {
-				results.push( ...collectPointsOfUse( property, usages, declarations, aliases, seen ) );
+				reads.push( ...collectReads( property, usages, declarations, aliases, namesOnPath, [ ...via, usage ] ) );
 			}
 		}
 	}
 
-	return [ ...new Map( results.filter( Boolean ).map( result => [ JSON.stringify( result ), result ] ) ).values() ];
+	return reads;
 }
 
 function describeFallback( fallback, { name, usage, declarations, aliases } ) {
 	const value = skipUnsetReads( fallback, declarations, undeclared => {
-		throw new Error( `${ name } is read in ${ usage.file } with the fallback \`${ fallback }\`, which reads ${ undeclared }, ` +
-			'a token that the theme does not declare, without a fallback, so the panel cannot show where its value comes from.' );
+		throw new Error( `${ name } is read in ${ getLocation( usage ) } with the fallback \`${ fallback }\`, which reads ` +
+			`${ undeclared }, a token that the theme does not declare, without a fallback, so the panel cannot show where its ` +
+			'value comes from.' );
 	} );
 
 	const token = /^var\(\s*(--ck-[\w-]+)/.exec( value );
@@ -969,20 +1166,39 @@ function findCycle( value, declarations, chain, done = new Set() ) {
 	return null;
 }
 
+// The error for a token declared `initial` that the component files read with no default.
+function createNotReadError( token ) {
+	return new Error( `${ token.name } is declared \`initial\`, but the component files do not read it, read it only without ` +
+		`a fallback of its own, such as in \`var(--ck-other, var(${ token.name }))\`, or read it with a fallback that gives ` +
+		'nothing, such as an internal helper without a fallback, so the panel cannot show where its value comes from. It is ' +
+		`declared in ${ token.file }.` );
+}
+
 /**
- * Describes the value of a row: the resolved default value and its preview type, or "Not set" with the point of use, and
- * the tokens that the value comes from.
+ * Describes the value of a row: the resolved default value and its preview type, or "Not set" with the point of use, or with
+ * the `unset` text of the data, and the tokens that the value comes from.
  */
 function describeValue( token, context ) {
+	if ( token.value === 'initial' && context.unsetTexts.has( token.name ) ) {
+		return { isSet: false, unset: context.unsetTexts.get( token.name ), from: [] };
+	}
+
+	// The row of a deprecated token shows the token to use instead of a source, so its point of use is not needed. A token
+	// that gives no default anywhere is a mistake all the same, such as a bridge that nothing reads.
+	if ( token.value === 'initial' && token.deprecated ) {
+		if ( !findReads( token.name, context ).length ) {
+			throw createNotReadError( token );
+		}
+
+		return { isSet: false, from: [] };
+	}
+
 	if ( token.value === 'initial' ) {
 		const [ pointOfUse = null ] = findPointOfUse( token.name, context );
 
 		// Without a point of use, the row would show "Not set" with no source, as if the token did nothing.
 		if ( !pointOfUse ) {
-			throw new Error( `${ token.name } is declared \`initial\`, but the component files do not read it, read it only ` +
-				'inside the fallback of another `var()`, or read it with a fallback that gives nothing, such as an internal ' +
-				'helper without a fallback, so the panel cannot show where its value comes from. It is declared in ' +
-				`${ token.file }.` );
+			throw createNotReadError( token );
 		}
 
 		return { isSet: false, pointOfUse, from: [] };
@@ -1079,7 +1295,18 @@ function followChain( name, context ) {
 			return { steps, end: 'Not set', color: null };
 		}
 
-		if ( value === 'initial' ) {
+		// A deprecated token of a component file leads to the token to use instead, as its row does. It cannot have an `unset`
+		// text, so its point of use, which may give several defaults, is not looked up.
+		const replacement = value === 'initial' ? getReplacement( current, context ) : undefined;
+		const unset = value === 'initial' && !replacement ? getUnsetText( current, context ) : undefined;
+
+		if ( unset !== undefined ) {
+			return { steps, end: toPlainText( unset ), color: null };
+		}
+
+		if ( replacement ) {
+			next = replacement;
+		} else if ( value === 'initial' ) {
 			const [ pointOfUse ] = findPointOfUse( current, context );
 
 			if ( pointOfUse && pointOfUse.kind === 'follows' ) {
@@ -1104,6 +1331,39 @@ function followChain( name, context ) {
 	const resolved = simplifyCalc( resolve( `var(${ current })`, context.declarations ) );
 
 	return { steps, end: resolved || 'Not set', color: getPreview( name, resolved ) === 'color' ? resolved : null };
+}
+
+/**
+ * Returns the token to use instead of a deprecated token, or `undefined` when its declaration is not deprecated or is not
+ * found. For a token of the rendered component, the declaration is the one that its row shows. For another token, it is
+ * the first declaration in the files of the component that the token belongs to (see `getHomeFiles()`), as the row of
+ * the token on its own page picks it, or else the declaration in the file that `declaredIn` names.
+ */
+function getReplacement( name, context ) {
+	const findIn = files => files.flatMap( file => context.tokensByFile.get( file ) || [] ).find( declared => declared.name === name );
+	const token = context.tokens.get( name ) || findIn( getHomeFiles( name, context ) ) || findIn( [ context.declaredIn.get( name ) ] );
+
+	return token && token.deprecated || undefined;
+}
+
+/**
+ * Returns the `unset` text that the popover of a token declared `initial` ends with: the text of the panels of the
+ * rendered component, which `validateUnsetTexts()` checked, or the text of the data file that lists the token. That data
+ * file is not checked when another component is rendered, so its text is used only when it has words and the token is
+ * read with different defaults. Otherwise the popover follows the point of use, as for a token without a text.
+ */
+function getUnsetText( name, context ) {
+	if ( context.unsetTexts.has( name ) ) {
+		return context.unsetTexts.get( name );
+	}
+
+	const text = context.pageUnsetTexts.get( name );
+
+	if ( !hasWords( text ) || groupByDefault( findReads( name, context ) ).length < 2 ) {
+		return undefined;
+	}
+
+	return text;
 }
 
 /**
@@ -1135,6 +1395,20 @@ function getSelectedToken( value, context ) {
 // A compound value, such as `var(--ck-a) solid var(--ck-b)`, is not.
 function isSingleVar( value ) {
 	return value !== undefined && value.startsWith( 'var(' ) && findClosingParenthesis( value, 3 ) === value.length - 1;
+}
+
+// Returns a text of the data as the popover shows it, which is plain text, not HTML: inline code without the backticks, and
+// a link expression as its label, or as its target when it has no label. The expressions are found as in `formatText()`.
+function toPlainText( text ) {
+	return text.split( LINK_EXPRESSION ).map( ( part, index ) => {
+		if ( index % 2 ) {
+			const [ target, ...label ] = part.slice( '{@link '.length, -1 ).trim().split( /\s+/ );
+
+			return ( label.length ? label.join( ' ' ) : target ).replaceAll( '`', '' );
+		}
+
+		return part.replaceAll( '`', '' );
+	} ).join( '' );
 }
 
 function describePointOfUse( pointOfUse ) {
@@ -1209,7 +1483,9 @@ function renderSource( row, context, linkContext ) {
 
 	let content;
 
-	if ( !row.isSet ) {
+	if ( row.unset !== undefined ) {
+		content = formatText( row.unset, linkContext );
+	} else if ( !row.isSet ) {
 		content = row.pointOfUse.kind === 'follows' ?
 			`follows ${ renderSourceLink( row.pointOfUse.token, context, linkContext ) }` :
 			escape( describePointOfUse( row.pointOfUse ) ).replace( /falls back to (.+)$/, 'falls back to <code>$1</code>' );
@@ -1290,7 +1566,7 @@ function joinList( items ) {
  * token reference. A `{@link …}` expression is kept, so Umberto resolves it.
  */
 function formatText( text, linkContext ) {
-	return text.split( /(\{@link [^}]+\})/ ).map( ( part, index ) => {
+	return text.split( LINK_EXPRESSION ).map( ( part, index ) => {
 		if ( index % 2 ) {
 			return part;
 		}

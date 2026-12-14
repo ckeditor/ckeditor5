@@ -654,9 +654,10 @@ describe( 'collectComponentContext()', () => {
 			{ ...usage, value: 'var(--ck-widget-outline, red solid var(--_ck-widget-helper))' } : usage );
 
 		expect( () => renderWidgetPanel( 'all', WIDGET, PAGE_TOKENS, { ...theme, usages } ) ).toThrow(
-			'--ck-widget-outline is declared `initial`, but the component files do not read it, read it only inside the fallback ' +
-			'of another `var()`, or read it with a fallback that gives nothing, such as an internal helper without a fallback, so ' +
-			'the panel cannot show where its value comes from. It is declared in components/widget/widget.css.'
+			'--ck-widget-outline is declared `initial`, but the component files do not read it, read it only without a fallback ' +
+			'of its own, such as in `var(--ck-other, var(--ck-widget-outline))`, or read it with a fallback that gives nothing, ' +
+			'such as an internal helper without a fallback, so the panel cannot show where its value comes from. It is declared ' +
+			'in components/widget/widget.css.'
 		);
 	} );
 
@@ -752,6 +753,104 @@ describe( 'collectThemeContext()', () => {
 		expect( () => collectThemeContext( path.join( FIXTURES_PATH, 'component-theme-conflict' ) ) ).toThrow(
 			'--ck-widget-padding is declared on :root with different values in components/other/other.css and ' +
 			'components/widget/widget.css, so the order of the stylesheets decides which applies.'
+		);
+	} );
+} );
+
+describe( 'a component with one file', () => {
+	let directory;
+
+	beforeEach( () => {
+		directory = mkdtempSync( path.join( tmpdir(), 'component-token-one-file-' ) );
+		mkdirSync( path.join( directory, 'components', 'x' ), { recursive: true } );
+		writeFileSync( path.join( directory, 'components', 'x', 'x.css' ), [
+			':root {',
+			'\t/** The color. */',
+			'\t--ck-x-color: initial;',
+			'}',
+			'',
+			'.ck-x {',
+			'\tcolor: var(--ck-x-color, red);',
+			'\tfill: var(--ck-x-color, blue);',
+			'}',
+			''
+		].join( '\n' ) );
+	} );
+
+	afterEach( () => {
+		rmSync( directory, { recursive: true, force: true } );
+	} );
+
+	function withEntry( entry, note ) {
+		return { id: 'x', files: [ 'components/x/x.css' ], panels: [ { id: 'all', label: 'X', tokens: [ entry ], note } ] };
+	}
+
+	it( 'names its file in the singular when a note names a token that the file neither reads nor declares', () => {
+		const component = withEntry( { name: '--ck-x-color', unset: 'depends on the part' }, 'See `--ck-y`.' );
+
+		expect( () => collectComponentContext( component, directory ) ).toThrow(
+			'The note of the "all" x token panel names --ck-y, which components/x/x.css neither reads nor declares.'
+		);
+	} );
+
+	it( 'names its file in the singular when an `unset` text names a token that nobody declares', () => {
+		expect( () => collectComponentContext( withEntry( { name: '--ck-x-color', unset: 'as for `--ck-y`' } ), directory ) ).toThrow(
+			'The "unset" text of --ck-x-color in the "all" x token panel names --ck-y, which no file of the theme declares on ' +
+			'`:root` and components/x/x.css neither reads nor declares.'
+		);
+	} );
+} );
+
+describe( 'the lines of the reads', () => {
+	let directory;
+
+	beforeEach( () => {
+		directory = mkdtempSync( path.join( tmpdir(), 'component-token-lines-' ) );
+	} );
+
+	afterEach( () => {
+		rmSync( directory, { recursive: true, force: true } );
+	} );
+
+	it( 'are the lines where the declarations start, also inside at-rules and for a declaration over several lines', () => {
+		const css = [
+			':root {',
+			'\t--ck-x-color: initial;',
+			'}',
+			'',
+			'.ck-x {',
+			'\tcolor: var(--ck-x-color, red);',
+			'}',
+			'',
+			'@media (min-width: 1px) {',
+			'\t.ck-x {',
+			'\t\tborder: 1px',
+			'\t\t\tsolid',
+			'\t\t\tvar(--ck-x-color, blue);',
+			'\t}',
+			'}',
+			'',
+			'@supports (display: grid) {',
+			'\t.ck-x { outline-color: var(--ck-x-color, green); }',
+			'}',
+			''
+		].join( '\n' );
+
+		mkdirSync( path.join( directory, 'components', 'x' ), { recursive: true } );
+		writeFileSync( path.join( directory, 'components', 'x', 'x.css' ), css );
+
+		const theme = collectThemeContext( directory, [] );
+
+		// The condition of `@supports` is a declaration too, but it reads no token.
+		const reads = theme.usages.filter( ( { value } ) => value.includes( '--ck-x-color' ) );
+
+		expect( reads.map( ( { property, line } ) => [ property, line ] ) ).toEqual( [
+			[ 'color', 6 ], [ 'border', 11 ], [ 'outline-color', 18 ]
+		] );
+		expect( () => getPointOfUse( '--ck-x-color', theme.usages, theme.declarations ) ).toThrow(
+			'* falls back to red, at components/x/x.css:6 (color).\n' +
+			'* falls back to blue, at components/x/x.css:11 (border).\n' +
+			'* falls back to green, at components/x/x.css:18 (outline-color).\n'
 		);
 	} );
 } );
@@ -898,7 +997,7 @@ describe( 'getPointOfUse()', () => {
 		];
 
 		expect( () => getPointOfUse( '--ck-widget-text-color', conflicting, declarations ) ).toThrow(
-			'--ck-widget-text-color is read with different fallbacks'
+			'--ck-widget-text-color is declared `initial` and read with 2 different defaults'
 		);
 	} );
 
@@ -910,8 +1009,90 @@ describe( 'getPointOfUse()', () => {
 		];
 
 		expect( () => getPointOfUse( '--ck-widget-text-color', conflicting, declarations ) ).toThrow(
-			'--ck-widget-text-color is read with different fallbacks'
+			'--ck-widget-text-color is declared `initial` and read with 2 different defaults'
 		);
+	} );
+
+	it( 'lists the reads of a helper set to the token in two places once through each of them', () => {
+		const conflicting = [
+			{ property: '--_ck-widget-helper', value: 'var(--ck-widget-text-color)', file: 'components/a.css', line: 2 },
+			{ property: '--_ck-widget-helper', value: 'var(--ck-widget-text-color)', file: 'components/b.css', line: 4 },
+			{ property: 'color', value: 'var(--_ck-widget-helper, red)', file: 'components/c.css', line: 6 },
+			{ property: 'outline-color', value: 'var(--ck-widget-text-color, inherit)', file: 'components/c.css', line: 8 }
+		];
+
+		expect( () => getPointOfUse( '--ck-widget-text-color', conflicting, declarations ) ).toThrow(
+			'* falls back to red, at components/c.css:6 (color, through --_ck-widget-helper set at components/a.css:2) and ' +
+			'components/c.css:6 (color, through --_ck-widget-helper set at components/b.css:4).\n' +
+			'* inherits the outline-color, at components/c.css:8 (outline-color).\n'
+		);
+	} );
+
+	it( 'lists a declaration that reads the token twice with one default once', () => {
+		const conflicting = [
+			{
+				property: 'border-radius',
+				value: 'var(--ck-widget-text-color, 2px) 0 0 var(--ck-widget-text-color, 2px)',
+				file: 'a.css',
+				line: 1
+			},
+			{ property: 'margin', value: 'var(--ck-widget-text-color, 2px) var(--ck-widget-text-color, 0)', file: 'a.css', line: 2 }
+		];
+
+		expect( () => getPointOfUse( '--ck-widget-text-color', conflicting, declarations ) ).toThrow(
+			'one source:\n' +
+			'* falls back to 2px, at a.css:1 (border-radius) and a.css:2 (margin).\n' +
+			'* falls back to 0, at a.css:2 (margin).\n'
+		);
+	} );
+
+	it( 'lists a read nested in the fallback of another `var()` with its own fallback', () => {
+		const conflicting = [
+			{ property: 'color', value: 'var(--ck-widget-hover-text-color, var(--ck-widget-text-color, red))', file: 'a.css', line: 1 },
+			{ property: 'fill', value: 'var(--ck-widget-text-color, blue)', file: 'a.css', line: 2 }
+		];
+
+		expect( () => getPointOfUse( '--ck-widget-text-color', conflicting, declarations ) ).toThrow(
+			'one source:\n' +
+			'* falls back to red, at a.css:1 (color).\n' +
+			'* falls back to blue, at a.css:2 (fill).\n'
+		);
+	} );
+
+	it( 'stops at a cycle of helpers', () => {
+		const cycle = [
+			{ property: '--_ck-widget-a', value: 'var(--ck-widget-text-color)' },
+			{ property: '--_ck-widget-b', value: 'var(--_ck-widget-a)' },
+			{ property: '--_ck-widget-a', value: 'var(--_ck-widget-b)' },
+			{ property: 'color', value: 'var(--_ck-widget-b, red)' }
+		];
+
+		expect( getPointOfUse( '--ck-widget-text-color', cycle, declarations ) ).toEqual( [ { kind: 'fallback', value: 'red' } ] );
+	} );
+
+	it( 'lists each default with every read that gives it, the file and the line, the property, and the helpers on the way', () => {
+		const conflicting = [
+			{ property: 'color', value: 'var(--ck-widget-text-color, inherit)', file: 'components/a.css', line: 3 },
+			{ property: '--_ck-widget-outer', value: 'var(--ck-widget-text-color)', file: 'components/a.css', line: 5 },
+			{ property: '--_ck-widget-inner', value: 'var(--_ck-widget-outer)', file: 'components/b.css', line: 7 },
+			{
+				property: 'outline-color', value: 'var(--_ck-widget-inner, var(--ck-color-focus-border))', file: 'components/b.css', line: 9
+			},
+			{ property: 'border-color', value: 'var(--ck-widget-text-color, var(--ck-color-focus-border))', file: 'components/c.css' },
+			{ property: 'fill', value: 'var(--ck-widget-text-color, red)', file: 'components/c.css', line: 11 },
+			{ property: 'stroke', value: 'var(--ck-widget-text-color, red)' }
+		];
+
+		expect( () => getPointOfUse( '--ck-widget-text-color', conflicting, declarations ) ).toThrow( [
+			'--ck-widget-text-color is declared `initial` and read with 3 different defaults, so the token panel cannot show one ' +
+				'source:',
+			'* inherits the UI text color, at components/a.css:3 (color).',
+			'* follows --ck-color-focus-border, at components/b.css:9 (outline-color, through --_ck-widget-outer set at ' +
+				'components/a.css:5, through --_ck-widget-inner set at components/b.css:7) and components/c.css (border-color).',
+			'* falls back to red, at components/c.css:11 (fill) and an unknown file (stroke).',
+			'Give these reads the same fallback, or, when the defaults differ on purpose, describe the default of the token in ' +
+				'words with "unset" in its entry of the token panel data.'
+		].join( '\n' ) );
 	} );
 } );
 
@@ -924,8 +1105,13 @@ describe( 'findPointOfUse()', () => {
 	} );
 
 	it( 'keeps the point of use of the files of the component, even when another file reads a helper of the token differently', () => {
+		// The lines are the lines of the fixture files, where the declarations start.
 		expect( () => getPointOfUse( '--ck-widget-context-radius', context.allUsages, context.declarations ) ).toThrow(
-			'--ck-widget-context-radius is read with different fallbacks'
+			'--ck-widget-context-radius is declared `initial` and read with 2 different defaults, so the token panel cannot ' +
+			'show one source:\n' +
+			'* falls back to 8px, at components/other/other.css:17 (border-radius, through --_ck-other-context-radius set at ' +
+			'components/widget/widget.css:95).\n' +
+			'* follows --ck-radius-control, at components/widget/widget.css:97 (border-radius).\n'
 		);
 		expect( findPointOfUse( '--ck-widget-context-radius', context ) ).toEqual( [
 			{ kind: 'follows', token: '--ck-radius-control' }
@@ -948,7 +1134,381 @@ describe( 'findPointOfUse()', () => {
 		// The given file does not read the token, so the lookup goes on in all component files, where a helper of the token
 		// is read with another fallback.
 		expect( () => findPointOfUse( '--ck-widget-context-radius', otherContext ) ).toThrow(
-			'--ck-widget-context-radius is read with different fallbacks'
+			'--ck-widget-context-radius is declared `initial` and read with 2 different defaults'
+		);
+	} );
+} );
+
+describe( 'the `unset` text of a token entry', () => {
+	// The fixture reads the outline token with the fallback `none` in `widget.css`, so this read gives it a second default.
+	const RED_OUTLINE = { property: 'outline', value: 'var(--ck-widget-outline, red)', file: 'components/widget/widget-part.css', line: 3 };
+	const TEXT = 'depends on the part: `none` on the widget, `red` on its parts, as for `--ck-widget-border`';
+
+	// Returns the theme of the fixture with the given declarations outside of `:root` added.
+	function themeWithUsages( ...usages ) {
+		const theme = collectThemeContext( FIXTURE_THEME_PATH );
+
+		return { ...theme, usages: [ ...theme.usages, ...usages ] };
+	}
+
+	// Returns the widget data with the given `unset` text in the entry of a token, in whichever panel lists it.
+	function withUnset( name, unset ) {
+		return withPanels( WIDGET.panels.map( panel => ( {
+			...panel,
+			tokens: panel.tokens.map( token => token.name === name ? { ...token, unset } : token )
+		} ) ) );
+	}
+
+	it( 'renders the text after "Not set" instead of the point of use, with the token names and inline code formatted', () => {
+		const component = withUnset( '--ck-widget-outline', TEXT );
+		const row = getRow( renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( RED_OUTLINE ) ), '--ck-widget-outline' );
+
+		expect( row ).toContain( '<em class="ck-token-panel__unset">Not set</em>' );
+		expect( row ).toContain(
+			'<span class="ck-token-panel__sep">, </span><span class="ck-token-panel__source">depends on the part: <code>none</code> ' +
+			'on the widget, <code>red</code> on its parts, as for <a href="#--ck-widget-border"><code>--ck-widget-border</code></a>' +
+			'</span>'
+		);
+		expect( row ).not.toContain( 'falls back to' );
+	} );
+
+	it( 'escapes HTML in the text, in the row and in the chain of the popover', () => {
+		const component = withUnset( '--ck-widget-outline', 'is <b>bold</b> & "quoted"' );
+		const html = renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( RED_OUTLINE ) );
+
+		expect( getRow( html, '--ck-widget-outline' ) ).toContain( 'is &lt;b&gt;bold&lt;/b&gt; &amp; &quot;quoted&quot;' );
+		expect( html ).not.toContain( '<b>bold</b>' );
+		expect( getChain( '--ck-widget-outline', collectComponentContext( component, FIXTURE_THEME_PATH, themeWithUsages( RED_OUTLINE ) ) )
+			.end ).toBe( 'is <b>bold</b> & "quoted"' );
+	} );
+
+	it( 'is needed for a token read with different defaults, which throws without it and names each read', () => {
+		expect( () => renderWidgetPanel( 'all', WIDGET, PAGE_TOKENS, themeWithUsages( RED_OUTLINE ) ) ).toThrow(
+			'--ck-widget-outline is declared `initial` and read with 2 different defaults, so the token panel cannot show one ' +
+			'source:\n' +
+			'* falls back to red, at components/widget/widget-part.css:3 (outline).\n' +
+			'* falls back to none, at components/widget/widget.css:72 (outline).\n' +
+			'Give these reads the same fallback, or, when the defaults differ on purpose, describe the default of the token in ' +
+			'words with "unset" in its entry of the token panel data.'
+		);
+	} );
+
+	it( 'is accepted for a token whose different defaults are only in the files of other components', () => {
+		// The widget files read the token only through a helper that the other component reads, so the defaults come from
+		// all component files: the border of the other component and this one.
+		const redBorder = {
+			property: 'border', value: 'var(--ck-widget-context-border, red)', file: 'components/other/other.css', line: 2
+		};
+		const component = withUnset( '--ck-widget-context-border', 'takes the border of the container' );
+		const row = getRow(
+			renderWidgetPanel( 'container', component, PAGE_TOKENS, themeWithUsages( redBorder ) ), '--ck-widget-context-border'
+		);
+
+		expect( row ).toContain( '<span class="ck-token-panel__source">takes the border of the container</span>' );
+	} );
+
+	it( 'ends the popover of the token with the text, without the backticks', () => {
+		const context = collectComponentContext( withUnset( '--ck-widget-outline', TEXT ), FIXTURE_THEME_PATH,
+			themeWithUsages( RED_OUTLINE ) );
+
+		expect( getChain( '--ck-widget-outline', context ) ).toEqual( {
+			steps: [ '--ck-widget-outline' ],
+			layers: [ 'Component' ],
+			end: 'depends on the part: none on the widget, red on its parts, as for --ck-widget-border',
+			color: null
+		} );
+	} );
+
+	// Returns the context of the other component with the given text of the page for the outline token, whose home files are
+	// the widget files.
+	function otherContextWithText( text, theme = themeWithUsages( RED_OUTLINE ) ) {
+		return collectComponentContext( OTHER, FIXTURE_THEME_PATH, theme, {
+			homeFiles: new Map( [ [ '--ck-widget-outline', WIDGET.files ] ] ),
+			pageUnsetTexts: new Map( [ [ '--ck-widget-outline', text ] ] )
+		} );
+	}
+
+	it( 'ends the popover of a token of another component with the text given for the page', () => {
+		expect( getChain( '--ck-widget-outline', otherContextWithText( 'depends on the part' ) ).end ).toBe( 'depends on the part' );
+	} );
+
+	it( 'leaves out a text given for the page for a token without a default, and ends with "Not set"', () => {
+		const theme = collectThemeContext( FIXTURE_THEME_PATH );
+		const usages = theme.usages.filter( ( { value } ) => !value.includes( '--ck-widget-outline' ) );
+
+		expect( getChain( '--ck-widget-outline', otherContextWithText( 'depends on the part', { ...theme, usages } ) ).end )
+			.toBe( 'Not set' );
+	} );
+
+	it( 'leaves out a text given for the page that the panel of the token would reject, and follows the point of use', () => {
+		// Without the second read, the token has one default, so its own panel throws for the text.
+		const oneDefault = otherContextWithText( 'depends on the part', collectThemeContext( FIXTURE_THEME_PATH ) );
+
+		expect( getChain( '--ck-widget-outline', oneDefault ).end ).toBe( 'falls back to none' );
+
+		for ( const blank of [ '', ' ' ] ) {
+			// With two defaults and no text, the popover throws as the row of the token does.
+			expect( () => getChain( '--ck-widget-outline', otherContextWithText( blank ) ), JSON.stringify( blank ) ).toThrow(
+				'--ck-widget-outline is declared `initial` and read with 2 different defaults'
+			);
+		}
+	} );
+
+	it( 'shows in the row of a token only the text of its own panel, not a text given for the page', () => {
+		const pageUnsetTexts = new Map( [ [ '--ck-widget-outline', 'the text of the page' ] ] );
+		const html = createComponentTokenPanel( {
+			component: WIDGET,
+			panelId: 'all',
+			themePath: FIXTURE_THEME_PATH,
+			referenceTokens: REFERENCE_TOKENS,
+			context: collectComponentContext( WIDGET, FIXTURE_THEME_PATH, undefined, { pageUnsetTexts } )
+		} );
+
+		expect( getRow( html, '--ck-widget-outline' ) ).toContain( 'falls back to <code>none</code>' );
+		expect( html ).not.toContain( 'the text of the page' );
+	} );
+
+	it( 'ends the popover of a row that follows the token with the text', () => {
+		const redText = { property: 'color', value: 'var(--ck-widget-text-color, red)', file: 'components/widget/widget.css', line: 1 };
+		const component = withUnset( '--ck-widget-text-color', 'takes the `color` of the parent' );
+		const html = renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( redText ) );
+		const row = getRow( html, '--ck-widget-hover-text-color' );
+
+		expect( row ).toContain( '&quot;end&quot;:&quot;takes the color of the parent&quot;' );
+	} );
+
+	it( 'uses the text of the component over a text given for the page for the same token', () => {
+		const pageUnsetTexts = new Map( [ [ '--ck-widget-outline', 'the text of the page' ] ] );
+		const context = collectComponentContext( withUnset( '--ck-widget-outline', 'the text of the component' ), FIXTURE_THEME_PATH,
+			themeWithUsages( RED_OUTLINE ), { pageUnsetTexts } );
+
+		expect( getChain( '--ck-widget-outline', context ).end ).toBe( 'the text of the component' );
+
+		// Without a text of the component, the popover takes the text of the page.
+		const pageContext = collectComponentContext( WIDGET, FIXTURE_THEME_PATH, themeWithUsages( RED_OUTLINE ), { pageUnsetTexts } );
+
+		expect( getChain( '--ck-widget-outline', pageContext ).end ).toBe( 'the text of the page' );
+	} );
+
+	it( 'throws for a deprecated token that is not declared `initial`, before the check of its value', () => {
+		expect( () => renderWidgetPanel( 'container', withUnset( '--ck-widget-old-padding', TEXT ) ) ).toThrow(
+			'--ck-widget-old-padding in the "container" widget token panel has "unset", but it is deprecated, so the row shows ' +
+			'the token to use instead, --ck-widget-padding.'
+		);
+	} );
+
+	it( 'renders a deprecated token declared `initial` with several defaults with the token to use instead, without a text', () => {
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const row = getRow( renderWidgetPanel( 'all', WIDGET, PAGE_TOKENS, { ...theme, usages: [ ...theme.usages, RED_OUTLINE ] } ),
+			'--ck-widget-outline' );
+
+		expect( row ).toContain( '<em class="ck-token-panel__unset">Not set</em>' );
+		expect( row ).toContain( 'Use instead: <a class="ck-token-panel__link" href="#--ck-widget-border"' );
+	} );
+
+	it( 'leads the popover of a deprecated token declared `initial` with several defaults to the token to use instead', () => {
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const context = collectComponentContext( WIDGET, FIXTURE_THEME_PATH, { ...theme, usages: [ ...theme.usages, RED_OUTLINE ] } );
+
+		expect( getChain( '--ck-widget-outline', context ) ).toEqual( {
+			steps: [ '--ck-widget-outline', '--ck-widget-border' ],
+			end: '1px solid transparent',
+			color: null,
+			layers: [ 'Component', 'Component' ]
+		} );
+	} );
+
+	it( 'throws for a deprecated token declared `initial` that the component files do not read', () => {
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const usages = theme.usages.filter( ( { value } ) => !value.includes( '--ck-widget-outline' ) );
+
+		expect( () => renderWidgetPanel( 'all', WIDGET, PAGE_TOKENS, { ...theme, usages } ) ).toThrow(
+			'--ck-widget-outline is declared `initial`, but the component files do not read it'
+		);
+	} );
+
+	it( 'leads the popover of a deprecated token declared `initial` with one default to the token to use instead', () => {
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const context = collectComponentContext( WIDGET, FIXTURE_THEME_PATH, theme );
+
+		expect( getChain( '--ck-widget-outline', context ).steps ).toEqual( [ '--ck-widget-outline', '--ck-widget-border' ] );
+	} );
+
+	it( 'leads the popover of a token that follows a deprecated token with several defaults to the token to use instead', () => {
+		const redText = { property: 'color', value: 'var(--ck-widget-text-color, red)', file: 'components/widget/widget.css', line: 1 };
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-text-color',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const context = collectComponentContext( WIDGET, FIXTURE_THEME_PATH, { ...theme, usages: [ ...theme.usages, redText ] } );
+
+		expect( getChain( '--ck-widget-hover-text-color', context ) ).toMatchObject( {
+			steps: [ '--ck-widget-hover-text-color', '--ck-widget-text-color', '--ck-widget-border' ],
+			end: '1px solid transparent'
+		} );
+	} );
+
+	it( 'leads the popover of a deprecated token declared in two files to the token that its row names', () => {
+		const component = { ...WIDGET, files: [ 'components/widget/widget-part.css', 'components/widget/widget.css' ] };
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const outline = theme.tokensByFile.get( 'components/widget/widget.css' ).find( token => token.name === '--ck-widget-outline' );
+		const partTokens = theme.tokensByFile.get( 'components/widget/widget-part.css' );
+
+		// The same value in a file that the component lists first, deprecated in favor of another token.
+		theme.tokensByFile.set( 'components/widget/widget-part.css',
+			[ ...partTokens, { ...outline, file: 'components/widget/widget-part.css', deprecated: '--ck-widget-text-color' } ] );
+
+		const context = collectComponentContext( component, FIXTURE_THEME_PATH, theme );
+		const html = createComponentTokenPanel( {
+			component,
+			panelId: 'all',
+			themePath: FIXTURE_THEME_PATH,
+			referenceTokens: REFERENCE_TOKENS,
+			context
+		} );
+
+		expect( getRow( html, '--ck-widget-outline' ) ).toContain(
+			'Use instead: <a class="ck-token-panel__link" href="#--ck-widget-text-color"'
+		);
+		expect( getChain( '--ck-widget-outline', context ).steps ).toEqual( [ '--ck-widget-outline', '--ck-widget-text-color' ] );
+	} );
+
+	it( 'follows the point of use of a token whose row shows a declaration that is not deprecated, as in another file', () => {
+		const component = { ...WIDGET, files: [ 'components/widget/widget-part.css', 'components/widget/widget.css' ] };
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+		const outline = theme.tokensByFile.get( 'components/widget/widget.css' ).find( token => token.name === '--ck-widget-outline' );
+		const partTokens = theme.tokensByFile.get( 'components/widget/widget-part.css' );
+
+		// The same value, not deprecated, in a file that the component lists first.
+		theme.tokensByFile.set( 'components/widget/widget-part.css',
+			[ ...partTokens, { ...outline, file: 'components/widget/widget-part.css', deprecated: null } ] );
+
+		const context = collectComponentContext( component, FIXTURE_THEME_PATH, theme );
+		const html = createComponentTokenPanel( {
+			component,
+			panelId: 'all',
+			themePath: FIXTURE_THEME_PATH,
+			referenceTokens: REFERENCE_TOKENS,
+			context
+		} );
+
+		expect( getRow( html, '--ck-widget-outline' ) ).not.toContain( 'Use instead' );
+		expect( getChain( '--ck-widget-outline', context ) ).toMatchObject( {
+			steps: [ '--ck-widget-outline' ],
+			end: 'falls back to none'
+		} );
+	} );
+
+	it( 'throws for a deprecated token, whose row shows the token to use instead', () => {
+		const theme = themeWithToken( 'components/widget/widget.css', '--ck-widget-outline',
+			token => ( { ...token, deprecated: '--ck-widget-border' } ) );
+
+		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', TEXT ), PAGE_TOKENS,
+			{ ...theme, usages: [ ...theme.usages, RED_OUTLINE ] } ) ).toThrow(
+			'--ck-widget-outline in the "all" widget token panel has "unset", but it is deprecated, so the row shows the token to ' +
+			'use instead, --ck-widget-border. Leave out "unset", or move it to the entry of that token.'
+		);
+	} );
+
+	it( 'shows a link expression in the popover as its label, or as its target without one', () => {
+		const component = withUnset( '--ck-widget-outline',
+			'see the {@link framework/theme-customization theme customization} guide or {@link framework/theme-customization}' );
+		const html = renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( RED_OUTLINE ) );
+		const context = collectComponentContext( component, FIXTURE_THEME_PATH, themeWithUsages( RED_OUTLINE ) );
+
+		expect( getRow( html, '--ck-widget-outline' ) ).toContain(
+			'see the {@link framework/theme-customization theme customization} guide or {@link framework/theme-customization}'
+		);
+		expect( getChain( '--ck-widget-outline', context ).end ).toBe(
+			'see the theme customization guide or framework/theme-customization'
+		);
+	} );
+
+	it( 'shows a link label with inline code and extra spaces in the popover as plain words', () => {
+		const text = 'see the {@link  framework/theme-customization  `theme`\n customization} guide';
+		const component = withUnset( '--ck-widget-outline', text );
+		const context = collectComponentContext( component, FIXTURE_THEME_PATH, themeWithUsages( RED_OUTLINE ) );
+
+		expect( getChain( '--ck-widget-outline', context ).end ).toBe( 'see the theme customization guide' );
+	} );
+
+	it( 'throws for a token name in the text that neither the theme nor the files of the component know', () => {
+		const component = withUnset( '--ck-widget-outline', 'as for `--ck-widget-missing`' );
+
+		expect( () => renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( RED_OUTLINE ) ) ).toThrow(
+			'The "unset" text of --ck-widget-outline in the "all" widget token panel names --ck-widget-missing, which no file of ' +
+			'the theme declares on `:root` and components/widget/widget.css and components/widget/widget-part.css neither read ' +
+			'nor declare.'
+		);
+	} );
+
+	it( 'accepts a token name in the text that another component file or the theme globals declare', () => {
+		// The widget files do not name these tokens, so only the theme knows them.
+		const component = withUnset( '--ck-widget-outline', 'as for `--ck-other-border`, `--ck-other-b*` or `--ck-color-base-action`' );
+		const row = getRow( renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( RED_OUTLINE ) ), '--ck-widget-outline' );
+
+		expect( row ).toContain( '<a href="#--ck-other-border"><code>--ck-other-border</code></a>' );
+	} );
+
+	it( 'keeps the stricter rule of a note, which counts only the names that the files of the component read or declare', () => {
+		expect( () => renderWidgetPanel( 'all', withNote( 'See `--ck-other-border`.' ) ) ).toThrow(
+			'The note of the "all" widget token panel names --ck-other-border, which components/widget/widget.css and ' +
+			'components/widget/widget-part.css neither read nor declare.'
+		);
+	} );
+
+	it( 'throws for a token with one default, and names the default and its read', () => {
+		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', TEXT ) ) ).toThrow(
+			'--ck-widget-outline in the "all" widget token panel has "unset", but the theme reads it with one default, which the ' +
+			'row shows: falls back to none, at components/widget/widget.css:72 (outline). Leave out "unset": it is only for ' +
+			'a token declared `initial` that the theme reads with different defaults.'
+		);
+	} );
+
+	it( 'lists the reads of the one default in the order of the files and the lines', () => {
+		const theme = collectThemeContext( FIXTURE_THEME_PATH );
+		const usages = theme.usages.map( usage => usage.value === 'var(--ck-widget-outline, none)' ?
+			{ ...usage, value: 'var(--ck-widget-outline, red)' } : usage );
+
+		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', TEXT ), PAGE_TOKENS,
+			{ ...theme, usages: [ ...usages, RED_OUTLINE ] } ) ).toThrow(
+			'row shows: falls back to red, at components/widget/widget-part.css:3 (outline) and components/widget/widget.css:72 ' +
+			'(outline).'
+		);
+	} );
+
+	it( 'throws for a token that no component file reads with a fallback that gives a value', () => {
+		const theme = collectThemeContext( FIXTURE_THEME_PATH );
+		const usages = theme.usages.filter( ( { value } ) => !value.includes( '--ck-widget-outline' ) );
+
+		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', TEXT ), PAGE_TOKENS, { ...theme, usages } ) ).toThrow(
+			'--ck-widget-outline in the "all" widget token panel has "unset", but the component files do not read it with ' +
+			'a fallback that gives a value, so there is no default to describe. Give the reads of the token a fallback in the ' +
+			'CSS, and then leave out "unset" if they give one default.'
+		);
+	} );
+
+	it( 'throws for a token that is not declared `initial`', () => {
+		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-padding', TEXT ) ) ).toThrow(
+			'--ck-widget-padding in the "all" widget token panel has "unset", but it is declared with the value ' +
+			'`var(--ck-spacing-sm)` in components/widget/widget.css, which the row shows. Leave out "unset"'
+		);
+	} );
+
+	it( 'throws for a value that is not a text, and for an empty text', () => {
+		for ( const value of [ 3, null, [ 'a text' ], { text: 'a text' } ] ) {
+			expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', value ) ), JSON.stringify( value ) ).toThrow(
+				'--ck-widget-outline in the "all" widget token panel has "unset" set to a value that is not a text.'
+			);
+		}
+
+		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', ' ' ) ) ).toThrow(
+			'--ck-widget-outline in the "all" widget token panel has an empty "unset". Describe in words what the token gives ' +
+			'while it is not set, or leave out "unset".'
 		);
 	} );
 } );
@@ -1157,6 +1717,42 @@ describe( 'getCachedComponent()', () => {
 
 		expect( context.homeFiles.get( '--ck-widget-part-background' ) ).toEqual( WIDGET.files );
 		expect( context.homeFiles.get( '--ck-other-size' ) ).toEqual( OTHER.files );
+	} );
+
+	it( 'gives the context the `unset` texts of the other data files, so the popover of their token ends with the text', () => {
+		const partCssPath = path.join( themePath, 'components', 'widget', 'widget-part.css' );
+		const panels = WIDGET.panels.map( panel => ( {
+			...panel,
+			tokens: panel.tokens.map( token => token.name === '--ck-widget-outline' ? { ...token, unset: 'depends on the part' } : token )
+		} ) );
+
+		// A second read with another fallback, which the text describes.
+		const rule = '\n.ck-widget__x {\n\toutline: var(--ck-widget-outline, red);\n}\n';
+
+		write( partCssPath, readFileSync( partCssPath, 'utf-8' ) + rule, 10 );
+		write( dataPath, `module.exports = ${ JSON.stringify( { ...WIDGET, panels } ) };\n`, 10 );
+
+		const { context } = getCachedComponent( otherDataPath, themePath );
+
+		expect( context.pageUnsetTexts.get( '--ck-widget-outline' ) ).toBe( 'depends on the part' );
+		expect( getChain( '--ck-widget-outline', context ).end ).toBe( 'depends on the part' );
+		expect( getRow( render( 'all' ), '--ck-widget-outline' ) ).toContain(
+			'<span class="ck-token-panel__source">depends on the part</span>'
+		);
+	} );
+
+	it( 'takes the text of a token from the same data file as its files, also when two data files list the token', () => {
+		// The other data file comes first in the directory, so the widget data, which lists the token without a text, wins.
+		const data = { ...OTHER, panels: [ { ...OTHER.panels[ 0 ], tokens: [
+			...OTHER.panels[ 0 ].tokens, { name: '--ck-widget-outline', unset: 'the text of the other data file' }
+		] } ] };
+
+		write( otherDataPath, `module.exports = ${ JSON.stringify( data ) };\n`, 10 );
+
+		const { context } = getCachedComponent( dataPath, themePath );
+
+		expect( context.homeFiles.get( '--ck-widget-outline' ) ).toEqual( WIDGET.files );
+		expect( context.pageUnsetTexts.has( '--ck-widget-outline' ) ).toBe( false );
 	} );
 
 	it( 'names a data file that cannot be loaded, also when another component loads it for the page tokens', () => {
