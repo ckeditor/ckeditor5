@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, aroundEach } from 'vitest';
 import { WidgetResize } from '../src/widgetresize.js';
 
 // ClassicTestEditor can't be used, as it doesn't handle the focus, which is needed to test resizer visual cues.
@@ -180,39 +180,44 @@ describe( 'WidgetResize', () => {
 		} );
 	} );
 
-	it( 'should redraw the resizer after editor ui update', () => {
-		createResizer();
+	describe( 'redrawing the resizer', () => {
+		aroundEach( async runTest => {
+			vi.useFakeTimers();
+			// Let focusEditor() finish during the shared editor setup.
+			vi.setTimerTickMode( 'nextTimerAsync' );
 
-		const widgetResizePlugin = editor.plugins.get( WidgetResize );
+			try {
+				await runTest();
+			} finally {
+				vi.useRealTimers();
+			}
+		} );
 
-		const spy = vi.spyOn( widgetResizePlugin, 'redrawSelectedResizer' );
+		beforeEach( () => {
+			vi.setTimerTickMode( 'manual' );
+			createResizer();
+			vi.advanceTimersByTime( 200 );
+		} );
 
-		vi.useFakeTimers();
+		it( 'should redraw the resizer after editor ui update', () => {
+			const widgetResizePlugin = editor.plugins.get( WidgetResize );
+			const spy = vi.spyOn( widgetResizePlugin, 'redrawSelectedResizer' );
 
-		editor.ui.fire( 'update' );
+			editor.ui.fire( 'update' );
+			vi.advanceTimersByTime( 200 );
 
-		vi.advanceTimersByTime( 200 );
+			expect( spy ).toHaveBeenCalled();
+		} );
 
-		expect( spy.mock.calls.length > 0 ).toBe( true );
+		it( 'should redraw the resizer after window resize', () => {
+			const widgetResizePlugin = editor.plugins.get( WidgetResize );
+			const spy = vi.spyOn( widgetResizePlugin, 'redrawSelectedResizer' );
 
-		vi.useRealTimers();
-	} );
+			window.dispatchEvent( new Event( 'resize' ) );
+			vi.advanceTimersByTime( 200 );
 
-	it( 'should redraw the resizer after window resize', () => {
-		createResizer();
-
-		const widgetResizePlugin = editor.plugins.get( WidgetResize );
-		const spy = vi.spyOn( widgetResizePlugin, 'redrawSelectedResizer' );
-
-		vi.useFakeTimers();
-
-		window.dispatchEvent( new Event( 'resize' ) );
-
-		vi.advanceTimersByTime( 200 );
-
-		expect( spy.mock.calls.length > 0 ).toBe( true );
-
-		vi.useRealTimers();
+			expect( spy ).toHaveBeenCalled();
+		} );
 	} );
 
 	describe( 'selectability', () => {
