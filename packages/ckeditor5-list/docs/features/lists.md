@@ -148,6 +148,7 @@ These CKEditor&nbsp;5 features provide similar functionality:
 * {@link features/multi-level-lists Multi-level lists} &ndash; Multi-level lists allow the user to set different markers (symbols, text or numbers) to display at each level of the list.
 * {@link features/indent Block indentation} &ndash; Set indentation for text blocks such as paragraphs or headings. Also supports {@link features/indent#indenting-lists visual block indentation of lists and list items}.
 * {@link features/autoformat Autoformatting} &ndash; Format the text on the go with Markdown code.
+* {@link features/text-transformation#automatic-capitalization Automatic capitalization} &ndash; Capitalize the first letter of a new list item automatically.
 
 ## Common API
 

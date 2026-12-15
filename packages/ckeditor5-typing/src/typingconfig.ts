@@ -7,6 +7,8 @@
  * @module typing/typingconfig
  */
 
+import type { ModelElement, ModelText } from '@ckeditor/ckeditor5-engine';
+
 /**
  * The configuration of the typing features. Used by the typing features in `@ckeditor/ckeditor5-typing` package.
  *
@@ -36,7 +38,102 @@ export interface TypingConfig {
 	 *
 	 * Read more in {@link module:typing/typingconfig~TextTransformationConfig}.
 	 */
-	transformations: TextTransformationConfig;
+	transformations?: TextTransformationConfig;
+
+	/**
+	 * The configuration of the {@link module:typing/autocapitalization~AutoCapitalization} feature.
+	 *
+	 * Read more in {@link module:typing/typingconfig~AutoCapitalizationConfig}.
+	 */
+	autoCapitalization?: AutoCapitalizationConfig;
+}
+
+/**
+ * The configuration of the {@link module:typing/autocapitalization~AutoCapitalization automatic capitalization} feature.
+ *
+ * ```ts
+ * ClassicEditor
+ * 	.create( {
+ * 		typing: {
+ * 			autoCapitalization: {
+ * 				afterSoftBreak: true,
+ * 				exceptions: [ 'contentTableCells' ]
+ * 			}
+ * 		}
+ * 	} )
+ * 	.then( ... )
+ * 	.catch( ... );
+ * ```
+ */
+export interface AutoCapitalizationConfig {
+
+	/**
+	 * Whether to capitalize the first word of a line that starts after a soft break (<kbd>Shift</kbd>+<kbd>Enter</kbd>).
+	 *
+	 * It is off by default because a soft break often continues a sentence on a new line.
+	 *
+	 * @default false
+	 */
+	afterSoftBreak?: boolean;
+
+	/**
+	 * The cases in which the first word stays as typed, in addition to code blocks, inline code, and the other words that the feature
+	 * never changes.
+	 *
+	 * Each item is either the name of a built-in exception or a callback:
+	 *
+	 * * `'contentTableCells'` &ndash; The cells of content tables. Cells of layout tables, and image captions and other nested
+	 * editable fields inside cells, follow the general rule.
+	 * * A {@link module:typing/typingconfig~AutoCapitalizationExceptionCallback callback} that returns `true` for a word
+	 * that should stay as typed.
+	 *
+	 * ```ts
+	 * exceptions: [
+	 * 	'contentTableCells',
+	 * 	( { block } ) => block.name.startsWith( 'heading' )
+	 * ]
+	 * ```
+	 *
+	 * @default []
+	 */
+	exceptions?: Array<AutoCapitalizationExceptionName | AutoCapitalizationExceptionCallback>;
+}
+
+/**
+ * The name of a built-in exception of the {@link module:typing/typingconfig~AutoCapitalizationConfig#exceptions
+ * `typing.autoCapitalization.exceptions`} option.
+ */
+export type AutoCapitalizationExceptionName = 'contentTableCells';
+
+/**
+ * A callback of the {@link module:typing/typingconfig~AutoCapitalizationConfig#exceptions `typing.autoCapitalization.exceptions`}
+ * option. It returns `true` if the word should stay as typed.
+ *
+ * The feature calls it when the user finishes the word, and only for a word that it would capitalize otherwise. The callback
+ * must be synchronous and must not change the model.
+ */
+export type AutoCapitalizationExceptionCallback = ( data: AutoCapitalizationExceptionData ) => boolean;
+
+/**
+ * The data passed to an {@link module:typing/typingconfig~AutoCapitalizationExceptionCallback exception callback}.
+ */
+export interface AutoCapitalizationExceptionData {
+
+	/**
+	 * The element that directly contains the word, for example, a paragraph, a heading, or a caption.
+	 */
+	block: ModelElement;
+
+	/**
+	 * The text node that contains the first letter of the word. Use it to check the attributes of the letter.
+	 */
+	textNode: ModelText;
+
+	/**
+	 * The word: the text from the first letter up to the first whitespace or inline element. It does not contain the opening
+	 * punctuation before the letter, but it contains the punctuation after the word, for example, `npm,`.
+	 */
+	word: string;
 }
 
 /**

@@ -6,6 +6,13 @@
 			"description": "Enables support for the autocorrection. It automatically turns predefined snippets into their typographically improved forms. For example, (tm) becomes ™ and 1/2 becomes ½.",
 			"docs": "features/text-transformation.html",
 			"path": "src/texttransformation.ts"
+		},
+		{
+			"name": "Automatic capitalization",
+			"className": "AutoCapitalization",
+			"description": "Capitalizes the first letter of a new list item or another text block when the user finishes typing its first word.",
+			"docs": "features/text-transformation.html#automatic-capitalization",
+			"path": "src/autocapitalization.ts"
 		}
 	]
 }

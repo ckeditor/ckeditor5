@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Automatic capitalization</title>
+		<script type="module" src="./autocapitalization.ts"></script>
+	</head>
+	<body>
+		<ck-manual-header>
+			<h2>Automatic capitalization</h2>
+			<p>
+				Type a lowercase word at the start of an empty block, for example, a new list item, then finish it.
+				The first letter becomes uppercase.
+			</p>
+			<h3>Testing</h3>
+			<ul>
+				<li>
+					In a new bulleted, numbered or to-do list item (also created with autoformat: <code>* </code>,
+					<code>1. </code>, <code>[ ] </code>), a paragraph, a heading, a block quote, a table cell, or an image
+					caption: <code>apple </code> gives <code>Apple </code>.
+				</li>
+				<li>
+					A nested list item (<kbd>Enter</kbd> and <kbd>Tab</kbd> in a list): <code>apple </code> gives
+					<code>Apple </code>.
+				</li>
+				<li>
+					<code>[x] </code> creates a checked to-do list item and no letter changes. Undo gives <code>[x] </code>.
+				</li>
+				<li><code>milk</code> + <kbd>Enter</kbd> gives <code>Milk</code>. So does <code>milk</code> and then clicking another block.</li>
+				<li><code>milk</code> and then clicking outside the editor: unchanged.</li>
+				<li>
+					<code>Foo</code> + <kbd>Shift</kbd>+<kbd>Enter</kbd> + <code>bar </code>: <code>bar</code> stays lowercase
+					in the first editor and becomes <code>Bar</code> in the second one.
+				</li>
+				<li>
+					<kbd>Backspace</kbd> right after the space restores <code>apple </code> and keeps the space.
+					<kbd>Ctrl</kbd>+<kbd>Z</kbd> (<kbd>Cmd</kbd>+<kbd>Z</kbd> on macOS) after <code>apple pie</code> steps through <code>Apple </code>,
+					<code>apple </code>, and an empty block.
+				</li>
+				<li>
+					Unchanged: <code>https://example.com </code> and <code>john@example.com </code> (linked),
+					<code>iPhone </code>, <code>1st </code>, text after an inline image, a pasted word followed by a
+					typed space, typing at the start of existing text (<code>|pple</code> + <code>a</code>).
+				</li>
+				<li>
+					Opening punctuation: <code>"apple" </code> gives <code>“Apple” </code>, <code>(apple </code> gives
+					<code>(Apple </code>, <code>¿qué tal?</code> gives <code>¿Qué tal?</code>.
+				</li>
+				<li>No change in code blocks and in inline code (also turned on in an empty block).</li>
+				<li>
+					The second editor has <code>afterSoftBreak: true</code> and the <code>contentTableCells</code> exception:
+					no change in the content table, capitalization in the layout table. Its exception callback also leaves
+					the first word of "Heading 1" headings as typed.
+				</li>
+				<li>
+					The content language of the second editor is Turkish: <code>istanbul </code> gives
+					<code>İstanbul </code>.
+				</li>
+			</ul>
+		</ck-manual-header>
+
+		<h3>Default configuration</h3>
+		<div id="editor-default">
+			<ul>
+				<li>Bread</li>
+			</ul>
+			<p>Type after the image: <img src="/images/sample.jpg" alt="" width="40"></p>
+			<p>pple</p>
+		</div>
+
+		<h3>Soft breaks on, content table cells and Heading 1 excluded, Turkish content</h3>
+		<div id="editor-custom">
+			<p>Foo</p>
+			<figure class="table">
+				<table>
+					<tbody>
+						<tr><td>Content table</td><td>&nbsp;</td></tr>
+					</tbody>
+				</table>
+			</figure>
+			<table class="table layout-table">
+				<tbody>
+					<tr><td>Layout table</td><td>&nbsp;</td></tr>
+				</tbody>
+			</table>
+		</div>
+	</body>
+</html>

@@ -4,6 +4,7 @@
  */
 
 import type {
+	AutoCapitalization,
 	Delete,
 	DeleteCommand,
 	Input,
@@ -32,6 +33,7 @@ declare module '@ckeditor/ckeditor5-core' {
 	}
 
 	interface PluginsMap {
+		[ AutoCapitalization.pluginName ]: AutoCapitalization;
 		[ Delete.pluginName ]: Delete;
 		[ Input.pluginName ]: Input;
 		[ TextTransformation.pluginName ]: TextTransformation;

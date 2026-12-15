@@ -1372,7 +1372,7 @@ Automate your workflow with CKEditor 5 automation tools, regardless of whether y
 			Automatic text transformations
 		</ck:card-title>
 		<ck:card-description>
-			The Automatic Text Transformation autocorrects or transforms predefined text fragments into their designated forms. It comes with a range of popular text transformations pre-configured, and accepts customization by adding or removing autocorrect entries. It is commonly used to automate the expansion of abbreviations or short phrases into their full forms.
+			The Automatic Text Transformation autocorrects or transforms predefined text fragments into their designated forms. It comes with a range of popular text transformations pre-configured, and accepts customization by adding or removing autocorrect entries. It is commonly used to automate the expansion of abbreviations or short phrases into their full forms. The automatic capitalization changes the first letter of a new list item or another text block to uppercase.
 		</ck:card-description>
 		<ck:card-footer>
 			<ck:button-link size='sm' variant='secondary' href='{@link features/text-transformation}'>

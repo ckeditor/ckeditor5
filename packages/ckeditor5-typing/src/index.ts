@@ -14,7 +14,14 @@ export { Delete } from './delete.js';
 export { TextWatcher } from './textwatcher.js';
 export { TwoStepCaretMovement } from './twostepcaretmovement.js';
 export { TextTransformation } from './texttransformation.js';
-export type { TextTransformationConfig } from './typingconfig.js';
+export { AutoCapitalization } from './autocapitalization.js';
+export type {
+	TextTransformationConfig,
+	AutoCapitalizationConfig,
+	AutoCapitalizationExceptionName,
+	AutoCapitalizationExceptionCallback,
+	AutoCapitalizationExceptionData
+} from './typingconfig.js';
 
 export { inlineHighlight } from './utils/inlinehighlight.js';
 export { findAttributeRange, findAttributeRangeBound } from './utils/findattributerange.js';

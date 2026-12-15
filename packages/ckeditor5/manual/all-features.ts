@@ -28,7 +28,7 @@ import { ShowBlocks } from '@ckeditor/ckeditor5-show-blocks';
 import { SourceEditing } from '@ckeditor/ckeditor5-source-editing';
 import { SpecialCharacters, SpecialCharactersEssentials } from '@ckeditor/ckeditor5-special-characters';
 import { TableCellProperties, TableProperties, TableCaption, TableColumnResize, TableRowResize } from '@ckeditor/ckeditor5-table';
-import { TextTransformation } from '@ckeditor/ckeditor5-typing';
+import { AutoCapitalization, TextTransformation } from '@ckeditor/ckeditor5-typing';
 import { TextPartLanguage } from '@ckeditor/ckeditor5-language';
 import { WordCount } from '@ckeditor/ckeditor5-word-count';
 import { CloudServices } from '@ckeditor/ckeditor5-cloud-services';
@@ -62,7 +62,7 @@ ClassicEditor
 			TableRowResize, EasyImage, ImageResize, ImageInsert, LinkImage, AutoImage,
 			MediaEmbedResize, MediaEmbedStyle, MediaEmbedToolbar,
 			HtmlEmbed, HtmlComment,
-			AutoLink, Mention, TextTransformation,
+			AutoLink, Mention, TextTransformation, AutoCapitalization,
 			Alignment, IndentBlock, Bookmark,
 			PasteFromOffice, PageBreak, HorizontalLine, ShowBlocks,
 			SpecialCharacters, SpecialCharactersEssentials, WordCount,
