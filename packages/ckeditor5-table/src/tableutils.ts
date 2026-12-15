@@ -1076,18 +1076,22 @@ export class TableUtils extends Plugin {
 	 */
 	public getColumns( table: ModelElement ): number {
 		// Analyze first row only as all the rows should have the same width.
-		// Using the first row without checking if it's a tableRow because we expect
-		// that table will have only tableRow model elements at the beginning.
-		const row = table.getChild( 0 ) as ModelElement;
+		// During the upcast, a marker boundary on the first `<tr>` puts a `$marker` element before that row.
+		for ( const row of table.getChildren() ) {
+			if ( row.is( 'element', 'tableRow' ) ) {
+				return [ ...row.getChildren() ]
+					// $marker elements can also be children of a row too (when TrackChanges is on). Don't include them in the count.
+					.filter( node => node.is( 'element', 'tableCell' ) )
+					.reduce( ( columns, cell ) => {
+						const columnWidth = parseInt( cell.getAttribute( 'colspan' ) as string || '1' );
 
-		return [ ...row.getChildren() ]
-			// $marker elements can also be children of a row too (when TrackChanges is on). Don't include them in the count.
-			.filter( node => node.is( 'element', 'tableCell' ) )
-			.reduce( ( columns, row ) => {
-				const columnWidth = parseInt( row.getAttribute( 'colspan' ) as string || '1' );
+						return columns + columnWidth;
+					}, 0 );
+			}
+		}
 
-				return columns + columnWidth;
-			}, 0 );
+		// A table may have no rows, for example when it has only a `<colgroup>`.
+		return 0;
 	}
 
 	/**

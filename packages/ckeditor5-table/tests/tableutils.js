@@ -1433,6 +1433,36 @@ describe( 'TableUtils', () => {
 
 			expect( tableUtils.getColumns( root.getNodeByPath( [ 0 ] ) ) ).toEqual( 3 );
 		} );
+
+		it( 'should count the columns of the first row when a $marker element precedes it', () => {
+			_setModelData( model, modelTable( [
+				[ '00', '01', '02' ]
+			] ) );
+
+			model.change( writer => {
+				writer.insert( writer.createElement( '$marker' ), writer.createPositionAt( root.getNodeByPath( [ 0 ] ), 0 ) );
+			} );
+
+			expect( tableUtils.getColumns( root.getNodeByPath( [ 0 ] ) ) ).toEqual( 3 );
+		} );
+
+		it( 'should return 0 for a table without rows', () => {
+			const table = model.change( writer => writer.createElement( 'table' ) );
+
+			expect( tableUtils.getColumns( table ) ).toEqual( 0 );
+		} );
+
+		it( 'should return 0 for a table that has only a column group', () => {
+			const table = model.change( writer => {
+				const table = writer.createElement( 'table' );
+
+				writer.append( writer.createElement( 'tableColumnGroup' ), table );
+
+				return table;
+			} );
+
+			expect( tableUtils.getColumns( table ) ).toEqual( 0 );
+		} );
 	} );
 
 	describe( 'getRows()', () => {
