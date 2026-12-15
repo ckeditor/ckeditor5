@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Dragdrop External Content</title>
+		<script type="module" src="./dragdrop-external.ts"></script>
+	</head>
+	<body>
+		<ck-manual-header>
+			<h2>Dropping content from outside the editor</h2>
+			<p>Drag the sources below into the editor.</p>
+			<h3>Default configuration (checkbox off)</h3>
+			<ol>
+				<li>
+					The drop marker is an inline caret for every source.
+				</li>
+				<li>
+					A horizontal line or a table dropped in the middle of a paragraph does not split
+					it. It lands before or after the paragraph, depending on which half of it the
+					pointer is over.
+				</li>
+				<li>A block object dropped on an empty paragraph or heading replaces it.</li>
+				<li>Text lands at the caret position.</li>
+				<li>
+					A horizontal line dropped on the image caption lands after the image.
+				</li>
+			</ol>
+			<h3>
+				With <code>isExternalBlockDrag</code> returning <code>true</code> (checkbox on)
+			</h3>
+			<ol>
+				<li>The drop marker is a line between blocks for every source.</li>
+				<li>Every source, including text, lands between blocks.</li>
+				<li>
+					Over an empty paragraph or heading, the drop marker is a caret inside it. Text
+					fills it and block objects replace it.
+				</li>
+			</ol>
+			<p>Repeat with text selected on this page or in another application.</p>
+		</ck-manual-header>
+
+		<p>
+			<label>
+				<input type="checkbox" id="external-block-drag" />
+				Treat external drags as block content (<code>isExternalBlockDrag</code> returns
+				<code>true</code>)
+			</label>
+		</p>
+
+		<div class="sources">
+			<div class="source" draggable="true" data-html="<hr>">Horizontal line</div>
+			<div
+				class="source"
+				draggable="true"
+				data-html="<table><tr><td>Cell 1</td><td>Cell 2</td></tr></table>"
+			>
+				Table
+			</div>
+			<div class="source" draggable="true" data-text="Dropped text">Text</div>
+		</div>
+
+		<div id="editor">
+			<h2>Heading</h2>
+			<p>The first paragraph with some text in it.</p>
+			<p></p>
+			<p>The second paragraph with some text in it.</p>
+			<figure class="image">
+				<img alt="Sample" src="/images/sample.jpg" />
+				<figcaption>Image caption</figcaption>
+			</figure>
+			<h3></h3>
+			<ul>
+				<li>List item 1</li>
+				<li>List item 2</li>
+			</ul>
+			<blockquote>
+				<p>Quote</p>
+			</blockquote>
+			<p>The last paragraph.</p>
+		</div>
+
+		<style>
+			.sources {
+				display: flex;
+				gap: 1em;
+				margin: 1em 0;
+			}
+
+			.source {
+				padding: 0.5em 1em;
+				border: 1px dashed hsl(0, 0%, 60%);
+				cursor: grab;
+			}
+		</style>
+	</body>
+</html>

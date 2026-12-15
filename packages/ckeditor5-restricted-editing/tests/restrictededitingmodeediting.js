@@ -15,7 +15,7 @@ import { Typing } from '@ckeditor/ckeditor5-typing';
 import { SelectAllEditing } from '@ckeditor/ckeditor5-select-all';
 import { ImageInlineEditing, InsertImageCommand } from '@ckeditor/ckeditor5-image';
 
-import { ClipboardPipeline } from '@ckeditor/ckeditor5-clipboard';
+import { ClipboardPipeline, DragDrop } from '@ckeditor/ckeditor5-clipboard';
 import { Table, TableEditing } from '@ckeditor/ckeditor5-table';
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 
@@ -1524,6 +1524,75 @@ describe( 'RestrictedEditingModeEditing', () => {
 				} );
 			} );
 		} );
+	} );
+
+	describe( 'dropping content from outside the editor', () => {
+		let element;
+
+		beforeEach( async () => {
+			element = document.createElement( 'div' );
+			document.body.appendChild( element );
+
+			editor = await ClassicTestEditor.create( element, {
+				plugins: [ Paragraph, TableEditing, ClipboardPipeline, DragDrop, RestrictedEditingModeEditing ]
+			} );
+			model = editor.model;
+		} );
+
+		afterEach( async () => {
+			await editor.destroy();
+			element.remove();
+		} );
+
+		it( 'should insert the text of a table dropped into an inline exception', () => {
+			editor.setData( '<p>foo <span class="restricted-editing-exception">bar</span> baz</p>' );
+
+			dropTable( model.createPositionAt( model.document.getRoot().getChild( 0 ), 5 ) );
+
+			expect( editor.getData() ).toBe( '<p>foo <span class="restricted-editing-exception">bcellar</span> baz</p>' );
+		} );
+
+		it( 'should not insert a table dropped into an inline exception when isExternalBlockDrag returns true', () => {
+			editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', () => true );
+			editor.setData( '<p>foo <span class="restricted-editing-exception">bar</span> baz</p>' );
+
+			dropTable( model.createPositionAt( model.document.getRoot().getChild( 0 ), 5 ) );
+
+			expect( editor.getData() ).toBe( '<p>foo <span class="restricted-editing-exception">bar</span> baz</p>' );
+		} );
+
+		it( 'should insert a table dropped into a block exception between blocks inside the exception', () => {
+			editor.setData( '<div class="restricted-editing-exception"><p>foo</p><p>bar</p></div>' );
+
+			dropTable( model.createPositionAt( model.document.getRoot().getNodeByPath( [ 0, 0 ] ), 1 ) );
+
+			expect( editor.getData() ).toBe(
+				'<div class="restricted-editing-exception">' +
+					'<p>foo</p>' +
+					'<figure class="table"><table><tbody><tr><td>cell</td></tr></tbody></table></figure>' +
+					'<p>bar</p>' +
+				'</div>'
+			);
+		} );
+
+		function dropTable( modelPosition ) {
+			const view = editor.editing.view;
+			const viewPosition = editor.editing.mapper.toViewPosition( modelPosition );
+			const viewElement = editor.editing.mapper.findMappedViewAncestor( viewPosition );
+			const rect = view.domConverter.mapViewToDom( viewElement ).getBoundingClientRect();
+			const html = '<table><tr><td>cell</td></tr></table>';
+
+			view.document.fire( 'clipboardInput', {
+				method: 'drop',
+				target: viewElement,
+				targetRanges: [ view.createRange( viewPosition ) ],
+				domEvent: { clientX: rect.left + 1, clientY: rect.bottom - 1 },
+				dataTransfer: createDataTransfer( { 'text/html': html } ),
+				content: html,
+				stopPropagation() {},
+				preventDefault() {}
+			} );
+		}
 	} );
 
 	describe( 'exception highlighting', () => {

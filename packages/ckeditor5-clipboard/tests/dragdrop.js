@@ -21,6 +21,7 @@ import { ShiftEnter } from '@ckeditor/ckeditor5-enter';
 import { BlockQuote } from '@ckeditor/ckeditor5-block-quote';
 import { Bold } from '@ckeditor/ckeditor5-basic-styles';
 import { Image, ImageCaption } from '@ckeditor/ckeditor5-image';
+import { CodeBlockEditing } from '@ckeditor/ckeditor5-code-block';
 import { env, Rect } from '@ckeditor/ckeditor5-utils';
 
 import { _getModelData, _setModelData, _getViewData, _stringifyView } from '@ckeditor/ckeditor5-engine';
@@ -2262,6 +2263,911 @@ describe( 'Drag and Drop', () => {
 		} );
 
 		describe( 'drop', () => {
+			describe( 'external content', () => {
+				it( 'should insert a block object before the paragraph when dropped over its upper half', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'top'
+					);
+
+					expect( _getModelData( model ) ).toBe(
+						'[<horizontalLine></horizontalLine>]<paragraph>foo bar</paragraph><paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert a block object after the paragraph when dropped over its lower half', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe(
+						'<paragraph>foo bar</paragraph>[<horizontalLine></horizontalLine>]<paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert multiple block objects between blocks', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr><table><tr><td>cell</td></tr></table>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo bar</paragraph>' +
+						'<horizontalLine></horizontalLine>' +
+						'<table><tableRow><tableCell><paragraph>cell</paragraph></tableCell></tableRow></table>' +
+						'<paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert a block object between blocks inside a table cell', () => {
+					_setModelData( model,
+						'<table><tableRow><tableCell><paragraph>[]foo bar</paragraph></tableCell></tableRow></table>'
+					);
+
+					const paragraph = root.getNodeByPath( [ 0, 0, 0, 0 ] );
+
+					fireExternalDrop( createDataTransfer( { 'text/html': '<hr>' } ), model.createPositionAt( paragraph, 3 ), 'bottom' );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<table><tableRow><tableCell>' +
+							'<paragraph>foo bar</paragraph><horizontalLine></horizontalLine>' +
+						'</tableCell></tableRow></table>'
+					);
+				} );
+
+				it( 'should insert a block object after the image when dropped on its caption', () => {
+					_setModelData( model,
+						'<paragraph>[]foo</paragraph>' +
+						'<imageBlock src="foo.png"><caption>bar</caption></imageBlock>' +
+						'<paragraph>baz</paragraph>'
+					);
+
+					const caption = root.getNodeByPath( [ 1, 0 ] );
+
+					fireExternalDrop( createDataTransfer( { 'text/html': '<hr>' } ), model.createPositionAt( caption, 1 ), 'bottom' );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo</paragraph>' +
+						'<imageBlock src="foo.png"><caption>bar</caption></imageBlock>' +
+						'<horizontalLine></horizontalLine>' +
+						'<paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert a block object after the image when dropped on its empty caption', () => {
+					_setModelData( model,
+						'<paragraph>[]foo</paragraph>' +
+						'<imageBlock src="foo.png"><caption></caption></imageBlock>' +
+						'<paragraph>baz</paragraph>'
+					);
+
+					const caption = root.getNodeByPath( [ 1, 0 ] );
+
+					fireExternalDrop( createDataTransfer( { 'text/html': '<hr>' } ), model.createPositionAt( caption, 0 ), 'bottom' );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo</paragraph>' +
+						'<imageBlock src="foo.png"><caption></caption></imageBlock>' +
+						'<horizontalLine></horizontalLine>' +
+						'<paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert text dropped in the text node split by the drop marker', () => {
+					vi.useFakeTimers();
+					_setModelData( model, '<paragraph>[]foo bar</paragraph>' );
+
+					const paragraph = root.getChild( 0 );
+					const viewParagraph = mapper.toViewElement( paragraph );
+					const dataTransfer = createDataTransfer( { 'text/plain': 'baz' } );
+
+					fireExternalDragging( dataTransfer, model.createPositionAt( paragraph, 4 ), 'top' );
+					vi.advanceTimersByTime( 100 );
+
+					// The browser places the drop at the start of the text node after the drop marker.
+					const textAfterMarker = viewParagraph.getChild( viewParagraph.childCount - 1 );
+
+					expect( textAfterMarker.data ).toBe( 'bar' );
+
+					viewDocument.fire( 'clipboardInput', {
+						...prepareEventData( model.createPositionAt( paragraph, 4 ) ),
+						targetRanges: [ view.createRange( view.createPositionAt( textAfterMarker, 0 ) ) ],
+						domEvent: getPointerPosition( paragraph, 'top' ),
+						method: 'drop',
+						dataTransfer,
+						content: 'baz',
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					expect( _getModelData( model ) ).toBe( '<paragraph>foo baz[]bar</paragraph>' );
+				} );
+
+				it( 'should insert text at the drop position', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<strong>baz</strong>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe( '<paragraph>foo<$text bold="true">baz[]</$text> bar</paragraph>' );
+				} );
+
+				it( 'should insert content that mixes block objects and text at the drop position', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr><p>baz</p>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe(
+						'<paragraph>foo</paragraph><horizontalLine></horizontalLine><paragraph>baz[] bar</paragraph>'
+					);
+				} );
+
+				it( 'should insert an inline image at the drop position', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<img src="foo.png">' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe( '<paragraph>foo<imageInline src="foo.png"></imageInline>[] bar</paragraph>' );
+				} );
+
+				it( 'should replace an empty paragraph with a dropped block object', () => {
+					_setModelData( model, '<paragraph>foo</paragraph><paragraph>[]</paragraph><paragraph>bar</paragraph>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 1 ), 0 ),
+						'top'
+					);
+
+					expect( _getModelData( model ) ).toBe(
+						'<paragraph>foo</paragraph>[<horizontalLine></horizontalLine>]<paragraph>bar</paragraph>'
+					);
+				} );
+
+				it( 'should replace an empty heading with a dropped block object', () => {
+					registerHeading();
+					_setModelData( model, '<paragraph>foo</paragraph><heading1>[]</heading1>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 1 ), 0 ),
+						'top'
+					);
+
+					expect( _getModelData( model ) ).toBe( '<paragraph>foo</paragraph>[<horizontalLine></horizontalLine>]' );
+				} );
+
+				it( 'should insert a block object between blocks when the browser does not provide the target ranges', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					const dataTransfer = createDataTransfer( { 'text/html': '<hr>' } );
+					const paragraph = root.getChild( 0 );
+
+					viewDocument.fire( 'clipboardInput', {
+						...prepareEventData( model.createPositionAt( paragraph, 3 ) ),
+						targetRanges: null,
+						domEvent: getPointerPosition( paragraph, 'bottom' ),
+						method: 'drop',
+						dataTransfer,
+						content: '<hr>',
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo bar</paragraph><horizontalLine></horizontalLine><paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should keep the selection at the drop position for other contentInsertion listeners', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					const selectionPaths = [];
+
+					editor.plugins.get( 'ClipboardPipeline' ).on( 'contentInsertion', () => {
+						selectionPaths.push( model.document.selection.getFirstPosition().path );
+					} );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( selectionPaths ).toEqual( [ [ 0, 3 ] ] );
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo bar</paragraph><horizontalLine></horizontalLine><paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert block objects that another contentInsertion listener turned into text at the drop position', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					editor.plugins.get( 'ClipboardPipeline' ).on( 'contentInsertion', ( evt, data ) => {
+						model.change( writer => {
+							data.content = writer.createDocumentFragment();
+							writer.insertText( 'qux', data.content, 0 );
+						} );
+					} );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe( '<paragraph>fooqux[] bar</paragraph><paragraph>baz</paragraph>' );
+				} );
+
+				it( 'should not move the selection when another contentInsertion listener removed the dropped content', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					editor.plugins.get( 'ClipboardPipeline' ).on( 'contentInsertion', ( evt, data ) => {
+						model.change( writer => {
+							data.content = writer.createDocumentFragment();
+						} );
+					} );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe( '<paragraph>foo[] bar</paragraph><paragraph>baz</paragraph>' );
+				} );
+
+				it( 'should not move block objects between blocks while the plugin is disabled', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					editor.plugins.get( DragDrop ).forceDisabled( 'test' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model ) ).toBe(
+						'[<horizontalLine></horizontalLine>]<paragraph>foo bar</paragraph><paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert a block object after the target block when another listener removed a block before it', () => {
+					_setModelData( model, '<paragraph>[]foo</paragraph><paragraph>bar</paragraph>' );
+
+					editor.plugins.get( 'ClipboardPipeline' ).on( 'contentInsertion', () => {
+						model.change( writer => writer.remove( root.getChild( 0 ) ) );
+					} );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 1 ), 1 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>bar</paragraph><horizontalLine></horizontalLine>'
+					);
+				} );
+
+				it( 'should not move block objects when a contentInsertion listener removed the block they would be placed before', () => {
+					_setModelData( model, '<paragraph>[]foo</paragraph><paragraph>bar</paragraph>' );
+
+					editor.plugins.get( 'ClipboardPipeline' ).on( 'contentInsertion', () => {
+						model.change( writer => writer.remove( root.getChild( 1 ) ) );
+					} );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 0 ), 3 ),
+						'bottom'
+					);
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo</paragraph><horizontalLine></horizontalLine>'
+					);
+				} );
+
+				it( 'should insert a block object into an empty container that allows blocks', () => {
+					model.schema.register( 'container', { allowWhere: '$block', allowContentOf: '$root' } );
+					editor.conversion.elementToElement( { model: 'container', view: 'section' } );
+					_setModelData( model, '<paragraph>[]foo</paragraph><container></container>' );
+
+					fireExternalDrop(
+						createDataTransfer( { 'text/html': '<hr>' } ),
+						model.createPositionAt( root.getChild( 1 ), 0 ),
+						'top'
+					);
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo</paragraph><container><horizontalLine></horizontalLine></container>'
+					);
+				} );
+
+				it( 'should not move block objects of a later paste with the data transfer of a drop', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					const dataTransfer = createDataTransfer( { 'text/html': '<hr>' } );
+
+					fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'bottom' );
+
+					model.change( writer => writer.setSelection( root.getChild( 0 ), 3 ) );
+
+					viewDocument.fire( 'clipboardInput', {
+						method: 'paste',
+						dataTransfer,
+						content: '<hr>',
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo</paragraph>' +
+						'<horizontalLine></horizontalLine>' +
+						'<paragraph> bar</paragraph>' +
+						'<horizontalLine></horizontalLine>' +
+						'<paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert a block object between blocks when dropped on an inline image', () => {
+					_setModelData( model,
+						'<paragraph>[]foo<imageInline src="foo.png"></imageInline>bar</paragraph><paragraph>baz</paragraph>'
+					);
+
+					const paragraph = root.getChild( 0 );
+
+					viewDocument.fire( 'clipboardInput', {
+						...prepareEventData( model.createRangeOn( paragraph.getChild( 1 ) ) ),
+						domEvent: getPointerPosition( paragraph, 'bottom' ),
+						method: 'drop',
+						dataTransfer: createDataTransfer( { 'text/html': '<hr>' } ),
+						content: '<hr>',
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo<imageInline src="foo.png"></imageInline>bar</paragraph>' +
+						'<horizontalLine></horizontalLine>' +
+						'<paragraph>baz</paragraph>'
+					);
+				} );
+
+				it( 'should insert the text of a table dropped on a non-empty code block', async () => {
+					const codeBlockElement = document.createElement( 'div' );
+
+					document.body.appendChild( codeBlockElement );
+
+					const codeBlockEditor = await ClassicTestEditor.create( codeBlockElement, {
+						plugins: [ DragDrop, Paragraph, Table, CodeBlockEditing ]
+					} );
+
+					try {
+						const codeBlockModel = codeBlockEditor.model;
+						const codeBlockView = codeBlockEditor.editing.view;
+						const codeBlockMapper = codeBlockEditor.editing.mapper;
+
+						_setModelData( codeBlockModel, '<codeBlock language="plaintext">[]foo</codeBlock><paragraph>bar</paragraph>' );
+
+						const codeBlock = codeBlockModel.document.getRoot().getChild( 0 );
+						const targetPosition = codeBlockMapper.toViewPosition( codeBlockModel.createPositionAt( codeBlock, 1 ) );
+						const viewCodeBlock = codeBlockMapper.toViewElement( codeBlock );
+						const rect = codeBlockView.domConverter.mapViewToDom( viewCodeBlock ).getBoundingClientRect();
+						const html = '<table><tr><td>cell</td></tr></table>';
+
+						codeBlockView.document.fire( 'clipboardInput', {
+							target: viewCodeBlock,
+							targetRanges: [ codeBlockView.createRange( targetPosition ) ],
+							domEvent: { clientX: rect.left + 1, clientY: rect.bottom - 1 },
+							method: 'drop',
+							dataTransfer: createDataTransfer( { 'text/html': html, 'text/plain': 'cell' } ),
+							content: html,
+							stopPropagation: () => {},
+							preventDefault: () => {}
+						} );
+
+						expect( _getModelData( codeBlockModel, { withoutSelection: true } ) ).toBe(
+							'<codeBlock language="plaintext">fcelloo</codeBlock><paragraph>bar</paragraph>'
+						);
+					} finally {
+						await codeBlockEditor.destroy();
+						codeBlockElement.remove();
+					}
+				} );
+
+				it( 'should not insert block objects into a root that does not allow blocks', async () => {
+					const inlineRootElement = document.createElement( 'div' );
+
+					document.body.appendChild( inlineRootElement );
+
+					const inlineRootEditor = await ClassicTestEditor.create( inlineRootElement, {
+						plugins: [ DragDrop, Paragraph, HorizontalLine ],
+						root: { modelElement: '$inlineRoot' }
+					} );
+
+					try {
+						const inlineRootModel = inlineRootEditor.model;
+						const inlineRootView = inlineRootEditor.editing.view;
+						const modelRoot = inlineRootModel.document.getRoot();
+
+						_setModelData( inlineRootModel, 'foo[] bar' );
+
+						const viewRoot = inlineRootView.document.getRoot();
+						const rect = inlineRootView.domConverter.mapViewToDom( viewRoot ).getBoundingClientRect();
+						const targetPosition = inlineRootEditor.editing.mapper.toViewPosition(
+							inlineRootModel.createPositionAt( modelRoot, 3 )
+						);
+
+						inlineRootView.document.fire( 'clipboardInput', {
+							target: viewRoot,
+							targetRanges: [ inlineRootView.createRange( targetPosition ) ],
+							domEvent: { clientX: rect.left + 1, clientY: rect.top + 1 },
+							method: 'drop',
+							dataTransfer: createDataTransfer( { 'text/html': '<hr>' } ),
+							content: '<hr>',
+							stopPropagation: () => {},
+							preventDefault: () => {}
+						} );
+
+						expect( _getModelData( inlineRootModel, { withoutSelection: true } ) ).toBe( 'foo bar' );
+					} finally {
+						await inlineRootEditor.destroy();
+						inlineRootElement.remove();
+					}
+				} );
+
+				it( 'should show an inline drop marker while dragging', () => {
+					_setModelData( model, '<paragraph>[]foo bar</paragraph>' );
+
+					const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+					fireExternalDragging( createDataTransfer( { 'text/html': '<hr>' } ), targetPosition, 'top' );
+
+					expectDraggingMarker( targetPosition );
+				} );
+
+				it( 'should treat a drop as external when a previous drag in this editor was not finalized', () => {
+					_setModelData( model, '<paragraph>[foo] bar</paragraph><paragraph>baz</paragraph>' );
+
+					const isExternalBlockDrag = vi.fn().mockReturnValue( false );
+					const dataTransfer = createDataTransfer( {
+						'application/ckeditor5-dragging-uid': 'another-editor-uid',
+						'text/html': '<hr>'
+					} );
+
+					editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+
+					fireDragStart( createDataTransfer() );
+
+					fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 1 ), 1 ), 'bottom' );
+
+					expect( isExternalBlockDrag ).toHaveBeenCalledWith( dataTransfer );
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo bar</paragraph><paragraph>baz</paragraph><horizontalLine></horizontalLine>'
+					);
+				} );
+
+				it( 'should not remove the content of a previous drag in this editor that was not finalized', () => {
+					_setModelData( model, '<paragraph>[foo] bar</paragraph><paragraph>baz</paragraph>' );
+
+					fireDragStart( createDataTransfer() );
+
+					const dataTransfer = createDataTransfer( { 'text/plain': 'qux' } );
+
+					dataTransfer.effectAllowed = 'copyMove';
+					dataTransfer.dropEffect = 'move';
+
+					fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 1 ), 3 ), 'bottom' );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo bar</paragraph><paragraph>bazqux</paragraph>'
+					);
+				} );
+
+				it( 'should show an inline drop marker for an external drag when a previous drag in this editor was not finalized', () => {
+					_setModelData( model, '<paragraph>[foo bar]</paragraph><paragraph>baz</paragraph>' );
+
+					fireDragStart( createDataTransfer() );
+
+					const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+					fireExternalDragging( createDataTransfer( { 'text/html': '<hr>' } ), targetPosition, 'bottom' );
+
+					expectDraggingMarker( targetPosition );
+				} );
+
+				describe( 'with config.clipboard.dragDrop.isExternalBlockDrag', () => {
+					it( 'should show a block drop marker while dragging when the callback returns true', () => {
+						const isExternalBlockDrag = vi.fn().mockReturnValue( true );
+						const dataTransfer = createDataTransfer( { 'text/html': '<hr>' } );
+
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+						_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+						fireExternalDragging( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'top' );
+
+						expect( isExternalBlockDrag ).toHaveBeenCalledWith( dataTransfer );
+						expectDraggingMarker( model.createPositionAt( root, 0 ) );
+					} );
+
+					it( 'should show a block drop marker while dragging files with the callback from the guide', () => {
+						editor.config.set(
+							'clipboard.dragDrop.isExternalBlockDrag',
+							dataTransfer => dataTransfer.types.includes( 'Files' )
+						);
+						_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+						fireExternalDragging(
+							createDataTransfer( { Files: '' } ),
+							model.createPositionAt( root.getChild( 0 ), 3 ),
+							'bottom'
+						);
+
+						expectDraggingMarker( model.createPositionAt( root, 1 ) );
+					} );
+
+					it( 'should show a block drop marker while dragging content from another editor when the callback returns true', () => {
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', () => true );
+						_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+						// During `dragover`, the dragging UID of the other editor is listed in the types, but cannot be read.
+						const dataTransfer = createDataTransfer( { 'application/ckeditor5-dragging-uid': '', 'text/html': '' } );
+
+						fireExternalDragging( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'top' );
+
+						expectDraggingMarker( model.createPositionAt( root, 0 ) );
+					} );
+
+					it( 'should show an inline drop marker while dragging when the callback returns false', () => {
+						const isExternalBlockDrag = vi.fn().mockReturnValue( false );
+						const dataTransfer = createDataTransfer( { 'text/html': '<hr>' } );
+
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+						_setModelData( model, '<paragraph>[]foo bar</paragraph>' );
+
+						const targetPosition = model.createPositionAt( root.getChild( 0 ), 3 );
+
+						fireExternalDragging( dataTransfer, targetPosition, 'top' );
+
+						expect( isExternalBlockDrag ).toHaveBeenCalledWith( dataTransfer );
+						expectDraggingMarker( targetPosition );
+					} );
+
+					it( 'should show an inline drop marker over an empty paragraph when the callback returns true', () => {
+						const isExternalBlockDrag = vi.fn().mockReturnValue( true );
+
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+						_setModelData( model, '<paragraph>foo</paragraph><paragraph>[]</paragraph><paragraph>bar</paragraph>' );
+
+						const targetPosition = model.createPositionAt( root.getChild( 1 ), 0 );
+
+						fireExternalDragging( createDataTransfer( { 'text/html': '<hr>' } ), targetPosition, 'top' );
+
+						expect( isExternalBlockDrag ).toHaveBeenCalled();
+						expectDraggingMarker( targetPosition );
+					} );
+
+					it( 'should insert a block object between blocks when the callback returns true', () => {
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', () => true );
+						_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+						fireExternalDrop(
+							createDataTransfer( { 'text/html': '<hr>' } ),
+							model.createPositionAt( root.getChild( 0 ), 3 ),
+							'top'
+						);
+
+						expect( _getModelData( model ) ).toBe(
+							'[<horizontalLine></horizontalLine>]<paragraph>foo bar</paragraph><paragraph>baz</paragraph>'
+						);
+					} );
+
+					it( 'should insert text between blocks when the callback returns true', () => {
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', () => true );
+						_setModelData( model, '<paragraph>[]foo bar</paragraph><paragraph>baz</paragraph>' );
+
+						fireExternalDrop(
+							createDataTransfer( { 'text/plain': 'qux' } ),
+							model.createPositionAt( root.getChild( 0 ), 3 ),
+							'bottom'
+						);
+
+						expect( _getModelData( model ) ).toBe(
+							'<paragraph>foo bar</paragraph><paragraph>qux[]</paragraph><paragraph>baz</paragraph>'
+						);
+					} );
+
+					it( 'should replace an empty paragraph with a dropped block object when the callback returns true', () => {
+						const isExternalBlockDrag = vi.fn().mockReturnValue( true );
+						const dataTransfer = createDataTransfer( { 'text/html': '<table><tr><td>cell</td></tr></table>' } );
+
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+						_setModelData( model, '<paragraph>foo</paragraph><paragraph>[]</paragraph>' );
+
+						fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 1 ), 0 ), 'top' );
+
+						expect( isExternalBlockDrag ).toHaveBeenCalledWith( dataTransfer );
+						expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+							'<paragraph>foo</paragraph>' +
+							'<table><tableRow><tableCell><paragraph>cell</paragraph></tableCell></tableRow></table>'
+						);
+					} );
+
+					it( 'should insert text into an empty heading when the callback returns true', () => {
+						const isExternalBlockDrag = vi.fn().mockReturnValue( true );
+						const dataTransfer = createDataTransfer( { 'text/plain': 'qux' } );
+
+						registerHeading();
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+						_setModelData( model, '<paragraph>foo</paragraph><heading1>[]</heading1>' );
+
+						fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 1 ), 0 ), 'top' );
+
+						expect( isExternalBlockDrag ).toHaveBeenCalledWith( dataTransfer );
+						expect( _getModelData( model ) ).toBe( '<paragraph>foo</paragraph><heading1>qux[]</heading1>' );
+					} );
+
+					it( 'should drop content inline in a root that does not allow blocks when the callback returns true', async () => {
+						const inlineRootElement = document.createElement( 'div' );
+
+						document.body.appendChild( inlineRootElement );
+
+						const inlineRootEditor = await ClassicTestEditor.create( inlineRootElement, {
+							plugins: [ DragDrop, Paragraph ],
+							root: { modelElement: '$inlineRoot' },
+							clipboard: { dragDrop: { isExternalBlockDrag: () => true } }
+						} );
+
+						try {
+							const inlineRootModel = inlineRootEditor.model;
+							const inlineRootView = inlineRootEditor.editing.view;
+							const modelRoot = inlineRootModel.document.getRoot();
+
+							_setModelData( inlineRootModel, 'foo[] bar' );
+
+							const viewRoot = inlineRootView.document.getRoot();
+							const rect = inlineRootView.domConverter.mapViewToDom( viewRoot ).getBoundingClientRect();
+							const targetPosition = inlineRootModel.createPositionAt( modelRoot, 3 );
+							const getTargetRanges = () => [
+								inlineRootView.createRange( inlineRootEditor.editing.mapper.toViewPosition( targetPosition ) )
+							];
+							const dataTransfer = createDataTransfer( { 'text/plain': 'qux' } );
+							const eventData = {
+								target: viewRoot,
+								targetRanges: getTargetRanges(),
+								domEvent: { clientX: rect.left + 1, clientY: rect.top + 1 },
+								dataTransfer,
+								stopPropagation: () => {},
+								preventDefault: () => {}
+							};
+
+							inlineRootView.document.fire( 'dragging', { ...eventData, method: 'dragging' } );
+
+							expect( dataTransfer.dropEffect ).not.toBe( 'none' );
+							expect( inlineRootModel.markers.get( 'drop-target' ).getStart().isEqual( targetPosition ) ).toBe( true );
+
+							inlineRootView.document.fire( 'clipboardInput', {
+								...eventData,
+								targetRanges: getTargetRanges(),
+								method: 'drop',
+								content: 'qux'
+							} );
+
+							expect( _getModelData( inlineRootModel, { withoutSelection: true } ) ).toBe( 'fooqux bar' );
+						} finally {
+							await inlineRootEditor.destroy();
+							inlineRootElement.remove();
+						}
+					} );
+
+					it( 'should not call the callback for a drag that started in this editor', () => {
+						const isExternalBlockDrag = vi.fn().mockReturnValue( false );
+
+						editor.config.set( 'clipboard.dragDrop.isExternalBlockDrag', isExternalBlockDrag );
+						_setModelData( model, '<paragraph>foo[]bar</paragraph><horizontalLine></horizontalLine>' );
+
+						const dataTransfer = createDataTransfer();
+						const draggedElement = viewDocument.getRoot().getChild( 1 );
+
+						viewDocument.fire( 'dragstart', {
+							domTarget: domConverter.mapViewToDom( draggedElement ),
+							target: draggedElement,
+							domEvent: {},
+							dataTransfer,
+							stopPropagation: () => {},
+							preventDefault: () => {}
+						} );
+
+						dataTransfer.effectAllowed = 'copyMove';
+						dataTransfer.dropEffect = 'move';
+
+						fireExternalDragging( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'top' );
+
+						expectDraggingMarker( model.createPositionAt( root, 0 ) );
+
+						fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'top' );
+
+						expect( isExternalBlockDrag ).not.toHaveBeenCalled();
+						expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+							'<horizontalLine></horizontalLine><paragraph>foobar</paragraph>'
+						);
+					} );
+				} );
+
+				it( 'should keep the block mode of a drag in this editor while its data cannot be read', () => {
+					_setModelData( model, '<paragraph>foo[]bar</paragraph><horizontalLine></horizontalLine>' );
+
+					const dataTransfer = createDataTransfer();
+					const draggedElement = viewDocument.getRoot().getChild( 1 );
+
+					viewDocument.fire( 'dragstart', {
+						domTarget: domConverter.mapViewToDom( draggedElement ),
+						target: draggedElement,
+						domEvent: {},
+						dataTransfer,
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					// Browsers allow reading only the data types (not the data) during `dragover`.
+					const getDataSpy = vi.spyOn( dataTransfer, 'getData' ).mockReturnValue( '' );
+
+					fireExternalDragging( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'top' );
+
+					expectDraggingMarker( model.createPositionAt( root, 0 ) );
+
+					getDataSpy.mockRestore();
+				} );
+
+				it( 'should keep the block mode of a copy-only drag of multiple paragraphs from a read-only root', () => {
+					_setModelData( model, '<paragraph>foo bar</paragraph><paragraph>baz</paragraph>' );
+
+					const { dataTransfer, detachSourceRoot } = startCopyOnlyBlockDrag();
+
+					expect( dataTransfer.effectAllowed ).toBe( 'copy' );
+
+					fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 0 ), 3 ), 'bottom' );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo bar</paragraph>' +
+						'<paragraph>first</paragraph>' +
+						'<paragraph>second</paragraph>' +
+						'<paragraph>baz</paragraph>'
+					);
+
+					detachSourceRoot();
+				} );
+
+				it( 'should show a block drop marker over an empty paragraph during a copy-only drag of multiple paragraphs', () => {
+					_setModelData( model, '<paragraph>foo</paragraph><paragraph></paragraph><paragraph>baz</paragraph>' );
+
+					const { dataTransfer, detachSourceRoot } = startCopyOnlyBlockDrag();
+
+					fireExternalDragging( dataTransfer, model.createPositionAt( root.getChild( 1 ), 0 ), 'bottom' );
+
+					expectDraggingMarker( model.createPositionAt( root, 2 ) );
+
+					detachSourceRoot();
+				} );
+
+				it( 'should insert paragraphs of a copy-only drag dropped on an empty paragraph between blocks', () => {
+					_setModelData( model, '<paragraph>foo</paragraph><paragraph></paragraph><paragraph>baz</paragraph>' );
+
+					const { dataTransfer, detachSourceRoot } = startCopyOnlyBlockDrag();
+
+					fireExternalDrop( dataTransfer, model.createPositionAt( root.getChild( 1 ), 0 ), 'bottom' );
+
+					expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+						'<paragraph>foo</paragraph>' +
+						'<paragraph></paragraph>' +
+						'<paragraph>first</paragraph>' +
+						'<paragraph>second</paragraph>' +
+						'<paragraph>baz</paragraph>'
+					);
+
+					detachSourceRoot();
+				} );
+
+				// Starts a drag of two paragraphs from a read-only root, so the drag can only copy them.
+				function startCopyOnlyBlockDrag() {
+					const sourceRoot = model.document.createRoot( '$root', 'source' );
+					const sourceElement = document.createElement( 'div' );
+
+					document.body.appendChild( sourceElement );
+
+					_setModelData( model, '[<paragraph>first</paragraph><paragraph>second</paragraph>]', { rootName: 'source' } );
+
+					editor.editing.view.attachDomRoot( sourceElement, 'source' );
+
+					model.on( 'canEditAt', ( evt, [ selection ] ) => {
+						if ( selection && selection.getFirstPosition && selection.getFirstPosition().root === sourceRoot ) {
+							evt.return = false;
+							evt.stop();
+						}
+					} );
+
+					const dataTransfer = createDataTransfer();
+					const sourceViewElement = viewDocument.getRoot( 'source' ).getChild( 0 );
+
+					viewDocument.fire( 'dragstart', {
+						domTarget: domConverter.mapViewToDom( sourceViewElement ),
+						target: sourceViewElement,
+						domEvent: {},
+						dataTransfer,
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+
+					return {
+						dataTransfer,
+						detachSourceRoot() {
+							editor.editing.view.detachDomRoot( 'source' );
+							sourceElement.remove();
+						}
+					};
+				}
+
+				function fireExternalDragging( dataTransfer, modelPosition, side ) {
+					viewDocument.fire( 'dragging', {
+						...prepareEventData( modelPosition ),
+						domEvent: getPointerPosition( modelPosition.parent, side ),
+						method: 'dragging',
+						dataTransfer,
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+				}
+
+				function fireExternalDrop( dataTransfer, modelPosition, side ) {
+					viewDocument.fire( 'clipboardInput', {
+						...prepareEventData( modelPosition ),
+						domEvent: getPointerPosition( modelPosition.parent, side ),
+						method: 'drop',
+						dataTransfer,
+						content: dataTransfer.getData( 'text/html' ) || dataTransfer.getData( 'text/plain' ),
+						stopPropagation: () => {},
+						preventDefault: () => {}
+					} );
+				}
+
+				function getPointerPosition( modelElement, side ) {
+					const rect = domConverter.mapViewToDom( mapper.toViewElement( modelElement ) ).getBoundingClientRect();
+
+					return {
+						clientX: rect.left + 1,
+						clientY: side == 'top' ? rect.top + 1 : rect.bottom - 1
+					};
+				}
+
+				function registerHeading() {
+					model.schema.register( 'heading1', { inheritAllFrom: '$block' } );
+					editor.conversion.elementToElement( { model: 'heading1', view: 'h2' } );
+				}
+			} );
+
 			// TODO: to be discussed.
 			it.skip( 'should update targetRanges', () => {
 				_setModelData( model,
@@ -2687,7 +3593,7 @@ describe( 'Drag and Drop', () => {
 			...prepareEventData( modelPosition ),
 			method: 'drop',
 			dataTransfer: dataTransferMock,
-			content: dataTransferMock.getData( 'text/html' ),
+			content: dataTransferMock.getData( 'text/html' ) || dataTransferMock.getData( 'text/plain' ),
 			stopPropagation: () => {},
 			preventDefault: () => {}
 		} );
@@ -2764,6 +3670,10 @@ describe( 'Drag and Drop', () => {
 
 	function createDataTransfer( data = {} ) {
 		return {
+			get types() {
+				return Object.keys( data );
+			},
+
 			setData( type, value ) {
 				data[ type ] = value;
 			},

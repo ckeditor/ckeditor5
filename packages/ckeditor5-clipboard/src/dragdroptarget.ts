@@ -173,6 +173,22 @@ export class DragDropTarget extends Plugin {
 	}
 
 	/**
+	 * Finds the drop target range without updating or removing the drop marker.
+	 *
+	 * @internal
+	 */
+	public findDropTargetRange(
+		targetViewElement: ViewElement,
+		targetViewRanges: Array<ViewRange> | null,
+		clientX: number,
+		clientY: number,
+		blockMode: boolean,
+		draggedRange: ModelLiveRange | null
+	): ModelRange | null {
+		return findDropTargetRange( this.editor, targetViewElement, targetViewRanges, clientX, clientY, blockMode, draggedRange );
+	}
+
+	/**
 	 * Finds the final drop target range.
 	 *
 	 * @internal

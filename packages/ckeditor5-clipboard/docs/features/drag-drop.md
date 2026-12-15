@@ -49,6 +49,12 @@ In the balloon block editor, you can also drag content blocks using the drag han
 
 {@snippet features/block-balloon-drag-drop}
 
+## Dropping block content from outside the editor
+
+You can also drop content dragged from outside the editor, for example, from another web page, another application, or another editor on the same page. Content that consists of block objects only, such as tables, horizontal lines, or block widgets, does not split the paragraph you drop it on. The editor places it before or after the block under the mouse pointer. When you drop it on an empty paragraph or heading, it replaces that block. The editor inserts other content, such as text, at the caret position. If inline images are enabled, an image without a caption and a dropped image file also become an inline image at the caret position.
+
+While you drag, the drop marker is an inline caret, even when the dropped content will land between blocks. Browsers do not let the editor read the dragged content before the drop. To show the drop marker between blocks for some drags, see [Configuring external block drags](#configuring-external-block-drags).
+
 ## Installation
 
 After {@link getting-started/integrations-cdn/quick-start installing the editor}, add the feature to your plugin list and toolbar configuration:
@@ -68,6 +74,27 @@ ClassicEditor
 </code-switcher>
 
 The {@link module:clipboard/dragdrop~DragDrop `DragDrop`} plugin will activate along with the clipboard plugin.
+
+## Configuring external block drags
+
+If you know that some external drags carry block content, use the {@link module:clipboard/clipboardconfig~DragDropConfig#isExternalBlockDrag `clipboard.dragDrop.isExternalBlockDrag`} option. When the callback returns `true`, the editor shows the drop marker between blocks while you drag, and inserts the dropped content there. Return `true` also for drags that your integration inserts in its own `clipboardInput` listener instead of the {@link framework/deep-dive/clipboard clipboard pipeline}, for example, to embed dropped files.
+
+```js
+ClassicEditor
+	.create( {
+		/* ... */
+		clipboard: {
+			dragDrop: {
+				// Treat dropped files, for example, images, as block content.
+				isExternalBlockDrag: dataTransfer => dataTransfer.types.includes( 'Files' )
+			}
+		}
+	} )
+	.then( /* ... */ )
+	.catch( /* ... */ );
+```
+
+The callback runs during the drag, when only `dataTransfer.types` is available, so base the answer on the types. The {@link module:clipboard/clipboardconfig~DragDropConfig#isExternalBlockDrag API documentation} describes the details, for example, drops on empty blocks and in the restricted editing mode.
 
 ## Styling the drag and drop
 
