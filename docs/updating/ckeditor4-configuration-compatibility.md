@@ -486,7 +486,7 @@ The following table presents CKEditor 4 configuration options and, if available,
 		</tr>
 		<tr>
 			<td><a href="/docs/ckeditor4/latest/api/CKEDITOR_config.html#cfg-mathJaxClass"><code>mathJaxClass</code></a> <br> <a href="/docs/ckeditor4/latest/api/CKEDITOR_config.html#cfg-mathJaxLib"><code>mathJaxLib</code></a></td>
-			<td>N/A. Math equation functionality for CKEditor&nbsp;5 is provided by a partner solution, {@link features/math-equations MathType}.</td>
+			<td>For <code>mathJaxClass</code>, see the <code>equationsBuilder.mathJaxClass</code> option of the {@link features/math-and-chemical-equations#content-from-the-ckeditor-4-mathjax-plugin Math and chemical equations} feature. <code>mathJaxLib</code> is not needed. Math equations are also available through a partner solution, {@link features/math-equations MathType}.</td>
 		</tr>
 		<tr>
 			<td><a href="/docs/ckeditor4/latest/api/CKEDITOR_config.html#cfg-maximize_historyIntegration"><code>maximize_historyIntegration</code></a></td>

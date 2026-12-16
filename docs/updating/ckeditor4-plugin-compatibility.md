@@ -86,7 +86,7 @@ The following table presents plugins available in CKEditor 4 and their equivalen
 | [listblock](https://ckeditor.com/cke4/addon/listblock) | {@link framework/architecture/ui-library#dropdowns Dropdowns} and the {@link module:ui/dropdown/utils~addListToDropdown addListToDropdown()} utility |
 | [liststyle](https://ckeditor.com/cke4/addon/liststyle) | {@link features/lists-properties List properties} |
 | [magicline](https://ckeditor.com/cke4/addon/magicline) | {@link module:widget/widgettypearound/widgettypearound~WidgetTypeAround Widget type around} |
-| [mathjax](https://ckeditor.com/cke4/addon/mathjax) | {@link features/math-equations MathType} |
+| [mathjax](https://ckeditor.com/cke4/addon/mathjax) | {@link features/math-and-chemical-equations Math and chemical equations} (loads MathJax content as is) or {@link features/math-equations MathType} |
 | [maximize](https://ckeditor.com/cke4/addon/maximize) | {@link features/fullscreen Fullscreen mode} |
 | [mentions](https://ckeditor.com/cke4/addon/mentions) | {@link features/mentions Mentions} |
 | [menu](https://ckeditor.com/cke4/addon/menu) | {@link framework/architecture/ui-library#dropdowns Dropdowns} |
