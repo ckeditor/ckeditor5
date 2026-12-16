@@ -1444,9 +1444,17 @@ CKEditor 5 supports various keyboard shortcuts that boost productivity and provi
 	Feature page
 </ck:button-link>
 
+<ck:heading-badge heading-id='math-and-chemical-equations' badge='premium'>Math and chemical equations</ck:heading-badge>
+
+Paste an equation into the editor as LaTeX, MathML, or an equation from Microsoft Word, or build one from a palette of symbols and structures. Equations move to and from Word, export to PDF, and screen readers read them aloud. The feature is in beta.
+
+<ck:button-link size='sm' variant='secondary' href='{@link features/math-and-chemical-equations}'>
+	Feature page
+</ck:button-link>
+
 <ck:heading-badge heading-id='math-type' badge='premium'>MathType</ck:heading-badge>
 
-Math Equations allows you to add properly formatted mathematical notation and chemical formulas to your documents. This feature supports the inclusion of math equations, which can be handwritten on a tablet and automatically converted into well-formed digital text. It also offers simple numbering of equations and the ability to customize with various fonts and colors, enhancing readability and presentation in your content.
+MathType by Wiris allows you to add properly formatted mathematical notation and chemical formulas to your documents. This feature supports the inclusion of math equations, which can be handwritten on a tablet and automatically converted into well-formed digital text. It also offers simple numbering of equations and the ability to customize with various fonts and colors, enhancing readability and presentation in your content.
 
 <ck:button-link size='sm' variant='secondary' href='{@link features/math-equations}'>
 	Feature page

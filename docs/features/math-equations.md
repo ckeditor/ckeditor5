@@ -1,12 +1,12 @@
 ---
 category: features
-menu-title: Math and chemical formulas
-meta-title: Math equations and chemical formulas | CKEditor 5 Documentation
+menu-title: Math equations and chemical formulas (by Wiris)
+meta-title: Math equations and chemical formulas (by Wiris) | CKEditor 5 Documentation
 meta-description: Add math equations and chemical formulas to CKEditor 5 using MathType. Learn how to enable, configure, and customize math formula support.
 badges: [ premium ]
 ---
 
-# Math equations and chemical formulas
+# Math equations and chemical formulas (by Wiris)
 
 You can add and edit mathematical equations and chemical formulas in CKEditor&nbsp;5 using [MathType](https://www.wiris.com/en/mathtype), a popular formula editor with classical and handwriting input modes.
 
