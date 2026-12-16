@@ -41,7 +41,7 @@ export class Delete extends Plugin {
 
 	/**
 	 * The queue of `delete` command executions that are waiting for the DOM to get updated after `beforeinput`
-	 * when the browser modifies the DOM itself on Android.
+	 * when the browser modifies the DOM itself.
 	 */
 	private _deleteQueue!: DeleteQueue;
 
@@ -82,7 +82,6 @@ export class Delete extends Plugin {
 		editor.commands.add( 'delete', new DeleteCommand( editor, 'backward' ) );
 
 		this.listenTo<ViewDocumentInputEvent>( viewDocument, 'beforeinput', () => {
-			// Flush any pending delete from a previous beforeinput before processing the next input event.
 			this._deleteQueue.flush();
 		}, { priority: 'high' } );
 
@@ -107,13 +106,10 @@ export class Delete extends Plugin {
 				commandData.unit = unit;
 			}
 
-			// On Android, the Renderer is not disabled during composition. When the browser is going to
-			// modify the DOM itself (during composition or on a non-cancelable beforeinput event),
-			// defer the model deletion until the DOM mutation is observed so the Renderer does not
-			// mutate the DOM before the browser applies its own deletion.
+			// On Android, the Renderer remains active during composition. Defer deletion
+			// when the browser may still apply its own DOM mutation, preventing the
+			// Renderer from updating the DOM before that mutation occurs.
 			if ( env.isAndroid && ( viewDocument.isComposing || data.domEvent?.cancelable === false ) ) {
-				// Preserve the current model selection when none was explicitly provided so that
-				// intervening selection changes before flush cannot shift the deletion target.
 				if ( !commandData.selection ) {
 					commandData.selection = editor.model.createSelection( modelDocument.selection );
 				}
