@@ -182,38 +182,38 @@ describe( 'WidgetResize', () => {
 		} );
 	} );
 
-	it( 'should redraw the resizer after editor ui update', () => {
-		createResizer();
+	describe( 'redrawing the resizer', () => {
+		let clock, spy;
 
-		const widgetResizePlugin = editor.plugins.get( WidgetResize );
+		beforeEach( () => {
+			createResizer();
 
-		const spy = sinon.spy( widgetResizePlugin, 'redrawSelectedResizer' );
-		const clock = sinon.useFakeTimers();
+			const widgetResizePlugin = editor.plugins.get( WidgetResize );
 
-		editor.ui.fire( 'update' );
+			// Discard the redraw scheduled during editor setup before switching to fake timers.
+			widgetResizePlugin._redrawSelectedResizerThrottled.cancel();
 
-		clock.tick( 200 );
+			clock = sinon.useFakeTimers();
+			spy = sinon.spy( widgetResizePlugin, 'redrawSelectedResizer' );
+		} );
 
-		expect( spy.called ).to.be.true;
+		afterEach( () => {
+			sinon.restore();
+		} );
 
-		sinon.restore();
-	} );
+		it( 'should redraw the resizer after editor ui update', () => {
+			editor.ui.fire( 'update' );
+			clock.tick( 200 );
 
-	it( 'should redraw the resizer after window resize', () => {
-		createResizer();
+			sinon.assert.called( spy );
+		} );
 
-		const widgetResizePlugin = editor.plugins.get( WidgetResize );
-		const spy = sinon.spy( widgetResizePlugin, 'redrawSelectedResizer' );
+		it( 'should redraw the resizer after window resize', () => {
+			window.dispatchEvent( new Event( 'resize' ) );
+			clock.tick( 200 );
 
-		const clock = sinon.useFakeTimers();
-
-		window.dispatchEvent( new Event( 'resize' ) );
-
-		clock.tick( 200 );
-
-		expect( spy.called ).to.be.true;
-
-		sinon.restore();
+			sinon.assert.called( spy );
+		} );
 	} );
 
 	describe( 'selectability', () => {

@@ -23,7 +23,7 @@
     "@ckeditor/ckeditor5-utils": "workspace:*",
     "ckeditor5": "workspace:*",
     "blurhash": "2.0.5",
-    "es-toolkit": "1.53.2"
+    "es-toolkit": "1.54.0"
   },
   "devDependencies": {
     "@ckeditor/ckeditor5-autosave": "workspace:*",
