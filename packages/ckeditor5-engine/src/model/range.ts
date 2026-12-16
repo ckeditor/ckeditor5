@@ -1043,10 +1043,9 @@ export class ModelRange extends ModelTypeCheckable implements Iterable<ModelTree
 	// @if CK_DEBUG_ENGINE // public log(): void {
 	// @if CK_DEBUG_ENGINE // 	console.log( 'ModelPosition: ' + this );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelRange.prototype.is = function( type: string ): boolean {
-	return type === 'range' || type === 'model:range';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'range' || type === 'model:range';
+	}
+}

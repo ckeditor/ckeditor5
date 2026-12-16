@@ -430,13 +430,12 @@ export abstract class ModelNode extends ModelTypeCheckable {
 	public _clearAttributes(): void {
 		this._attrs.clear();
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelNode.prototype.is = function( type: string ): boolean {
-	return type === 'node' || type === 'model:node';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'node' || type === 'model:node';
+	}
+}
 
 /**
  * Represents a set of model node attributes, accepted as either a plain object

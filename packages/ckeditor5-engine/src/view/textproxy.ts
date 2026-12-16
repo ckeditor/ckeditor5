@@ -165,12 +165,11 @@ export class ViewTextProxy extends ViewTypeCheckable {
 	// @if CK_DEBUG_ENGINE // public logExtended(): void {
 	// @if CK_DEBUG_ENGINE // 	console.log( 'ViewTextProxy: ' + this );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewTextProxy.prototype.is = function( type: string ): boolean {
-	return type === '$textProxy' || type === 'view:$textProxy' ||
-		// This are legacy values kept for backward compatibility.
-		type === 'textProxy' || type === 'view:textProxy';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === '$textProxy' || type === 'view:$textProxy' ||
+			// This are legacy values kept for backward compatibility.
+			type === 'textProxy' || type === 'view:textProxy';
+	}
+}

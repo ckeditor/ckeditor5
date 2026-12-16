@@ -111,15 +111,14 @@ export class ModelLiveRange extends ModelLiveRangeBase {
 	 */
 
 	declare public static readonly _createFromPositionAndShift: ( position: ModelPosition, shift: number ) => ModelLiveRange;
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelLiveRange.prototype.is = function( type: string ): boolean {
-	return type === 'liveRange' || type === 'model:liveRange' ||
-		// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-		type == 'range' || type === 'model:range';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'liveRange' || type === 'model:liveRange' ||
+			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
+			type == 'range' || type === 'model:range';
+	}
+}
 
 /**
  * Fired when `ModelLiveRange` instance boundaries have changed due to changes in the

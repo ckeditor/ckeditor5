@@ -393,16 +393,15 @@ export class ViewDocumentSelection extends ViewDocumentSelectionBase {
 	public _setFocus( itemOrPosition: ViewItem | ViewPosition, offset?: ViewPositionOffset ): void {
 		this._selection.setFocus( itemOrPosition, offset );
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewDocumentSelection.prototype.is = function( type: string ): boolean {
-	return type === 'selection' ||
-		type == 'documentSelection' ||
-		type == 'view:selection' ||
-		type == 'view:documentSelection';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'selection' ||
+			type == 'documentSelection' ||
+			type == 'view:selection' ||
+			type == 'view:documentSelection';
+	}
+}
 
 /**
  * Fired whenever selection ranges are changed through {@link ~ViewDocumentSelection Selection API}.

@@ -36,10 +36,7 @@ const TYPING_INPUT_TYPES = [
 	'insertReplacementText'
 ];
 
-const TYPING_INPUT_TYPES_ANDROID = [
-	...TYPING_INPUT_TYPES,
-	'insertCompositionText'
-];
+const TYPING_INPUT_TYPES_ANDROID = /* #__PURE__ */ TYPING_INPUT_TYPES.concat( 'insertCompositionText' );
 
 /**
  * Text insertion observer introduces the {@link module:engine/view/document~ViewDocument#event:insertText} event.

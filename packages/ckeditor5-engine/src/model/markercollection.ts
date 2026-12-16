@@ -521,13 +521,12 @@ class Marker extends MarkerBase {
 		this._liveRange!.detach();
 		this._liveRange = null;
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-Marker.prototype.is = function( type: string ): boolean {
-	return type === 'marker' || type === 'model:marker';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'marker' || type === 'model:marker';
+	}
+}
 
 export { Marker };
 

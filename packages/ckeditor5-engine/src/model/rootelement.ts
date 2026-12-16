@@ -87,21 +87,21 @@ export class ModelRootElement extends ModelElement {
 	// @if CK_DEBUG_ENGINE // public override log(): void {
 	// @if CK_DEBUG_ENGINE // 	console.log( 'ModelRootElement: ' + this );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelRootElement.prototype.is = function( this: ModelRootElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'rootElement' || type === 'model:rootElement' ||
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'rootElement' || type === 'model:rootElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'model:element' ||
+				type === 'node' || type === 'model:node';
+		}
+
+		return name === this.name && (
+			type === 'rootElement' || type === 'model:rootElement' ||
 			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'model:element' ||
-			type === 'node' || type === 'model:node';
+			type === 'element' || type === 'model:element'
+		);
 	}
-
-	return name === this.name && (
-		type === 'rootElement' || type === 'model:rootElement' ||
-		// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-		type === 'element' || type === 'model:element'
-	);
-} as any;
+}

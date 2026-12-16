@@ -47,7 +47,7 @@ export function convertMapToStringifiedObject( map: Iterable<[ string, unknown ]
 	return JSON.stringify( obj );
 }
 
-const treeDump = Symbol( '_treeDump' );
+const treeDump = /* #__PURE__ */ Symbol( '_treeDump' );
 const maxTreeDumpLength = 20;
 
 /**

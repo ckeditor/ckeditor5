@@ -506,13 +506,12 @@ export class ViewRange extends ViewTypeCheckable implements Iterable<ViewTreeWal
 
 		return this._createFromPositionAndShift( ViewPosition._createBefore( item ), size );
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewRange.prototype.is = function( type: string ): boolean {
-	return type === 'range' || type === 'view:range';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'range' || type === 'view:range';
+	}
+}
 
 /**
  * Function used by getEnlarged and getTrimmed methods.

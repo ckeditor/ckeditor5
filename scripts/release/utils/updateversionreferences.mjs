@@ -24,8 +24,9 @@ const FILES_TO_UPDATE = [
 	},
 	{
 		file: upath.join( 'packages', 'ckeditor5-utils', 'src', 'version.ts' ),
-		// The declaration may carry an explicit type annotation (`releaseDate: Date`), required by `isolatedDeclarations`.
-		pattern: /(?<=const releaseDate(?:: Date)? = new Date\( )\d+, \d+, \d+(?= \);)/,
+		// The declaration may carry an explicit type annotation (`releaseDate: Date`), required by `isolatedDeclarations`,
+		// and a `/* #__PURE__ */` annotation, which lets bundlers drop it when unused.
+		pattern: /(?<=const releaseDate(?:: Date)? = (?:\/\* #__PURE__ \*\/ )?new Date\( )\d+, \d+, \d+(?= \);)/,
 		value: ( { releaseDate } ) => `${ releaseDate.getFullYear() }, ${ releaseDate.getMonth() }, ${ releaseDate.getDate() }`
 	}
 ];

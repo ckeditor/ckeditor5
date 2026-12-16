@@ -397,13 +397,12 @@ export class ModelDocumentFragment extends ModelTypeCheckable implements Iterabl
 	// @if CK_DEBUG_ENGINE // public logTree(): void {
 	// @if CK_DEBUG_ENGINE // 	console.log( this.printTree() );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelDocumentFragment.prototype.is = function( type: string ): boolean {
-	return type === 'documentFragment' || type === 'model:documentFragment';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'documentFragment' || type === 'model:documentFragment';
+	}
+}
 
 /**
  * Converts strings to Text and non-iterables to arrays.

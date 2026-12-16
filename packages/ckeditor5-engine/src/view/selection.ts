@@ -692,13 +692,12 @@ export class ViewSelection extends ViewSelectionBase {
 
 		this._ranges.push( new ViewRange( range.start, range.end ) );
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewSelection.prototype.is = function( type: string ): boolean {
-	return type === 'selection' || type === 'view:selection';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'selection' || type === 'view:selection';
+	}
+}
 
 /**
  * Additional options for {@link ~ViewSelection}.

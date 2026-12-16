@@ -140,23 +140,23 @@ export class ViewUIElement extends ViewElement {
 
 		return json;
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewUIElement.prototype.is = function( this: ViewUIElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'uiElement' || type === 'view:uiElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'view:element' ||
-			type === 'node' || type === 'view:node';
-	} else {
-		return name === this.name && (
-			type === 'uiElement' || type === 'view:uiElement' ||
-			type === 'element' || type === 'view:element'
-		);
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'uiElement' || type === 'view:uiElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'view:element' ||
+				type === 'node' || type === 'view:node';
+		} else {
+			return name === this.name && (
+				type === 'uiElement' || type === 'view:uiElement' ||
+				type === 'element' || type === 'view:element'
+			);
+		}
 	}
-} as any;
+}
 
 /**
  * This function injects UI element handling to the given {@link module:engine/view/document~ViewDocument document}.

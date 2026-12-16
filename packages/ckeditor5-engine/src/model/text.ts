@@ -104,14 +104,13 @@ export class ModelText extends ModelNode {
 	// @if CK_DEBUG_ENGINE // public log(): void {
 	// @if CK_DEBUG_ENGINE // 	console.log( 'ModelText: ' + this );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelText.prototype.is = function( type: string ): boolean {
-	return type === '$text' || type === 'model:$text' ||
-		// This are legacy values kept for backward compatibility.
-		type === 'text' || type === 'model:text' ||
-		// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-		type === 'node' || type === 'model:node';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === '$text' || type === 'model:$text' ||
+			// This are legacy values kept for backward compatibility.
+			type === 'text' || type === 'model:text' ||
+			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
+			type === 'node' || type === 'model:node';
+	}
+}

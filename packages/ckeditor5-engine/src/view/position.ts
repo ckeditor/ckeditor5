@@ -386,13 +386,12 @@ export class ViewPosition extends ViewTypeCheckable {
 
 		return new ViewPosition( item.parent, item.index as number );
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewPosition.prototype.is = function( type: string ): boolean {
-	return type === 'position' || type === 'view:position';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'position' || type === 'view:position';
+	}
+}
 
 /**
  * A flag indicating whether this position is `'before'` or `'after'` or `'same'` as given position.

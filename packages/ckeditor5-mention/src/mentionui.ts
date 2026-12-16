@@ -50,17 +50,17 @@ import type {
 const VERTICAL_SPACING = 3;
 
 // The key codes that mention UI handles when it is open (without commit keys).
-const defaultHandledKeyCodes = [
+const defaultHandledKeyCodes = /* #__PURE__ */ ( () => [
 	keyCodes.arrowup,
 	keyCodes.arrowdown,
 	keyCodes.esc
-];
+] )();
 
 // Dropdown commit key codes.
-const defaultCommitKeyCodes = [
+const defaultCommitKeyCodes = /* #__PURE__ */ ( () => [
 	keyCodes.enter,
 	keyCodes.tab
-];
+] )();
 
 /**
  * The mention UI feature.

@@ -793,13 +793,12 @@ export class ModelSelection extends ModelSelectionBase {
 	protected _popRange(): void {
 		this._ranges.pop();
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelSelection.prototype.is = function( type: string ): boolean {
-	return type === 'selection' || type === 'model:selection';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'selection' || type === 'model:selection';
+	}
+}
 
 /**
  * Describes one of the events: `change:range` or `change:attribute`.

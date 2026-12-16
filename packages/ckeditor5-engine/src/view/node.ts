@@ -301,13 +301,12 @@ export abstract class ViewNode extends ViewNodeBase {
 	 * @returns True if nodes are similar.
 	 */
 	public abstract isSimilar( other: ViewNode ): boolean;
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewNode.prototype.is = function( type: string ): boolean {
-	return type === 'node' || type === 'view:node';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'node' || type === 'view:node';
+	}
+}
 
 /**
  * Fired when list of {@link module:engine/view/element~ViewElement elements} children, attributes or text changes.

@@ -7,10 +7,6 @@
 * @module list/listproperties/utils/style
 */
 
-const LIST_STYLE_TO_LIST_TYPE: Record<string, 'bulleted' | 'numbered' | undefined> = {};
-const LIST_STYLE_TO_TYPE_ATTRIBUTE: Record<string, string | null | undefined> = {};
-const TYPE_ATTRIBUTE_TO_LIST_STYLE: Record<string, string | undefined> = {};
-
 const LIST_STYLE_TYPES: Array<{ listStyle: string; typeAttribute: string | null; listType: 'bulleted' | 'numbered' }> = [
 	{ listStyle: 'disc', typeAttribute: 'disc', listType: 'bulleted' },
 	{ listStyle: 'circle', typeAttribute: 'circle', listType: 'bulleted' },
@@ -26,14 +22,19 @@ const LIST_STYLE_TYPES: Array<{ listStyle: string; typeAttribute: string | null;
 	{ listStyle: 'arabic-indic', typeAttribute: null, listType: 'numbered' }
 ];
 
-for ( const { listStyle, typeAttribute, listType } of LIST_STYLE_TYPES ) {
-	LIST_STYLE_TO_LIST_TYPE[ listStyle ] = listType;
-	LIST_STYLE_TO_TYPE_ATTRIBUTE[ listStyle ] = typeAttribute;
+const LIST_STYLE_TO_LIST_TYPE: Record<string, 'bulleted' | 'numbered' | undefined> = /* #__PURE__ */ ( () => Object.fromEntries(
+	LIST_STYLE_TYPES.map( ( { listStyle, listType } ) => [ listStyle, listType ] )
+) )();
 
-	if ( typeAttribute ) {
-		TYPE_ATTRIBUTE_TO_LIST_STYLE[ typeAttribute ] = listStyle;
-	}
-}
+const LIST_STYLE_TO_TYPE_ATTRIBUTE: Record<string, string | null | undefined> = /* #__PURE__ */ ( () => Object.fromEntries(
+	LIST_STYLE_TYPES.map( ( { listStyle, typeAttribute } ) => [ listStyle, typeAttribute ] )
+) )();
+
+const TYPE_ATTRIBUTE_TO_LIST_STYLE: Record<string, string | undefined> = /* #__PURE__ */ ( () => Object.fromEntries(
+	LIST_STYLE_TYPES
+		.filter( ( { typeAttribute } ) => typeAttribute )
+		.map( ( { listStyle, typeAttribute } ) => [ typeAttribute, listStyle ] )
+) )();
 
 /**
  * Gets all the style types supported by given list type.

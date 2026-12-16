@@ -11,7 +11,7 @@ import { ViewEditableElement } from './editableelement.js';
 
 import { type ViewDocument } from './document.js';
 
-const rootNameSymbol = Symbol( 'rootName' );
+const rootNameSymbol = /* #__PURE__ */ Symbol( 'rootName' );
 
 /**
  * Class representing a single root in the data view. A root can be either
@@ -70,25 +70,26 @@ export class ViewRootEditableElement extends ViewEditableElement {
 	public set _name( name: string ) {
 		( this as any ).name = name;
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewRootEditableElement.prototype.is = function( this: ViewRootEditableElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'rootElement' || type === 'view:rootElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'editableElement' || type === 'view:editableElement' ||
-			type === 'containerElement' || type === 'view:containerElement' ||
-			type === 'element' || type === 'view:element' ||
-			type === 'node' || type === 'view:node';
-	} else {
-		return name === this.name && (
-			type === 'rootElement' || type === 'view:rootElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'editableElement' || type === 'view:editableElement' ||
-			type === 'containerElement' || type === 'view:containerElement' ||
-			type === 'element' || type === 'view:element'
-		);
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'rootElement' || type === 'view:rootElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'editableElement' || type === 'view:editableElement' ||
+				type === 'containerElement' || type === 'view:containerElement' ||
+				type === 'element' || type === 'view:element' ||
+				type === 'node' || type === 'view:node';
+		} else {
+			return name === this.name && (
+				type === 'rootElement' || type === 'view:rootElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'editableElement' || type === 'view:editableElement' ||
+				type === 'containerElement' || type === 'view:containerElement' ||
+				type === 'element' || type === 'view:element'
+			);
+		}
 	}
-} as any;
+}

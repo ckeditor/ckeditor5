@@ -505,16 +505,15 @@ export class ModelDocumentSelection extends ModelDocumentSelectionBase {
 
 		return key;
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelDocumentSelection.prototype.is = function( type: string ): boolean {
-	return type === 'selection' ||
-		type == 'model:selection' ||
-		type == 'documentSelection' ||
-		type == 'model:documentSelection';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'selection' ||
+			type == 'model:selection' ||
+			type == 'documentSelection' ||
+			type == 'model:documentSelection';
+	}
+}
 
 /**
  * Fired when selection range(s) changed.

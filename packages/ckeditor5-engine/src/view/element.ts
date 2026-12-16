@@ -1209,19 +1209,19 @@ export class ViewElement extends ViewNode {
 	// @if CK_DEBUG_ENGINE // public logTree(): void {
 	// @if CK_DEBUG_ENGINE // 	console.log( this.printTree() );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewElement.prototype.is = function( this: ViewElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'element' || type === 'view:element' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'node' || type === 'view:node';
-	} else {
-		return name === this.name && ( type === 'element' || type === 'view:element' );
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'element' || type === 'view:element' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'node' || type === 'view:node';
+		} else {
+			return name === this.name && ( type === 'element' || type === 'view:element' );
+		}
 	}
-} as any;
+}
 
 /**
  * Common interface for a {@link module:engine/view/tokenlist~ViewTokenList} and {@link module:engine/view/stylesmap~StylesMap}.

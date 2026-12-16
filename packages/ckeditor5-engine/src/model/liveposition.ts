@@ -127,15 +127,14 @@ export class ModelLivePosition extends ModelLivePositionBase {
 		offset?: ModelPositionOffset,
 		stickiness?: ModelPositionStickiness
 	) => ModelLivePosition;
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelLivePosition.prototype.is = function( type: string ): boolean {
-	return type === 'livePosition' || type === 'model:livePosition' ||
-		// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-		type == 'position' || type === 'model:position';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === 'livePosition' || type === 'model:livePosition' ||
+			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
+			type == 'position' || type === 'model:position';
+	}
+}
 
 /**
  * Binds this `ModelLivePosition` to the given model, so the position updates itself on every operation applied to it.

@@ -35,7 +35,7 @@ export type Diff = {
  * @param cmp Optional function used to compare array values, by default === is used.
  * @returns Array of changes.
  */
-export const diff: Diff = function<T>(
+export const diff: Diff = /* #__PURE__ */ Object.assign( function diff<T>(
 	a: ArrayLike<T>,
 	b: ArrayLike<T>,
 	cmp?: ( a: T, b: T ) => boolean
@@ -50,7 +50,7 @@ export const diff: Diff = function<T>(
 
 	// Perform `fastDiff` for longer strings/arrays (see https://github.com/ckeditor/ckeditor5-utils/issues/269).
 	if ( aLength > 200 || bLength > 200 || aLength + bLength > 300 ) {
-		return diff.fastDiff( a, b, cmp, true );
+		return ( diff as Diff ).fastDiff( a, b, cmp, true );
 	}
 
 	// Temporary action type statics.
@@ -142,11 +142,11 @@ export const diff: Diff = function<T>(
 	// Return the final list of edit changes.
 	// We remove the first item that represents the action for the injected nulls.
 	return es[ delta ].slice( 1 );
-} as Diff;
-
-// Store the API in static property to easily overwrite it in tests.
-// Too bad dependency injection does not work in Webpack + ES 6 (const) + Babel.
-diff.fastDiff = fastDiffFunction;
+}, {
+	// Store the API in static property to easily overwrite it in tests.
+	// Too bad dependency injection does not work in Webpack + ES 6 (const) + Babel.
+	fastDiff: fastDiffFunction
+} );
 
 /**
  * The element of the result of {@link module:utils/diff~diff} function.

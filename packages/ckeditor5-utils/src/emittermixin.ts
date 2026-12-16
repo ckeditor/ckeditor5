@@ -17,9 +17,9 @@ import type { Constructor, Mixed } from './mix.js';
 import './version.js';
 import { CKEditorError } from './ckeditorerror.js';
 
-const _listeningTo = Symbol( 'listeningTo' );
-const _emitterId = Symbol( 'emitterId' );
-const _delegations = Symbol( 'delegations' );
+const _listeningTo = /* #__PURE__ */ Symbol( 'listeningTo' );
+const _emitterId = /* #__PURE__ */ Symbol( 'emitterId' );
+const _delegations = /* #__PURE__ */ Symbol( 'delegations' );
 
 // Keep this a plain alias. A conditional type does not work here: TypeScript cannot reduce a
 // conditional over an unresolved type parameter, so a generic wrapper around `EmitterMixin( base )`

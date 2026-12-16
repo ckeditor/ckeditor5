@@ -15,12 +15,12 @@ import type { Constructor, Mixed } from './mix.js';
 
 import { isObject } from 'es-toolkit/compat';
 
-const observablePropertiesSymbol = Symbol( 'observableProperties' );
-const boundObservablesSymbol = Symbol( 'boundObservables' );
-const boundPropertiesSymbol = Symbol( 'boundProperties' );
+const observablePropertiesSymbol = /* #__PURE__ */ Symbol( 'observableProperties' );
+const boundObservablesSymbol = /* #__PURE__ */ Symbol( 'boundObservables' );
+const boundPropertiesSymbol = /* #__PURE__ */ Symbol( 'boundProperties' );
 
-const decoratedMethods = Symbol( 'decoratedMethods' );
-const decoratedOriginal = Symbol( 'decoratedOriginal' );
+const decoratedMethods = /* #__PURE__ */ Symbol( 'decoratedMethods' );
+const decoratedOriginal = /* #__PURE__ */ Symbol( 'decoratedOriginal' );
 
 // Keep this a plain alias. A conditional type does not work here: TypeScript cannot reduce a
 // conditional over an unresolved type parameter, so a generic wrapper around `ObservableMixin( base )`

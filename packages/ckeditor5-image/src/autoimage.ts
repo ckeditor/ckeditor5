@@ -21,10 +21,10 @@ import { global } from '@ckeditor/ckeditor5-utils';
 import { ImageUtils } from './imageutils.js';
 
 // Implements the pattern: http(s)://(www.)example.com/path/to/resource.ext?query=params&maybe=too.
-const IMAGE_URL_REGEXP = new RegExp( String( /^(http(s)?:\/\/)?[\w-]+\.[\w.~:/[\]@!$&'()*+,;=%-]+/.source +
+const IMAGE_URL_REGEXP = /* #__PURE__ */ ( () => new RegExp( String( /^(http(s)?:\/\/)?[\w-]+\.[\w.~:/[\]@!$&'()*+,;=%-]+/.source +
 	/\.(jpg|jpeg|png|gif|ico|webp|JPG|JPEG|PNG|GIF|ICO|WEBP)/.source +
 	/(\?[\w.~:/[\]@!$&'()*+,;=%-]*)?/.source +
-	/(#[\w.~:/[\]@!$&'()*+,;=%-]*)?$/.source ) );
+	/(#[\w.~:/[\]@!$&'()*+,;=%-]*)?$/.source ) ) )();
 
 /**
  * The auto-image plugin. It recognizes image links in the pasted content and embeds

@@ -84,7 +84,7 @@ describe( 'scripts/release/utils/updateversionreferences', () => {
 			const [ , newContent ] = vi.mocked( fs.writeFile ).mock.lastCall;
 
 			expect( newContent ).toContain( 'const version = \'49.1.0\';' );
-			expect( newContent ).toMatch( /const releaseDate: Date = new Date\( 2026, 9, 8 \);/ );
+			expect( newContent ).toMatch( /const releaseDate: Date = \/\* #__PURE__ \*\/ new Date\( 2026, 9, 8 \);/ );
 		} );
 
 		it( 'does not write a file when its references are already up to date', async () => {

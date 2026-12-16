@@ -80,23 +80,23 @@ export class ViewEmptyElement extends ViewElement {
 
 		return 0;
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewEmptyElement.prototype.is = function( this: ViewEmptyElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'emptyElement' || type === 'view:emptyElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'view:element' ||
-			type === 'node' || type === 'view:node';
-	} else {
-		return name === this.name && (
-			type === 'emptyElement' || type === 'view:emptyElement' ||
-			type === 'element' || type === 'view:element'
-		);
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'emptyElement' || type === 'view:emptyElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'view:element' ||
+				type === 'node' || type === 'view:node';
+		} else {
+			return name === this.name && (
+				type === 'emptyElement' || type === 'view:emptyElement' ||
+				type === 'element' || type === 'view:element'
+			);
+		}
 	}
-} as any;
+}
 
 /**
  * Returns `null` because block filler is not needed for ViewEmptyElements.

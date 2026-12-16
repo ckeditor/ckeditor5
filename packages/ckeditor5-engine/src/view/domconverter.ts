@@ -60,9 +60,9 @@ type DomRange = globalThis.Range;
 type DomText = globalThis.Text;
 type DomSelection = globalThis.Selection | ShadowSelection;
 
-const BR_FILLER_REF = BR_FILLER( global.document ); // eslint-disable-line new-cap
-const NBSP_FILLER_REF = NBSP_FILLER( global.document ); // eslint-disable-line new-cap
-const MARKED_NBSP_FILLER_REF = MARKED_NBSP_FILLER( global.document ); // eslint-disable-line new-cap
+const BR_FILLER_REF = /* #__PURE__ */ ( () => BR_FILLER( global.document ) )(); // eslint-disable-line new-cap
+const NBSP_FILLER_REF = /* #__PURE__ */ ( () => NBSP_FILLER( global.document ) )(); // eslint-disable-line new-cap
+const MARKED_NBSP_FILLER_REF = /* #__PURE__ */ ( () => MARKED_NBSP_FILLER( global.document ) )(); // eslint-disable-line new-cap
 const UNSAFE_ATTRIBUTE_NAME_PREFIX = 'data-ck-unsafe-attribute-';
 const UNSAFE_ELEMENT_REPLACEMENT_ATTRIBUTE = 'data-ck-unsafe-element';
 

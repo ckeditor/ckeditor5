@@ -240,12 +240,11 @@ export class ModelTextProxy extends ModelTypeCheckable {
 	// @if CK_DEBUG_ENGINE // 	console.log( `ModelTextProxy: ${ this }, ` +
 	// @if CK_DEBUG_ENGINE // 		`attrs: ${ convertMapToStringifiedObject( this.getAttributes() ) }` );
 	// @if CK_DEBUG_ENGINE // }
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ModelTextProxy.prototype.is = function( type: string ): boolean {
-	return type === '$textProxy' || type === 'model:$textProxy' ||
-		// This are legacy values kept for backward compatibility.
-		type === 'textProxy' || type === 'model:textProxy';
-} as any;
+	/** @internal */
+	public override _is( type: string ): boolean {
+		return type === '$textProxy' || type === 'model:$textProxy' ||
+			// This are legacy values kept for backward compatibility.
+			type === 'textProxy' || type === 'model:textProxy';
+	}
+}

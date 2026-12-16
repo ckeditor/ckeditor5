@@ -494,14 +494,21 @@ export abstract class ViewTypeCheckable {
 	 */
 	public is<N extends string>( type: 'uiElement' | 'view:uiElement', name: N ): this is ViewUIElement & { name: N };
 
+	public is( type: string, name?: string ): boolean {
+		return this._is( type, name );
+	}
+
+	/**
+	 * Implements {@link #is `is()`}.
+	 *
+	 * Subclasses override this method instead of `is()`, because overriding `is()` would hide its typed overloads.
+	 * The overrides must be methods in the class body. Assigning to `prototype` after the class is a side effect
+	 * that stops bundlers from dropping the class when it is not used.
+	 *
+	 * @internal
+	 */
 	/* v8 ignore next -- @preserve */
-	public is(): boolean {
-		// There are a lot of overloads above.
-		// Overriding method in derived classes remove them and only `is( type: string ): boolean` is visible which we don't want.
-		// One option would be to copy them all to all classes, but that's ugly.
-		// It's best when TypeScript compiler doesn't see those overloads, except the one in the top base class.
-		// To overload a method, but not let the compiler see it, do after class definition:
-		// `MyClass.prototype.is = function( type: string ) {...}`
+	public _is( type: string, name?: string ): boolean { // eslint-disable-line @typescript-eslint/no-unused-vars
 		throw new Error( 'is() method is abstract' );
 	}
 }

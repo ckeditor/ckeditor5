@@ -21,23 +21,27 @@ import { MergeOperation } from './mergeoperation.js';
 
 import { type ModelDocument } from '../document.js';
 
-const operations: {
-	[ className: string ]: {
-		fromJSON( json: any, document: ModelDocument ): Operation;
-	};
-} = {};
+const operations = /* #__PURE__ */ ( () => {
+	const operations: {
+		[ className: string ]: {
+			fromJSON( json: any, document: ModelDocument ): Operation;
+		};
+	} = {};
 
-operations[ AttributeOperation.className ] = AttributeOperation;
-operations[ InsertOperation.className ] = InsertOperation;
-operations[ MarkerOperation.className ] = MarkerOperation;
-operations[ MoveOperation.className ] = MoveOperation;
-operations[ NoOperation.className ] = NoOperation;
-operations[ Operation.className ] = Operation;
-operations[ RenameOperation.className ] = RenameOperation;
-operations[ RootAttributeOperation.className ] = RootAttributeOperation;
-operations[ RootOperation.className ] = RootOperation;
-operations[ SplitOperation.className ] = SplitOperation;
-operations[ MergeOperation.className ] = MergeOperation;
+	operations[ AttributeOperation.className ] = AttributeOperation;
+	operations[ InsertOperation.className ] = InsertOperation;
+	operations[ MarkerOperation.className ] = MarkerOperation;
+	operations[ MoveOperation.className ] = MoveOperation;
+	operations[ NoOperation.className ] = NoOperation;
+	operations[ Operation.className ] = Operation;
+	operations[ RenameOperation.className ] = RenameOperation;
+	operations[ RootAttributeOperation.className ] = RootAttributeOperation;
+	operations[ RootOperation.className ] = RootOperation;
+	operations[ SplitOperation.className ] = SplitOperation;
+	operations[ MergeOperation.className ] = MergeOperation;
+
+	return operations;
+} )();
 
 /**
  * A factory class for creating operations.

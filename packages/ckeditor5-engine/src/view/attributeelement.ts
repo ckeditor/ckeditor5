@@ -210,24 +210,25 @@ export class ViewAttributeElement extends ViewElement {
 
 		return super._canSubtractAttributesOf( otherElement );
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewAttributeElement.prototype.is = function( this: ViewAttributeElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'attributeElement' || type === 'view:attributeElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'view:element' ||
-			type === 'node' || type === 'view:node';
-	} else {
-		return name === this.name && (
-			type === 'attributeElement' || type === 'view:attributeElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'view:element'
-		);
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'attributeElement' || type === 'view:attributeElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'view:element' ||
+				type === 'node' || type === 'view:node';
+		} else {
+			return name === this.name && (
+				type === 'attributeElement' || type === 'view:attributeElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'view:element'
+			);
+		}
 	}
-} as any;
+}
 
 /**
  * Returns block {@link module:engine/view/filler~Filler filler} offset or `null` if block filler is not needed.

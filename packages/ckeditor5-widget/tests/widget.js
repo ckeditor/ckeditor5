@@ -211,7 +211,7 @@ describe( 'Widget', () => {
 		} );
 
 		const isEditableElementStub = vi
-			.spyOn( ViewRootEditableElement.prototype, 'is' )
+			.spyOn( ViewRootEditableElement.prototype, '_is' )
 			.mockImplementation( type => type !== 'editableElement' );
 
 		const focusSpy = vi.spyOn( EditingView.prototype, 'focus' );
@@ -238,7 +238,7 @@ describe( 'Widget', () => {
 		} );
 
 		const isEditableElementStub = vi
-			.spyOn( ViewEditableElement.prototype, 'is' )
+			.spyOn( ViewEditableElement.prototype, '_is' )
 			.mockImplementation( type => type !== 'editableElement' );
 
 		const focusSpy = vi.spyOn( EditingView.prototype, 'focus' );

@@ -29,9 +29,9 @@ import { type ViewRange } from '../range.js';
 import { type ViewElement } from '../element.js';
 import { type ViewDocumentSelection } from '../documentselection.js';
 
-const bubblingEmitterSymbol = Symbol( 'bubblingEmitter' );
-const callbackMapSymbol = Symbol( 'bubblingCallbacks' );
-const contextsSymbol = Symbol( 'bubblingContexts' );
+const bubblingEmitterSymbol = /* #__PURE__ */ Symbol( 'bubblingEmitter' );
+const callbackMapSymbol = /* #__PURE__ */ Symbol( 'bubblingCallbacks' );
+const contextsSymbol = /* #__PURE__ */ Symbol( 'bubblingContexts' );
 
 /**
  * Constructor returned by {@link ~BubblingEmitterMixin}. Use it to name a mixin base class before extending it.

@@ -66,24 +66,25 @@ export class ViewContainerElement extends ViewElement {
 
 		return json;
 	}
-}
 
-// The magic of type inference using `is` method is centralized in `TypeCheckable` class.
-// Proper overload would interfere with that.
-ViewContainerElement.prototype.is = function( this: ViewContainerElement, type: string, name?: string ): boolean {
-	if ( !name ) {
-		return type === 'containerElement' || type === 'view:containerElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'view:element' ||
-			type === 'node' || type === 'view:node';
-	} else {
-		return name === this.name && (
-			type === 'containerElement' || type === 'view:containerElement' ||
-			// From super.is(). This is highly utilised method and cannot call super. See https://github.com/ckeditor/ckeditor5/issues/6529.
-			type === 'element' || type === 'view:element'
-		);
+	/** @internal */
+	public override _is( type: string, name?: string ): boolean {
+		if ( !name ) {
+			return type === 'containerElement' || type === 'view:containerElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'view:element' ||
+				type === 'node' || type === 'view:node';
+		} else {
+			return name === this.name && (
+				type === 'containerElement' || type === 'view:containerElement' ||
+				// From super.is(). This is highly utilised method and cannot call super.
+				// See https://github.com/ckeditor/ckeditor5/issues/6529.
+				type === 'element' || type === 'view:element'
+			);
+		}
 	}
-} as any;
+}
 
 /**
  * Returns block {@link module:engine/view/filler filler} offset or `null` if block filler is not needed.
