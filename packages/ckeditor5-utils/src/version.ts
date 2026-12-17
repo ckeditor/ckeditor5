@@ -9,10 +9,10 @@
 
 import { CKEditorError } from './ckeditorerror.js';
 
-export const version = '47.7.6';
+export const version = '47.7.7';
 
 // The second argument is not a month. It is `monthIndex` and starts from `0`.
-export const releaseDate = new Date( 2026, 9, 27 );
+export const releaseDate = new Date( 2026, 11, 17 );
 
 declare global {
 	var CKEDITOR_VERSION: string;

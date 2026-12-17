@@ -1,6 +1,6 @@
 {
   "name": "@ckeditor/ckeditor5-find-and-replace",
-  "version": "47.7.6",
+  "version": "47.7.7",
   "description": "Find and replace feature for CKEditor 5.",
   "keywords": [
     "ckeditor",
@@ -18,7 +18,7 @@
     "@ckeditor/ckeditor5-ui": "workspace:*",
     "@ckeditor/ckeditor5-utils": "workspace:*",
     "ckeditor5": "workspace:*",
-    "es-toolkit": "1.52.0"
+    "es-toolkit": "1.54.0"
   },
   "devDependencies": {
     "@ckeditor/ckeditor5-dev-utils": "^54.11.0",
