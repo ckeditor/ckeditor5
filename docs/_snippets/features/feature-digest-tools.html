@@ -1,0 +1,34 @@
+<div class="feature-digest-tools no-transform" id="feature-digest-tools" hidden>
+	<div class="feature-digest-tools__row">
+		<div class="c-input-wrapper c-input-wrapper--expanded feature-digest-tools__search">
+			<svg class="feature-digest-tools__search-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+				<circle cx="8.5" cy="8.5" r="5.75" fill="none" stroke="currentColor" stroke-width="1.75"/>
+				<path d="m13 13 4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+			</svg>
+			<input
+				class="c-input c-input--with-icon c-input--icon-left feature-digest-tools__input"
+				id="feature-digest-tools-input"
+				type="search"
+				placeholder="Search features…"
+				autocomplete="off"
+				spellcheck="false"
+				aria-label="Search features"
+				aria-keyshortcuts="/"
+			>
+		</div>
+	</div>
+	<div class="feature-digest-tools__row">
+		<div class="feature-digest-tools__tiers" role="group" aria-label="Filter by license">
+			<button type="button" class="feature-digest-tools__tier" data-tier="all" aria-pressed="true">All</button>
+			<button type="button" class="feature-digest-tools__tier" data-tier="oss" aria-pressed="false">Open source</button>
+			<button type="button" class="feature-digest-tools__tier" data-tier="premium" aria-pressed="false">Premium</button>
+		</div>
+	</div>
+</div>
+
+<div class="feature-digest-tools__empty no-transform" id="feature-digest-tools-empty" hidden>
+	<p>No features match <strong id="feature-digest-tools-empty-query"></strong>.</p>
+	<button type="button" class="c-button c-button--secondary c-button--sm" id="feature-digest-tools-clear">
+		<span class="c-button__label">Clear filters</span>
+	</button>
+</div>

@@ -1,0 +1,179 @@
+/*
+ * @license Copyright (c) 2003-2026, CKSource Holding sp. z o.o. All rights reserved.
+ * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
+ */
+
+/* Anchor jumps (TOC, shared links) land below both the site header and the sticky toolbar. */
+html:has( #feature-digest-tools ) {
+	scroll-padding-top: calc( var( --header-height, 0px ) + var( --feature-digest-tools-height, 0px ) + 32px );
+}
+
+/* Unlayered on purpose: it must beat the display rules of the docs components it hides. */
+.feature-digest-tools-hidden {
+	display: none !important; /* eslint-disable-line css/no-important */
+}
+
+/* An enhancement only: the script checks for `CSS.highlights`, and browsers without it show no highlight. */
+/* eslint-disable-next-line css/use-baseline */
+::highlight( feature-digest-match ) {
+	background-color: hsla( 47, 100%, 62%, .55 );
+	color: inherit;
+}
+
+@layer snippets {
+	/* The "Copy .md URL" button that replaces "Contribute to this guide" next to the page title. Matches the TOC button height. */
+	.feature-digest-tools__copy-md {
+		flex: none;
+		gap: var( --spacing-2 );
+		height: 40px;
+	}
+
+	/*
+	 * Below the theme's floating table of contents button (`--z-index-toc-show-button`, 2) and the table of contents
+	 * overlay (3), so the stuck toolbar never covers them on mobile.
+	 */
+	.feature-digest-tools {
+		position: sticky;
+		top: var( --header-height, 0px );
+		z-index: 1;
+		display: flex;
+		flex-direction: column;
+		gap: var( --spacing-2 );
+		margin: var( --spacing-6 ) 0 var( --spacing-4 );
+		padding: var( --spacing-3 ) 0;
+		background: var( --color-background-body );
+		transition: box-shadow var( --duration-normal, .2s ) ease;
+	}
+
+	.feature-digest-tools[hidden] {
+		display: none;
+	}
+
+	/* Bleed the background past the content edges once stuck, so cards do not peek out at the sides. */
+	.feature-digest-tools.is-stuck {
+		box-shadow:
+			calc( -1 * var( --spacing-4 ) ) 0 0 var( --color-background-body ),
+			var( --spacing-4 ) 0 0 var( --color-background-body ),
+			0 8px 12px -10px hsla( 0, 0%, 0%, .25 );
+	}
+
+	.feature-digest-tools__sentinel {
+		height: 0;
+	}
+
+	/*
+	 * Card badges sit on `z-index: 1` to stay above the stretched card link. Keep them inside their grid, so they do not
+	 * paint over the stuck toolbar, which has the same `z-index`.
+	 */
+	html:has( #feature-digest-tools ) .c-columns:has( .c-card--feature ) {
+		isolation: isolate;
+	}
+
+	/*
+	 * On mobile, the theme floats the table of contents button over the top right corner of the content once the page
+	 * scrolls. Leave room for it next to the search field while the toolbar is stuck.
+	 */
+	@media ( max-width: 959px ) {
+		html:has( .c-toc__show-button--sticky ) .feature-digest-tools.is-stuck .feature-digest-tools__search {
+			margin-inline-end: calc( 40px + var( --spacing-2 ) );
+		}
+	}
+
+	.feature-digest-tools__row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var( --spacing-2 ) var( --spacing-3 );
+	}
+
+	.feature-digest-tools__search {
+		flex: 1 1 16rem;
+		min-width: 0;
+	}
+
+	.feature-digest-tools__search-icon {
+		position: absolute;
+		left: var( --spacing-3 );
+		color: var( --color-text-secondary );
+		pointer-events: none;
+	}
+
+	.feature-digest-tools__input {
+		padding-left: calc( var( --spacing-3 ) + 16px + var( --spacing-2 ) );
+		padding-right: calc( var( --spacing-3 ) + 1.5rem );
+	}
+
+	.feature-digest-tools__input::placeholder {
+		color: var( --color-text-secondary );
+	}
+
+	.feature-digest-tools__tiers {
+		display: inline-flex;
+		flex-wrap: wrap;
+		gap: var( --spacing-1 );
+	}
+
+	.feature-digest-tools__tier {
+		padding: var( --spacing-1 ) var( --spacing-3 );
+		border: 1px solid var( --color-gray-400 );
+		border-radius: 999px;
+		background: transparent;
+		font: inherit;
+		font-size: var( --font-size-sm );
+		line-height: 1.4;
+		color: var( --color-text-primary );
+		cursor: pointer;
+		transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+	}
+
+	.feature-digest-tools__tier:hover {
+		border-color: var( --color-primary-300 );
+	}
+
+	.feature-digest-tools__tier[aria-pressed="true"] {
+		border-color: var( --color-primary-500 );
+		background: var( --color-primary-100 );
+		color: var( --color-primary-600 );
+	}
+
+	.feature-digest-tools__tier:focus-visible {
+		outline: 2px solid var( --color-primary-500 );
+		outline-offset: 2px;
+	}
+
+	.feature-digest-tools__empty {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: var( --spacing-3 );
+		margin: var( --spacing-4 ) 0 var( --spacing-8 );
+		padding: var( --spacing-5 );
+		border: 1px dashed var( --color-gray-400 );
+		border-radius: var( --radius-2 );
+	}
+
+	.feature-digest-tools__empty[hidden] {
+		display: none;
+	}
+
+	.feature-digest-tools__empty p {
+		margin: 0;
+	}
+
+	[data-theme=dark] .feature-digest-tools__tier[aria-pressed="true"] {
+		background: hsla( 263, 59%, 52%, .18 );
+		color: var( --color-primary-300 );
+	}
+
+	[data-theme=dark] .feature-digest-tools.is-stuck {
+		box-shadow:
+			calc( -1 * var( --spacing-4 ) ) 0 0 var( --color-background-body ),
+			var( --spacing-4 ) 0 0 var( --color-background-body ),
+			0 8px 12px -10px hsla( 0, 0%, 0%, .7 );
+	}
+}
+
+/* eslint-disable-next-line css/use-baseline */
+[data-theme=dark] ::highlight( feature-digest-match ) {
+	background-color: hsla( 47, 100%, 50%, .35 );
+}
