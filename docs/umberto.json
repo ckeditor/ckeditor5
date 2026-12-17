@@ -760,6 +760,7 @@
 		"getting-started/installation/react/react-multiroot.html": "getting-started/installation/self-hosted/react/react-multiroot-npm.html",
 		"getting-started/installation/react/react.html": "getting-started/installation/self-hosted/react/react-default-npm.html",
 		"getting-started/installation/self-hosted/angular.html": "getting-started/installation/self-hosted/angular/angular-default-npm.html",
+		"getting-started/installation/self-hosted/salesforce.html": "getting-started/installation/self-hosted/salesforce/salesforce.html",
 		"getting-started/installation/self-hosted/vuejs-v3.html": "getting-started/installation/self-hosted/vue/vue-default-npm.html",
 		"getting-started/installation/vuejs-v2.html": "getting-started/installation/cloud/vuejs-v2.html",
 		"getting-started/installation/vuejs-v3.html": "getting-started/installation/cloud/vue/vue-default-cdn.html",
@@ -1039,6 +1040,13 @@
 									"slug": "vue",
 									"folded": true,
 									"order": 70
+								},
+								{
+									"name": "Salesforce",
+									"id": "salesforce-zip",
+									"slug": "salesforce",
+									"folded": true,
+									"order": 100
 								}
 							]
 						}
