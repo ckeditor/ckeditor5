@@ -240,7 +240,7 @@ function _base64ToBlob( base64: string, sliceSize = 512 ) {
 		const contentType = base64.match( BASE64_HEADER_REG_EXP )![ 1 ];
 		const base64Data = atob( base64.replace( BASE64_HEADER_REG_EXP, '' ) );
 
-		const byteArrays: Array<Uint8Array> = [];
+		const byteArrays: Array<Uint8Array<ArrayBuffer>> = [];
 
 		for ( let offset = 0; offset < base64Data.length; offset += sliceSize ) {
 			const slice = base64Data.slice( offset, offset + sliceSize );

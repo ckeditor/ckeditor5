@@ -4,13 +4,12 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "baseUrl": ".",
     "paths": {
       "ckeditor5": [
         "./packages/ckeditor5"
       ],
       "@ckeditor/*": [
-        "packages/*",
+        "./packages/*",
         "../../packages/*"
       ]
     }
