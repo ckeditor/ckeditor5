@@ -178,6 +178,22 @@ export type ModelLiveRangeChangeEvent = {
 };
 
 /**
+ * The types of operations that never move a node, so they leave a live range as it is
+ * ({@link module:engine/model/range~ModelRange#getTransformedByOperation} returns an equal range for them).
+ */
+const NON_MOVING_OPERATION_TYPES: ReadonlySet<string> = new Set( [
+	'addAttribute',
+	'removeAttribute',
+	'changeAttribute',
+	'addRootAttribute',
+	'removeRootAttribute',
+	'changeRootAttribute',
+	'rename',
+	'marker',
+	'noop'
+] );
+
+/**
  * Binds this `ModelLiveRange` to the given model, so the range updates itself on every operation applied to it.
  */
 function bindWithModel( this: ModelLiveRange, model: Model ) {
@@ -193,6 +209,12 @@ function bindWithModel( this: ModelLiveRange, model: Model ) {
 			const operation = args[ 0 ];
 
 			if ( !isDetached && !operation.isDocumentOperation ) {
+				return;
+			}
+
+			// Every live range, the range of every marker included, hears every operation. Skip the ones that cannot
+			// move it rather than transform the range only to find it unchanged.
+			if ( NON_MOVING_OPERATION_TYPES.has( operation.type ) ) {
 				return;
 			}
 
