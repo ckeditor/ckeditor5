@@ -148,8 +148,8 @@ export class FullscreenAbstractEditorHandler {
 	private _annotationsUIsData: Map<string, Record<string, any>> | null = null;
 
 	/**
-	 * The pagination body collection that is used in the fullscreen mode.
-	 * If we don't move pagination lines to the fullscreen wrapper, they won't be visible.
+	 * The body collection in the fullscreen layer the page break lines are rendered in when the pagination could not
+	 * place them next to the editable. Without it, they would stay in the editor body collection, under the fullscreen layer.
 	 */
 	private _paginationBodyCollection: BodyCollection | null = null;
 
@@ -434,24 +434,27 @@ export class FullscreenAbstractEditorHandler {
 			this._generateCollapseButton();
 		}
 
+		// It is done also when the pagination is disabled, so the lines are in the right place once it is enabled again
+		// (the lines themselves are shown only when it is enabled).
 		// Code coverage is provided in the commercial package repository as integration unit tests.
 		/* v8 ignore next -- @preserve */
-		if ( this._editor.plugins.has( 'Pagination' ) && ( this._editor.plugins.get( 'Pagination' ) as any ).isEnabled ) {
+		if ( this._editor.plugins.has( 'Pagination' ) ) {
 			const paginationRenderer = this._editor.plugins.get( 'PaginationRenderer' ) as any;
 
+			// Also moves the page break lines next to the editable, into the fullscreen layer.
 			paginationRenderer.setupScrollableAncestor();
 
-			this._paginationBodyCollection = new BodyCollection( this._editor.locale );
+			// The pagination keeps the lines in the editor body collection when they cannot be placed next to
+			// the editable without changing its layout (for example, in a flex container). That collection is under
+			// the fullscreen layer, so the lines are moved to a collection in that layer then.
+			if ( !containsNode( this.getWrapper(), paginationRenderer.linesRepository.containerElement ) ) {
+				this._paginationBodyCollection = new BodyCollection( this._editor.locale );
+				this._paginationBodyCollection.attachToDom(
+					this.getWrapper().querySelector<HTMLElement>( '[data-ck-fullscreen="body-wrapper"]' )!
+				);
 
-			this._paginationBodyCollection.attachToDom(
-				this.getWrapper().querySelector<HTMLElement>( '[data-ck-fullscreen="body-wrapper"]' )!
-			);
-
-			paginationRenderer.linesRepository.setViewCollection( this._paginationBodyCollection );
-
-			this._editor.once( 'destroy', () => {
-				this._paginationBodyCollection!.destroy();
-			} );
+				paginationRenderer.linesRepository.setViewCollection( this._paginationBodyCollection );
+			}
 		}
 
 		// Code coverage is provided in the commercial package repository as integration unit tests.
@@ -599,13 +602,20 @@ export class FullscreenAbstractEditorHandler {
 		// Pagination has to be restored after leaving fullscreen mode to ensure proper rendering.
 		// Code coverage is provided in the commercial package repository as integration unit tests.
 		/* v8 ignore next -- @preserve */
-		if ( this._editor.plugins.has( 'Pagination' ) && ( this._editor.plugins.get( 'Pagination' ) as any ).isEnabled ) {
+		if ( this._editor.plugins.has( 'Pagination' ) ) {
 			const paginationRenderer = this._editor.plugins.get( 'PaginationRenderer' ) as any;
 
-			paginationRenderer.setupScrollableAncestor();
-			paginationRenderer.linesRepository.setViewCollection( this._editor.ui.view.body );
+			// The lines are moved out of the collection in the fullscreen layer before it is destroyed, also when
+			// the pagination does not place them again below (no editing root is attached), as destroying
+			// the collection destroys the lines in it, which are reused later.
+			if ( this._paginationBodyCollection ) {
+				paginationRenderer.linesRepository.setViewCollection( this._editor.ui.view.body );
+				this._destroyPaginationBodyCollection();
+			}
 
-			this._paginationBodyCollection!.destroy();
+			// It is done also when the pagination is disabled, so the lines are not left in the removed fullscreen
+			// layer once it is enabled again.
+			paginationRenderer.setupScrollableAncestor();
 		}
 
 		// Also dialog position needs to be recalculated after leaving fullscreen mode.
@@ -633,11 +643,24 @@ export class FullscreenAbstractEditorHandler {
 			movedElement.remove();
 		}
 
+		this._destroyPaginationBodyCollection();
 		this._destroyWrapper();
 
 		this._document.documentElement.classList.remove( 'ck-fullscreen', 'ck-fullscreen-scroll-locked' );
 		this._document.body.classList.remove( 'ck-fullscreen', 'ck-fullscreen-scroll-locked' );
 		this._unmarkHostElement();
+	}
+
+	/**
+	 * Destroys the body collection of the page break lines in the fullscreen layer, if it was created.
+	 */
+	private _destroyPaginationBodyCollection(): void {
+		// Code coverage is provided in the commercial package repository as integration unit tests.
+		/* v8 ignore if -- @preserve */
+		if ( this._paginationBodyCollection ) {
+			this._paginationBodyCollection.destroy();
+			this._paginationBodyCollection = null;
+		}
 	}
 
 	/**
