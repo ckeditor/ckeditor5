@@ -738,6 +738,366 @@ describe( 'Delete feature - undo by pressing backspace', () => {
 			expect( spy ).toHaveBeenCalledWith( 'delete', expect.objectContaining( {} ) );
 		} );
 	} );
+
+	describe( 'Android env - composition and Backspace', () => {
+		let element, editor, model, view, viewDocument, domRoot;
+
+		beforeEach( async () => {
+			vi.spyOn( env, 'isAndroid', 'get' ).mockReturnValue( true );
+
+			element = document.createElement( 'div' );
+			document.body.appendChild( element );
+
+			editor = await ClassicTestEditor.create( element, {
+				plugins: [ Typing, Paragraph ]
+			} );
+
+			model = editor.model;
+			view = editor.editing.view;
+			viewDocument = view.document;
+			domRoot = view.getDomRoot();
+
+			// Ensure DOM selection is inside the editable.
+			view.focus();
+		} );
+
+		afterEach( async () => {
+			vi.useRealTimers();
+			element.remove();
+
+			await editor.destroy();
+		} );
+
+		function simulateAndroidBackspace( {
+			targetRanges = [],
+			cancelable = false,
+			mutateDom = true
+		} = {} ) {
+			const beforeInputEvent = new InputEvent( 'beforeinput', {
+				inputType: 'deleteContentBackward',
+				data: null,
+				isComposing: viewDocument.isComposing,
+				bubbles: true,
+				cancelable
+			} );
+
+			Object.defineProperty( beforeInputEvent, 'getTargetRanges', {
+				value: () => targetRanges
+			} );
+
+			domRoot.dispatchEvent( beforeInputEvent );
+
+			if ( mutateDom ) {
+				const domSelection = window.getSelection();
+				const range = domSelection.getRangeAt( 0 );
+
+				if ( !range.collapsed ) {
+					range.deleteContents();
+				} else if ( range.startContainer.nodeType === 3 && range.startOffset > 0 ) {
+					const textNode = range.startContainer;
+					const newOffset = range.startOffset - 1;
+
+					textNode.deleteData( newOffset, 1 );
+					domSelection.setBaseAndExtent( textNode, newOffset, textNode, newOffset );
+				}
+
+				document.dispatchEvent( new Event( 'selectionchange' ) );
+			}
+		}
+
+		it( 'should handle repeated Backspace at the end of a word during composition without restoring chars', () => {
+			_setModelData( model, '<paragraph>this is a test[]</paragraph>' );
+
+			const rendererUpdateSpy = vi.spyOn( view._renderer, '_updateTextNodeInternal' );
+
+			viewDocument.fire( 'compositionstart' );
+			expect( viewDocument.isComposing ).toBe( true );
+
+			// Backspace 1: "this is a test[]" -> "this is a tes[]"
+			simulateAndroidBackspace();
+			expect( _getModelData( model ) ).toBe( '<paragraph>this is a tes[]</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'this is a tes' );
+
+			// Backspace 2: "this is a tes[]" -> "this is a te[]"
+			simulateAndroidBackspace();
+			expect( _getModelData( model ) ).toBe( '<paragraph>this is a te[]</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'this is a te' );
+
+			// Backspace 3: "this is a te[]" -> "this is a t[]"
+			simulateAndroidBackspace();
+			expect( _getModelData( model ) ).toBe( '<paragraph>this is a t[]</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'this is a t' );
+
+			// Backspace 4 (final character of word): "this is a t[]" -> "this is a []"
+			simulateAndroidBackspace();
+			expect( _getModelData( model ) ).toBe( '<paragraph>this is a []</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'this is a ' );
+
+			viewDocument.fire( 'compositionend', new ViewDocumentDomEventData( viewDocument, {}, { data: '' } ) );
+			expect( viewDocument.isComposing ).toBe( false );
+
+			expect( rendererUpdateSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should handle deletion of the final character in a paragraph during composition', () => {
+			_setModelData( model, '<paragraph>t[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace();
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>[]</paragraph>' );
+		} );
+
+		it( 'should handle insertCompositionText followed by deleteContentBackward during composition', () => {
+			_setModelData( model, '<paragraph>this is a tes[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			const domP = domRoot.querySelector( 'p' );
+			const textNode = domP.firstChild;
+			const targetRange = document.createRange();
+			targetRange.setStart( textNode, 10 );
+			targetRange.setEnd( textNode, 13 );
+
+			const insertBeforeInput = new InputEvent( 'beforeinput', {
+				inputType: 'insertCompositionText',
+				data: 'test',
+				isComposing: true,
+				bubbles: true,
+				cancelable: false
+			} );
+			Object.defineProperty( insertBeforeInput, 'getTargetRanges', {
+				value: () => [ targetRange ]
+			} );
+
+			domRoot.dispatchEvent( insertBeforeInput );
+
+			// Simulate browser mutating DOM for insertCompositionText ('tes' -> 'test') without waiting for selectionchange.
+			textNode.replaceData( 10, 3, 'test' );
+			window.getSelection().setBaseAndExtent( textNode, 14, textNode, 14 );
+
+			simulateAndroidBackspace();
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>this is a tes[]</paragraph>' );
+			expect( domP.textContent ).toBe( 'this is a tes' );
+		} );
+
+		it( 'should handle non-empty single-character getTargetRanges() on deleteContentBackward during composition', () => {
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			const textNode = domRoot.querySelector( 'p' ).firstChild;
+			const targetRange = document.createRange();
+			targetRange.setStart( textNode, 3 );
+			targetRange.setEnd( textNode, 4 );
+
+			simulateAndroidBackspace( { targetRanges: [ targetRange ] } );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>tes[]</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'tes' );
+		} );
+
+		it( 'should handle non-collapsed selection deletion during composition on Android', () => {
+			_setModelData( model, '<paragraph>this is a [test]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace();
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>this is a []</paragraph>' );
+		} );
+
+		it( 'should defer deletion on non-cancelable deleteContentBackward even when not composing on Android', () => {
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			expect( viewDocument.isComposing ).toBe( false );
+
+			const executeSpy = vi.spyOn( editor, 'execute' );
+
+			simulateAndroidBackspace( { cancelable: false, mutateDom: false } );
+
+			expect( executeSpy ).not.toHaveBeenCalled();
+
+			const textNode = domRoot.querySelector( 'p' ).firstChild;
+			textNode.deleteData( 3, 1 );
+			window.getSelection().setBaseAndExtent( textNode, 3, textNode, 3 );
+			document.dispatchEvent( new Event( 'selectionchange' ) );
+
+			expect( executeSpy ).toHaveBeenCalledOnce();
+			expect( _getModelData( model ) ).toBe( '<paragraph>tes[]</paragraph>' );
+		} );
+
+		it( 'should flush pending delete on next beforeinput if MutationObserver has not fired yet', () => {
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+			const textNode = domRoot.querySelector( 'p' ).firstChild;
+			textNode.deleteData( 3, 1 );
+			window.getSelection().setBaseAndExtent( textNode, 3, textNode, 3 );
+
+			simulateAndroidBackspace();
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>te[]</paragraph>' );
+		} );
+
+		it( 'should flush pending delete via fallback timeout if no DOM mutation occurs', () => {
+			vi.useFakeTimers();
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>test[]</paragraph>' );
+
+			vi.advanceTimersByTime( 50 );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>tes[]</paragraph>' );
+		} );
+
+		it( 'should keep desktop (non-Android) synchronous delete behavior during composition', () => {
+			vi.spyOn( env, 'isAndroid', 'get' ).mockReturnValue( false );
+
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			const executeSpy = vi.spyOn( editor, 'execute' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+
+			expect( executeSpy ).toHaveBeenCalledOnce();
+			expect( _getModelData( model ) ).toBe( '<paragraph>tes[]</paragraph>' );
+		} );
+
+		it( 'should not flush pending delete on unrelated DOM mutations', () => {
+			_setModelData( model, '<paragraph>foo</paragraph><paragraph>bar[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			const executeSpy = vi.spyOn( editor, 'execute' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+			expect( executeSpy ).not.toHaveBeenCalled();
+
+			const firstViewParagraph = viewDocument.getRoot().getChild( 0 );
+
+			viewDocument.fire( 'mutations', {
+				mutations: [ { type: 'text', node: firstViewParagraph.getChild( 0 ) } ]
+			} );
+
+			expect( executeSpy ).not.toHaveBeenCalled();
+			expect( _getModelData( model ) ).toBe( '<paragraph>foo</paragraph><paragraph>bar[]</paragraph>' );
+
+			const secondDomText = domRoot.querySelectorAll( 'p' )[ 1 ].firstChild;
+			secondDomText.deleteData( 2, 1 );
+			window.getSelection().setBaseAndExtent( secondDomText, 2, secondDomText, 2 );
+			document.dispatchEvent( new Event( 'selectionchange' ) );
+
+			expect( executeSpy ).toHaveBeenCalledOnce();
+			expect( _getModelData( model ) ).toBe( '<paragraph>foo</paragraph><paragraph>ba[]</paragraph>' );
+		} );
+
+		it( 'should preserve the original deletion position if model selection changes before flush', () => {
+			_setModelData( model, '<paragraph>hello world[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+
+			model.change( writer => {
+				writer.setSelection( model.document.getRoot().getChild( 0 ), 2 );
+			} );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>he[]llo world</paragraph>' );
+
+			const textNode = domRoot.querySelector( 'p' ).firstChild;
+			textNode.deleteData( 10, 1 );
+			window.getSelection().setBaseAndExtent( textNode, 10, textNode, 10 );
+			document.dispatchEvent( new Event( 'selectionchange' ) );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>hello worl[]</paragraph>' );
+		} );
+
+		it( 'should not cause a second deletion or model/DOM divergence when a delayed DOM mutation arrives after 50ms fallback', () => {
+			vi.useFakeTimers();
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			const executeSpy = vi.spyOn( editor, 'execute' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+			vi.advanceTimersByTime( 50 );
+
+			expect( executeSpy ).toHaveBeenCalledOnce();
+			expect( _getModelData( model ) ).toBe( '<paragraph>tes[]</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'tes' );
+
+			const textNode = domRoot.querySelector( 'p' ).firstChild;
+			textNode.deleteData( 2, 1 );
+			window.getSelection().setBaseAndExtent( textNode, 2, textNode, 2 );
+			document.dispatchEvent( new Event( 'selectionchange' ) );
+
+			expect( executeSpy ).toHaveBeenCalledOnce();
+			expect( _getModelData( model ) ).toBe( '<paragraph>te[]s</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'tes' );
+			expect( window.getSelection().anchorOffset ).toBe( 2 );
+
+			simulateAndroidBackspace();
+			expect( executeSpy ).toHaveBeenCalledTimes( 2 );
+			expect( _getModelData( model ) ).toBe( '<paragraph>t[]s</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'ts' );
+			expect( window.getSelection().anchorOffset ).toBe( 1 );
+		} );
+
+		it( 'should handle deletion at the beginning of a paragraph (block merge) and at an empty paragraph boundary', () => {
+			_setModelData( model, '<paragraph>foo</paragraph><paragraph>[]bar</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+
+			const paragraphs = domRoot.querySelectorAll( 'p' );
+			paragraphs[ 0 ].textContent = 'foobar';
+			paragraphs[ 1 ].remove();
+			window.getSelection().setBaseAndExtent( paragraphs[ 0 ].firstChild, 3, paragraphs[ 0 ].firstChild, 3 );
+			document.dispatchEvent( new Event( 'selectionchange' ) );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>foo[]bar</paragraph>' );
+
+			vi.useFakeTimers();
+			_setModelData( model, '<paragraph>[]</paragraph>' );
+			simulateAndroidBackspace( { mutateDom: false } );
+			vi.advanceTimersByTime( 50 );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>[]</paragraph>' );
+		} );
+
+		it( 'should flush pending delete on compositionend before isComposing becomes false', () => {
+			_setModelData( model, '<paragraph>test[]</paragraph>' );
+
+			viewDocument.fire( 'compositionstart' );
+
+			simulateAndroidBackspace( { mutateDom: false } );
+			expect( _getModelData( model ) ).toBe( '<paragraph>test[]</paragraph>' );
+
+			const textNode = domRoot.querySelector( 'p' ).firstChild;
+			textNode.deleteData( 3, 1 );
+			window.getSelection().setBaseAndExtent( textNode, 3, textNode, 3 );
+
+			viewDocument.fire( 'compositionend', new ViewDocumentDomEventData( viewDocument, {}, { data: '' } ) );
+
+			expect( viewDocument.isComposing ).toBe( false );
+			expect( _getModelData( model ) ).toBe( '<paragraph>tes[]</paragraph>' );
+			expect( domRoot.querySelector( 'p' ).textContent ).toBe( 'tes' );
+			expect( window.getSelection().anchorOffset ).toBe( 3 );
+		} );
+	} );
 } );
 
 function clickBackspace( editor, metaKey = false ) {
