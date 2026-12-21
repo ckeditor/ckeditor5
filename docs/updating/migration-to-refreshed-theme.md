@@ -1110,10 +1110,13 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	/* Table properties. */
 	--ck-table-properties-width: var(--ck-width-balloon-form);
 	--ck-table-cell-properties-width: var(--ck-width-balloon-form);
-	--ck-table-form-default-input-width: 80px;  /* scoped default (not :root) */
-	--ck-table-form-dimensions-input-width: calc(var(--ck-table-form-default-input-width) * 2 + var(--ck-spacing-large, var(--ck-spacing-lg)));  /* scoped default (not :root) */
 	--ck-table-properties-error-arrow-size: 6px;
 	--ck-table-properties-min-error-width: 150px;
+}
+
+/* Set on the form, not on :root, because the theme declares it on the form too. Change it here to resize the inputs. */
+.ck.ck-table-form {
+	--ck-table-form-default-input-width: 80px;
 }
 
 .ck.ck-table-cell-properties-form .ck-form__row.ck-table-cell-properties-form__alignment-row .ck.ck-toolbar:first-of-type {
@@ -1321,10 +1324,6 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	--ck-annotation-wrapper-shadow: var(--ck-color-annotation-wrapper-drop-shadow, 0 1px 1px 1px hsl(0 0% 90%));
 	--ck-annotation-counter-icon-size: 16px;
 	--ck-annotation-counter-number-size: 10px;
-	--ck-annotation-counter-comment-color: var(--ck-color-annotation-counter-comment, hsl(55 98% 48%));
-	--ck-annotation-counter-suggestion-insertion-color: var(--ck-color-annotation-counter-suggestion-insertion, hsl(128 62% 60%));
-	--ck-annotation-counter-suggestion-deletion-color: var(--ck-color-annotation-counter-suggestion-deletion, hsl(345 62% 60%));
-	--ck-annotation-counter-suggestion-format-color: var(--ck-color-annotation-counter-suggestion-format, hsl(191 62% 60%));
 	--ck-inline-annotation-container-width: 300px;
 	--ck-inline-annotation-container-max-height: 400px;
 	--ck-annotation-padding: var(--ck-spacing-standard, var(--ck-spacing-base)) var(--ck-spacing-standard, var(--ck-spacing-base)); /* old: var(--ck-spacing-standard) = 0.6em */
