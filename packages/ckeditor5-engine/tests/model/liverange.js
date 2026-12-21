@@ -14,6 +14,7 @@ import { ModelText } from '../../src/model/text.js';
 import { MoveOperation } from '../../src/model/operation/moveoperation.js';
 import { MergeOperation } from '../../src/model/operation/mergeoperation.js';
 import { DetachOperation } from '../../src/model/operation/detachoperation.js';
+import { NoOperation } from '../../src/model/operation/nooperation.js';
 import { _stringifyModel, _setModelData } from '../../src/dev-utils/model.js';
 import { expectToThrowCKEditorError } from '@ckeditor/ckeditor5-utils/tests/_utils/utils.js';
 
@@ -1055,6 +1056,85 @@ describe( 'LiveRange', () => {
 				expect( live.isEqual( clone ) ).toBe( true );
 				expect( spy ).not.toHaveBeenCalled();
 			} );
+		} );
+	} );
+
+	describe( 'should not even try to transform the range by an operation that moves no node, such as', () => {
+		let spy, live, clone;
+
+		beforeEach( () => {
+			live = new ModelLiveRange( new ModelPosition( root, [ 0, 1, 4 ] ), new ModelPosition( root, [ 0, 2, 2 ] ) );
+			clone = live.toRange();
+
+			spy = vi.fn();
+			live.on( 'change', spy );
+
+			vi.spyOn( live, 'getTransformedByOperation' );
+		} );
+
+		afterEach( () => {
+			live.detach();
+		} );
+
+		function expectUntransformed() {
+			expect( live.getTransformedByOperation ).not.toHaveBeenCalled();
+			expect( live.isEqual( clone ) ).toBe( true );
+			expect( spy ).not.toHaveBeenCalled();
+		}
+
+		it( 'an attribute change inside the range', () => {
+			const range = new ModelRange( new ModelPosition( root, [ 0, 1, 5 ] ), new ModelPosition( root, [ 0, 1, 7 ] ) );
+
+			model.change( writer => {
+				writer.setAttribute( 'bold', true, range );
+			} );
+
+			expectUntransformed();
+		} );
+
+		it( 'a rename of an element the range starts in', () => {
+			model.change( writer => {
+				writer.rename( ul.getChild( 1 ), 'p' );
+			} );
+
+			expectUntransformed();
+		} );
+
+		it( 'a marker set on the range', () => {
+			model.change( writer => {
+				writer.addMarker( 'foo', { range: live.toRange(), usingOperation: true, affectsData: true } );
+			} );
+
+			expectUntransformed();
+		} );
+
+		it( 'a root attribute change', () => {
+			model.change( writer => {
+				writer.setAttribute( 'foo', 'bar', root );
+			} );
+
+			expectUntransformed();
+		} );
+
+		it( 'a no-op', () => {
+			model.change( writer => {
+				const operation = new NoOperation( doc.version );
+
+				writer.batch.addOperation( operation );
+				model.applyOperation( operation );
+			} );
+
+			expectUntransformed();
+		} );
+
+		it( 'but still transforms it by an operation that moves nodes', () => {
+			model.change( writer => {
+				writer.insertText( 'foo', new ModelPosition( root, [ 0, 1, 0 ] ) );
+			} );
+
+			expect( live.getTransformedByOperation ).toHaveBeenCalledOnce();
+			expect( live.start.path ).toEqual( [ 0, 1, 7 ] );
+			expect( spy ).toHaveBeenCalledOnce();
 		} );
 	} );
 } );

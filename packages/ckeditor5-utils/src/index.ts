@@ -168,6 +168,7 @@ export { FocusTracker, type ViewWithFocusTracker, isViewWithFocusTracker } from 
 export { KeystrokeHandler, type KeystrokeHandlerOptions } from './keystrokehandler.js';
 export { toArray, type ArrayOrItem, type ReadonlyArrayOrItem } from './toarray.js';
 export { toMap } from './tomap.js';
+export { addToGroup } from './addtogroup.js';
 export { mapsEqual } from './mapsequal.js';
 export { objectToMap } from './objecttomap.js';
 export {
