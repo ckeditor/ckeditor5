@@ -28,10 +28,14 @@ import {
 	createDropdown,
 	focusChildOnDropdownOpen,
 	MenuBarMenuView,
-	type DropdownView
+	type DropdownView,
+	type InputNumberView,
+	type LabeledFieldView,
+	type SwitchButtonView,
+	View
 } from '@ckeditor/ckeditor5-ui';
 
-import type { Locale } from '@ckeditor/ckeditor5-utils';
+import { uid, type Locale } from '@ckeditor/ckeditor5-utils';
 
 import { ListPropertiesView } from './ui/listpropertiesview.js';
 
@@ -41,9 +45,11 @@ import { type LegacyListStartCommand } from '../legacylistproperties/legacylists
 import { type ListStartCommand } from '../listproperties/liststartcommand.js';
 import { type LegacyListReversedCommand } from '../legacylistproperties/legacylistreversedcommand.js';
 import { type ListReversedCommand } from '../listproperties/listreversedcommand.js';
+import { type ListContinueCommand } from '../listproperties/listcontinuecommand.js';
 
 import { getNormalizedConfig, type NormalizedListPropertiesConfig } from './utils/config.js';
 import { type ListPropertiesStyleListType } from '../listconfig.js';
+import { type ListType } from '../list/listediting.js';
 
 /**
  * The list properties UI plugin. It introduces the extended `'bulletedList'` and `'numberedList'` toolbar
@@ -364,13 +370,19 @@ function createListPropertiesView( {
 	styleGridAriaLabel: string;
 } ) {
 	const locale = editor.locale;
+	const t = locale.t;
 	const enabledProperties = {
 		...normalizedConfig,
 
 		...( parentCommandName != 'numberedList' ? {
 			startIndex: false,
 			reversed: false
-		} : null )
+		} : null ),
+
+		// The legacy list properties do not support continuing the numbering.
+		continueNumbering: parentCommandName == 'numberedList' &&
+			normalizedConfig.continueNumbering &&
+			!!editor.commands.get( 'listContinue' )
 	};
 	const listType = parentCommandName.replace( 'List', '' ) as ListPropertiesStyleListType;
 
@@ -415,10 +427,26 @@ function createListPropertiesView( {
 		} );
 	}
 
+	if ( enabledProperties.continueNumbering ) {
+		bindContinueNumberingSwitchButton( {
+			editor,
+			view: listPropertiesView,
+			listType: 'numbered',
+			texts: {
+				noPreviousList: t( 'There is no previous list of the same type at this level' ),
+				oppositeOrder: t( 'The previous list is numbered in the opposite order' ),
+				startIndexInfo: t( 'Changing the start index starts a new list' )
+			}
+		} );
+	}
+
 	if ( enabledProperties.startIndex ) {
 		const listStartCommand: LegacyListStartCommand | ListStartCommand = editor.commands.get( 'listStart' )!;
 
+		// The field displays the calculated start index of a continued list. Setting the start index makes the list
+		// start a new numbering sequence (see `ListStartCommand`).
 		listPropertiesView.startIndexFieldView!.bind( 'isEnabled' ).to( listStartCommand );
+
 		listPropertiesView.startIndexFieldView!.fieldView.bind( 'value' ).to( listStartCommand as any );
 		listPropertiesView.on( 'listStart', ( evt, data ) => editor.execute( 'listStart', data ) );
 	}
@@ -497,9 +525,10 @@ function getMenuBarStylesMenuCreator(
 			enabledProperties: {
 				...normalizedConfig,
 
-				// Disable list start index and reversed in the menu bar.
+				// Disable list start index, reversed and continue numbering in the menu bar.
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			},
 			styleButtonViews
 		} );
@@ -549,4 +578,114 @@ interface StyleDefinition {
 	 * The tooltip text of the button (shorter than verbose label).
 	 */
 	tooltip: string;
+}
+
+/**
+ * Binds the "Continue previous list" switch button of the given list properties view to the `listContinue` command,
+ * and executes the command when the view fires the `listContinue` event (the switch is clicked).
+ *
+ * In a block outside lists, the switch continues the previous list of the given type only, so the numbered list
+ * properties do not create a list of another type (for example, a multi-level list).
+ *
+ * The tooltip of the disabled switch explains why the list cannot continue the numbering. The switch also gets it as its
+ * accessible description, so screen readers announce it too. While the list continues the numbering, the start index field
+ * explains that changing it starts a new list.
+ *
+ * @internal
+ * @param options.editor The editor instance.
+ * @param options.view The list properties view with the switch button and the start index field.
+ * @param options.listType The type of the list that the switch continues in a block outside lists.
+ * @param options.texts The translated texts of the UI.
+ * @param options.texts.noPreviousList The tooltip that explains that there is no list to continue.
+ * @param options.texts.oppositeOrder The tooltip that explains that the previous list is numbered in the opposite order.
+ * @param options.texts.startIndexInfo The information below the start index field of a continued list.
+ */
+export function bindContinueNumberingSwitchButton( { editor, view, listType, texts }: {
+	editor: Editor;
+	view: View & {
+		continueNumberingSwitchButtonView: SwitchButtonView | null;
+		startIndexFieldView: LabeledFieldView<InputNumberView> | null;
+	};
+	listType: ListType;
+	texts: { noPreviousList: string; oppositeOrder: string; startIndexInfo: string };
+} ): void {
+	const listContinueCommand: ListContinueCommand = editor.commands.get( 'listContinue' )!;
+	const switchButtonView = view.continueNumberingSwitchButtonView!;
+	const { startIndexFieldView } = view;
+
+	// In a numbered list, the switch is disabled only if there is no list to continue. In a block outside lists, it is
+	// disabled if there is no list of the given type before it. In other blocks (the value and the list types are `null`),
+	// there can be other reasons, so the tooltip is not shown there.
+	const isSwitchEnabled = ( isEnabled: boolean, value: boolean | null, listTypes: Array<ListType> | null ) => {
+		return isEnabled && ( value !== null || !!listTypes && listTypes.includes( listType ) );
+	};
+
+	switchButtonView.bind( 'isOn' ).to( listContinueCommand, 'value', value => !!value );
+
+	addTooltipDescription( switchButtonView );
+
+	switchButtonView.bind( 'isEnabled' ).to(
+		listContinueCommand, 'isEnabled',
+		listContinueCommand, 'value',
+		listContinueCommand, 'continuableListTypes',
+		isSwitchEnabled
+	);
+
+	switchButtonView.bind( 'tooltip' ).to(
+		listContinueCommand, 'isEnabled',
+		listContinueCommand, 'value',
+		listContinueCommand, 'continuableListTypes',
+		listContinueCommand, 'isPreviousListInOppositeOrder',
+		( isEnabled, value, listTypes, isPreviousListInOppositeOrder ) => {
+			const canBeNumberedList = value !== null || listTypes !== null;
+
+			if ( isSwitchEnabled( isEnabled, value, listTypes ) || !canBeNumberedList ) {
+				return false;
+			}
+
+			return isPreviousListInOppositeOrder ? texts.oppositeOrder : texts.noPreviousList;
+		}
+	);
+
+	// Setting the start index of a continued list makes it start a new numbering sequence (see `ListStartCommand`).
+	startIndexFieldView?.bind( 'infoText' ).to(
+		listContinueCommand, 'isSelectedListContinued',
+		isSelectedListContinued => isSelectedListContinued ? texts.startIndexInfo : null
+	);
+
+	view.on( 'listContinue', () => {
+		editor.execute( 'listContinue', { continued: !listContinueCommand.value, listType } );
+	} );
+}
+
+/**
+ * Makes the tooltip of the given button its accessible description (the `aria-describedby` attribute). The tooltip of a disabled
+ * button shows on keyboard focus, but screen readers do not announce it. The description is a hidden child of the button,
+ * so it is not a part of the label.
+ */
+function addTooltipDescription( buttonView: SwitchButtonView ): void {
+	const descriptionView = new View( buttonView.locale );
+	const descriptionId = `ck-editor__aria-description_${ uid() }`;
+	const bind = buttonView.bindTemplate;
+
+	descriptionView.setTemplate( {
+		tag: 'span',
+		attributes: {
+			id: descriptionId,
+			class: [ 'ck', 'ck-hidden' ]
+		},
+		children: [ { text: bind.to( 'tooltip', tooltip => typeof tooltip == 'string' ? tooltip : '' ) } ]
+	} );
+
+	const setDescription = () => buttonView.element!.setAttribute( 'aria-describedby', descriptionId );
+
+	buttonView.children.add( descriptionView );
+
+	// The view of the list properties can be rendered already (the dropdown panel creates it on the first opening),
+	// so the attribute is set on the element instead of the template.
+	if ( buttonView.isRendered ) {
+		setDescription();
+	} else {
+		buttonView.on( 'render', setDescription, { priority: 'low' } );
+	}
 }

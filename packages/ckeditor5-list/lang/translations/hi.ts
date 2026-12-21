@@ -68,6 +68,14 @@ const translations: Translations = {
 			'Start index must be greater than 0.': 'स्टार्ट इंडेक्स 0 से अधिक होना चाहिए.',
 			// The label of the switch button that reverses the order of the numbered list.
 			'Reversed order': 'रिवर्स किया गया क्रम',
+			// The label of the switch button that makes the numbered list continue the numbering of the previous numbered list (for example, a list separated from it by a table) instead of starting a new numbering sequence.
+			'Continue previous list': 'पिछली लिस्ट जारी रखें',
+			// The tooltip of the disabled "Continue previous list" switch button. It explains that the numbered list cannot continue the numbering, because there is no previous list of the same type (for example, numbered or multi-level) at the same indentation level before it.
+			'There is no previous list of the same type at this level': 'इस लेवल पर उसी प्रकार की कोई पिछली लिस्ट नहीं है',
+			// The tooltip of the disabled "Continue previous list" switch button. It explains that the numbered list cannot continue the numbering of the previous list, because one of the lists is in the reversed (descending) order and the other one is not.
+			'The previous list is numbered in the opposite order': 'पिछली लिस्ट विपरीत क्रम में क्रमांकित है',
+			// The information shown below the "Start at" field of a numbered list that continues the numbering of the previous list. It explains that typing a new start index stops continuing the previous list and starts a new numbering sequence.
+			'Changing the start index starts a new list': 'स्टार्ट इंडेक्स बदलने से नई लिस्ट शुरू होती है',
 			// Accessibility help dialog header text displayed before the list of keystrokes that can be used in a list.
 			'Keystrokes that can be used in a list': 'वे कीस्ट्रोक्स जिनका इस्तेमाल किसी लिस्ट में किया जा सकता है',
 			// Keystroke description for assistive technologies: keystroke for increasing list item indentation.

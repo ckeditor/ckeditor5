@@ -48,10 +48,17 @@
 	}
 
 	& .ck.ck-numbered-list-properties__reversed-order {
+		margin-bottom: calc(-1 * var(--ck-spacing-tiny, var(--ck-spacing-xs)));
+	}
+
+	/* The switches are aligned with the start index field, and each of them takes a whole line. */
+	& .ck.ck-numbered-list-properties__reversed-order,
+	& .ck.ck-numbered-list-properties__continue-previous-list {
+		display: flex;
+		width: 100%;
 		background: transparent;
 		padding-left: 0;
 		padding-right: 0;
-		margin-bottom: calc(-1 * var(--ck-spacing-tiny, var(--ck-spacing-xs)));
 
 		&:active {
 			box-shadow: none;

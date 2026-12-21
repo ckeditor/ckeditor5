@@ -74,7 +74,9 @@ ClassicEditor
 			properties: {
 				styles: true,
 				startIndex: true,
-				reversed: true
+				reversed: true,
+				// Requires `startIndex`.
+				continueNumbering: true
 			}
 		}
 	} )
@@ -181,6 +183,12 @@ The {@link module:list/listproperties~ListProperties} plugin registers:
 
 	```js
 	editor.execute( 'listReversed', { reversed: true } );
+	```
+
+* The {@link module:list/listproperties/listcontinuecommand~ListContinueCommand `listContinue`} command. It is a Boolean and defaults to `false` (meaning the list starts a new numbering sequence). If enabled, the list continues the numbering of the previous list.
+
+	```js
+	editor.execute( 'listContinue', { continued: true } );
 	```
 
 * The `numberedList` UI split button. It overrides the UI button registered by the `List` plugin.

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>List continue numbering</title>
+		<script type="module" src="./list-continue-numbering.ts"></script>
+	</head>
+	<body>
+		<ck-manual-header>
+			<h1>Continue previous list</h1>
+			<p>
+				The editor has <code>list.properties.continueNumbering</code> enabled. The "Continue previous list" switch
+				in the numbered list properties (under "List properties") links the list with the previous numbered list
+				at the same indentation level, even if other content separates them.
+			</p>
+			<ol>
+				<li>Add or remove items in the first list. The lists that continue it should renumber automatically.</li>
+				<li>Turn "Continue previous list" off in the second list. It should start from 1, and the third list should follow it.</li>
+				<li>While the numbering is continued, the "Start at" field shows the calculated value. Typing a value in it should turn
+					off "Continue previous list" and start the list from that value.</li>
+				<li>In the first list, the switch should be disabled, with the "There is no previous list of the same type at this level" tooltip.
+					In a bulleted list, the disabled switch should have no tooltip.</li>
+				<li>Setting "Start at" of a list that the following lists continue should renumber them.</li>
+				<li>Put the cursor in a paragraph below a list (for example, "A paragraph that separates the lists") and turn on
+					"Continue previous list". The paragraph should become an item of a list that continues the list above it.</li>
+				<li>The switch should be disabled in the first list (there is no list to continue)
+					and in a reversed list after a list in the ascending order.</li>
+				<li>The reversed lists count down: 5, 4, 3 and then 2, 1, 0.</li>
+				<li>In "Other blocks between the lists", the lists continue the numbering from 1 to 8 across a block quote,
+					a code block, a horizontal line, an image, a media embed, a page break, and an HTML embed. The list in the block quote
+					has its own numbering. Insert other blocks between the lists with the toolbar: the numbering should stay continued.</li>
+				<li>The nested list under "Second item" continues the nested list above it (in the same list item).</li>
+				<li>In a nested item of a continued list that has no nested list to continue, the switch should show and change
+					the state of the whole list.</li>
+				<li>Select several lists, including a reversed list after a list in the ascending order, and turn on
+					"Continue previous list". The reversed list should keep its own numbering.</li>
+				<li>Put the cursor in a paragraph right below a table that follows a numbered list and click the numbered list button.
+					The new list should continue the list above the table, with the same style. One undo should turn it back into
+					a paragraph. After a paragraph or a heading below the table, a new list should start from 1.</li>
+				<li>In a paragraph right below a table that follows a numbered list, type the next number of that list followed by
+					<code>. </code> (for example, <code>3. </code>). The new list should continue the list above the table. Typing another
+					number (for example, <code>1. </code>) should start a new list.</li>
+				<li>In a nested list of a continued list, open the list properties. The note below "Start at" should not be shown,
+					because changing the start index changes only the nested list.</li>
+				<li>In a reversed list after a list in the ascending order, the disabled switch should have the
+					"The previous list is numbered in the opposite order" tooltip.</li>
+				<li>While a list continues the numbering, the "Start at" field should show "Changing the start index starts a new list"
+					below it.</li>
+				<li>Undo and redo the changes. The numbering should stay in sync.</li>
+				<li>The editor data below should contain <code>data-list-continue</code> and the calculated <code>start</code>
+					attributes of the continued lists. Switch to source editing and back: the links should be preserved.</li>
+			</ol>
+		</ck-manual-header>
+
+		<div id="editor">
+			<h2>Ascending lists</h2>
+			<ol>
+				<li>First item.</li>
+				<li>
+					<p>Second item.</p>
+					<ol>
+						<li>A nested list.</li>
+					</ol>
+					<p>A paragraph in the second item.</p>
+					<ol start="2" data-list-continue="true">
+						<li>A nested list that continues the nested list above.</li>
+					</ol>
+				</li>
+				<li>Third item.</li>
+			</ol>
+			<p>A paragraph that separates the lists.</p>
+			<ol start="4" data-list-continue="true">
+				<li>Fourth item (continues the first list).</li>
+				<li>Fifth item.</li>
+			</ol>
+			<figure class="table">
+				<table>
+					<tbody>
+						<tr>
+							<td>A table that separates the lists.</td>
+						</tr>
+					</tbody>
+				</table>
+			</figure>
+			<ul>
+				<li>A bulleted list is skipped.</li>
+			</ul>
+			<ol start="6" data-list-continue="true">
+				<li>Sixth item (continues the second list).</li>
+			</ol>
+
+			<h2>Reversed lists</h2>
+			<ol reversed start="5">
+				<li>Five.</li>
+				<li>Four.</li>
+				<li>Three.</li>
+			</ol>
+			<p>A paragraph that separates the lists.</p>
+			<ol reversed start="2" data-list-continue="true">
+				<li>Two.</li>
+				<li>One.</li>
+				<li>Zero.</li>
+			</ol>
+
+			<h2>Other blocks between the lists</h2>
+			<ol>
+				<li>One.</li>
+			</ol>
+			<blockquote>
+				<p>A block quote.</p>
+				<ol>
+					<li>A list in a block quote has its own numbering.</li>
+				</ol>
+			</blockquote>
+			<ol start="2" data-list-continue="true">
+				<li>Two (after a block quote).</li>
+			</ol>
+			<pre><code class="language-plaintext">A code block.</code></pre>
+			<ol start="3" data-list-continue="true">
+				<li>Three (after a code block).</li>
+			</ol>
+			<hr>
+			<ol start="4" data-list-continue="true">
+				<li>Four (after a horizontal line).</li>
+			</ol>
+			<figure class="image">
+				<img src="/images/250x200.png" alt="An image that separates the lists.">
+			</figure>
+			<ol start="5" data-list-continue="true">
+				<li>Five (after an image).</li>
+			</ol>
+			<figure class="media">
+				<oembed url="https://www.youtube.com/watch?v=H08tGjXNHO4"></oembed>
+			</figure>
+			<ol start="6" data-list-continue="true">
+				<li>Six (after a media embed).</li>
+			</ol>
+			<div class="page-break" style="page-break-after:always;"><span style="display:none;">&nbsp;</span></div>
+			<ol start="7" data-list-continue="true">
+				<li>Seven (after a page break).</li>
+			</ol>
+			<div class="raw-html-embed"><p>An HTML embed.</p></div>
+			<ol start="8" data-list-continue="true">
+				<li>Eight (after an HTML embed).</li>
+			</ol>
+		</div>
+
+		<h2>Editor data</h2>
+		<style>
+			#editor-data {
+				white-space: pre-wrap;
+				overflow-wrap: anywhere;
+			}
+		</style>
+		<pre id="editor-data"></pre>
+	</body>
+</html>

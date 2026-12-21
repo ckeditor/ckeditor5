@@ -20,7 +20,8 @@ import {
 	IconListStyleUpperRoman
 } from '@ckeditor/ckeditor5-icons';
 import { LegacyListProperties } from '../../src/legacylistproperties.js';
-import { ListPropertiesUI } from '../../src/listproperties/listpropertiesui.js';
+import { ListPropertiesUI, bindContinueNumberingSwitchButton } from '../../src/listproperties/listpropertiesui.js';
+import { ListProperties } from '../../src/listproperties.js';
 
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { BlockQuote } from '@ckeditor/ckeditor5-block-quote';
@@ -1160,6 +1161,277 @@ describe( 'ListPropertiesUI', () => {
 
 						expect( spy ).toHaveBeenCalledOnce();
 						expect( spy ).toHaveBeenCalledWith( 'listReversed', { reversed: true } );
+					} );
+				} );
+
+				describe( 'continue previous list switch button', () => {
+					let editorElement, editor, numberedListDropdown, listPropertiesView,
+						listStartCommand, listContinueCommand, continueNumberingSwitchButtonView, startIndexFieldView;
+
+					beforeEach( async () => {
+						editorElement = document.createElement( 'div' );
+						document.body.appendChild( editorElement );
+
+						editor = await ClassicTestEditor.create( editorElement, {
+							plugins: [ Paragraph, ListProperties ],
+							list: {
+								properties: { styles: true, startIndex: true, reversed: true, continueNumbering: true }
+							}
+						} );
+
+						numberedListDropdown = editor.ui.componentFactory.create( 'numberedList' );
+						numberedListDropdown.render();
+						document.body.appendChild( numberedListDropdown.element );
+
+						// Trigger lazy init.
+						numberedListDropdown.isOpen = true;
+						numberedListDropdown.isOpen = false;
+
+						listPropertiesView = numberedListDropdown.panelView.children.first;
+						listStartCommand = editor.commands.get( 'listStart' );
+						listContinueCommand = editor.commands.get( 'listContinue' );
+						continueNumberingSwitchButtonView = listPropertiesView.continueNumberingSwitchButtonView;
+						startIndexFieldView = listPropertiesView.startIndexFieldView;
+					} );
+
+					afterEach( async () => {
+						numberedListDropdown.element.remove();
+						editorElement.remove();
+
+						await editor.destroy();
+					} );
+
+					it( 'should be rendered between the start index field and the reversed order switch', () => {
+						const fieldViews = listPropertiesView.additionalPropertiesCollapsibleView.children;
+
+						expect( continueNumberingSwitchButtonView ).toBeInstanceOf( SwitchButtonView );
+						expect( continueNumberingSwitchButtonView.label ).toBe( 'Continue previous list' );
+						expect( fieldViews.getIndex( startIndexFieldView ) ).toBe( 0 );
+						expect( fieldViews.getIndex( continueNumberingSwitchButtonView ) ).toBe( 1 );
+						expect( fieldViews.getIndex( listPropertiesView.reversedSwitchButtonView ) ).toBe( 2 );
+					} );
+
+					it( 'should bind #isEnabled to the list continue command in a numbered list', () => {
+						listContinueCommand.value = false;
+						listContinueCommand.isEnabled = true;
+						expect( continueNumberingSwitchButtonView.isEnabled ).toBe( true );
+
+						listContinueCommand.isEnabled = false;
+						expect( continueNumberingSwitchButtonView.isEnabled ).toBe( false );
+					} );
+
+					it( 'should enable the switch in a block outside lists only if there is a previous list of its type', () => {
+						listContinueCommand.value = null;
+						listContinueCommand.isEnabled = true;
+						listContinueCommand.continuableListTypes = [ 'numbered' ];
+						expect( continueNumberingSwitchButtonView.isEnabled ).toBe( true );
+						expect( continueNumberingSwitchButtonView.tooltip ).toBe( false );
+
+						listContinueCommand.continuableListTypes = [ 'customNumbered' ];
+						expect( continueNumberingSwitchButtonView.isEnabled ).toBe( false );
+						expect( continueNumberingSwitchButtonView.tooltip )
+							.toBe( 'There is no previous list of the same type at this level' );
+					} );
+
+					it( 'should bind #isOn to the list continue command', () => {
+						listContinueCommand.value = true;
+						expect( continueNumberingSwitchButtonView.isOn ).toBe( true );
+
+						listContinueCommand.value = null;
+						expect( continueNumberingSwitchButtonView.isOn ).toBe( false );
+					} );
+
+					it( 'should keep the start index field enabled when the list continues the numbering', () => {
+						listStartCommand.isEnabled = true;
+						listContinueCommand.value = true;
+						expect( startIndexFieldView.isEnabled ).toBe( true );
+
+						listStartCommand.isEnabled = false;
+						expect( startIndexFieldView.isEnabled ).toBe( false );
+					} );
+
+					it( 'should explain why the switch is disabled in its tooltip', () => {
+						listContinueCommand.value = false;
+						listContinueCommand.isEnabled = false;
+						expect( continueNumberingSwitchButtonView.tooltip )
+							.toBe( 'There is no previous list of the same type at this level' );
+
+						listContinueCommand.isEnabled = true;
+						expect( continueNumberingSwitchButtonView.tooltip ).toBe( false );
+					} );
+
+					it( 'should use the tooltip as the accessible description of the switch', () => {
+						const { element } = continueNumberingSwitchButtonView;
+						const descriptionElement = element.querySelector( `#${ element.getAttribute( 'aria-describedby' ) }` );
+						const labelElement = element.querySelector( `#${ element.getAttribute( 'aria-labelledby' ) }` );
+
+						listContinueCommand.value = false;
+						listContinueCommand.isEnabled = false;
+						expect( descriptionElement.textContent ).toBe( 'There is no previous list of the same type at this level' );
+						expect( descriptionElement.classList.contains( 'ck-hidden' ) ).toBe( true );
+						expect( labelElement.textContent ).toBe( 'Continue previous list' );
+
+						listContinueCommand.isEnabled = true;
+						expect( descriptionElement.textContent ).toBe( '' );
+					} );
+
+					it( 'should set the accessible description of a switch rendered after it is bound', () => {
+						const view = new View( editor.locale );
+						const switchButtonView = new SwitchButtonView( editor.locale );
+
+						view.continueNumberingSwitchButtonView = switchButtonView;
+						view.startIndexFieldView = null;
+
+						bindContinueNumberingSwitchButton( {
+							editor,
+							view,
+							listType: 'numbered',
+							texts: { noPreviousList: 'No list', oppositeOrder: 'Opposite', startIndexInfo: 'Info' }
+						} );
+
+						switchButtonView.render();
+
+						const descriptionId = switchButtonView.element.getAttribute( 'aria-describedby' );
+
+						expect( switchButtonView.element.querySelector( `#${ descriptionId }` ) ).not.toBe( null );
+
+						switchButtonView.destroy();
+					} );
+
+					it( 'should explain in the tooltip that the previous list is numbered in the opposite order', () => {
+						listContinueCommand.value = false;
+						listContinueCommand.isEnabled = false;
+						listContinueCommand.isPreviousListInOppositeOrder = true;
+						expect( continueNumberingSwitchButtonView.tooltip ).toBe( 'The previous list is numbered in the opposite order' );
+
+						listContinueCommand.isPreviousListInOppositeOrder = false;
+						expect( continueNumberingSwitchButtonView.tooltip )
+							.toBe( 'There is no previous list of the same type at this level' );
+					} );
+
+					it( 'should explain below the start index field of a continued list that changing it starts a new list', () => {
+						listContinueCommand.isSelectedListContinued = true;
+						expect( startIndexFieldView.infoText ).toBe( 'Changing the start index starts a new list' );
+
+						listContinueCommand.isSelectedListContinued = false;
+						expect( startIndexFieldView.infoText ).toBe( null );
+					} );
+
+					it( 'should not explain the start index field in a nested list of a continued list', () => {
+						_setModelData( editor.model,
+							'<paragraph listIndent="0" listItemId="a" listType="numbered">A1</paragraph>' +
+							'<paragraph>Bar</paragraph>' +
+							'<paragraph listContinue="true" listIndent="0" listItemId="b" listType="numbered">B1</paragraph>' +
+							'<paragraph listIndent="1" listItemId="c" listType="numbered">B1.1[]</paragraph>'
+						);
+
+						expect( startIndexFieldView.infoText ).toBe( null );
+
+						editor.model.change( writer => writer.setSelection( editor.model.document.getRoot().getChild( 2 ), 0 ) );
+
+						expect( startIndexFieldView.infoText ).toBe( 'Changing the start index starts a new list' );
+					} );
+
+					it( 'should not show the tooltip when the switch is disabled in a block that cannot be a numbered list', () => {
+						listContinueCommand.value = null;
+						listContinueCommand.continuableListTypes = null;
+						listContinueCommand.isEnabled = false;
+
+						expect( continueNumberingSwitchButtonView.tooltip ).toBe( false );
+					} );
+
+					it( 'should stop continuing the previous list when the start index is set in the field', () => {
+						_setModelData( editor.model,
+							'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+							'<paragraph>Foo</paragraph>' +
+							'<paragraph listContinue="true" listIndent="0" listItemId="b" listType="numbered">B[]</paragraph>'
+						);
+
+						startIndexFieldView.fieldView.value = '10';
+						startIndexFieldView.fieldView.fire( 'input' );
+
+						const block = editor.model.document.getRoot().getChild( 2 );
+
+						expect( block.getAttribute( 'listStart' ) ).toBe( 10 );
+						expect( block.getAttribute( 'listContinue' ) ).toBe( false );
+					} );
+
+					it( 'should toggle the list continue command when the list property view fires #listContinue', () => {
+						const spy = vi.spyOn( editor, 'execute' );
+
+						_setModelData( editor.model,
+							'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+							'<paragraph>Foo</paragraph>' +
+							'<paragraph listIndent="0" listItemId="b" listType="numbered">B[]</paragraph>'
+						);
+
+						listPropertiesView.fire( 'listContinue' );
+
+						expect( spy ).toHaveBeenLastCalledWith( 'listContinue', { continued: true, listType: 'numbered' } );
+						expect( listContinueCommand.value ).toBe( true );
+
+						listPropertiesView.fire( 'listContinue' );
+
+						expect( spy ).toHaveBeenLastCalledWith( 'listContinue', { continued: false, listType: 'numbered' } );
+						expect( listContinueCommand.value ).toBe( false );
+					} );
+
+					it( 'should delegate the switch button #execute to the list properties view as #listContinue', () => {
+						const spy = vi.fn();
+
+						listPropertiesView.on( 'listContinue', spy );
+						continueNumberingSwitchButtonView.fire( 'execute' );
+
+						expect( spy ).toHaveBeenCalledOnce();
+					} );
+
+					it( 'should not be rendered for legacy list properties', () => {
+						return withEditor( {
+							styles: true,
+							startIndex: true,
+							continueNumbering: true
+						}, editor => {
+							const numberedListDropdown = editor.ui.componentFactory.create( 'numberedList' );
+
+							numberedListDropdown.render();
+							document.body.appendChild( numberedListDropdown.element );
+
+							// Trigger lazy init.
+							numberedListDropdown.isOpen = true;
+							numberedListDropdown.isOpen = false;
+
+							const listPropertiesView = numberedListDropdown.panelView.children.first;
+
+							expect( listPropertiesView.continueNumberingSwitchButtonView ).toBeNull();
+							expect( listPropertiesView.startIndexFieldView ).toBeInstanceOf( LabeledFieldView );
+
+							numberedListDropdown.element.remove();
+						} );
+					} );
+
+					it( 'should not be rendered in the bulleted list dropdown', () => {
+						const bulletedListDropdown = editor.ui.componentFactory.create( 'bulletedList' );
+
+						bulletedListDropdown.render();
+						document.body.appendChild( bulletedListDropdown.element );
+
+						// Trigger lazy init.
+						bulletedListDropdown.isOpen = true;
+						bulletedListDropdown.isOpen = false;
+
+						expect( bulletedListDropdown.panelView.children.first.continueNumberingSwitchButtonView ).toBeNull();
+
+						bulletedListDropdown.element.remove();
+					} );
+
+					it( 'should not be rendered in the menu bar', () => {
+						const menuView = editor.ui.componentFactory.create( 'menuBar:numberedList' );
+
+						menuView.render();
+
+						expect( menuView.panelView.children.first.continueNumberingSwitchButtonView ).toBeNull();
+
+						menuView.destroy();
 					} );
 				} );
 			} );

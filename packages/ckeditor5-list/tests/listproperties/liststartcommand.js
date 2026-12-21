@@ -182,6 +182,144 @@ describe( 'ListStartCommand', () => {
 	} );
 
 	describe( 'execute()', () => {
+		it( 'should break the link with the previous list (start a new numbering sequence)', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph listContinue="true" listIndent="0" listItemId="a" listStart="3" listType="numbered">A[]</paragraph>' +
+				'<paragraph listContinue="true" listIndent="0" listItemId="b" listStart="3" listType="numbered">B</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
+				'<paragraph listContinue="false" listIndent="0" listItemId="a" listStart="5" listType="numbered">A</paragraph>' +
+				'<paragraph listContinue="false" listIndent="0" listItemId="b" listStart="5" listType="numbered">B</paragraph>'
+			);
+		} );
+
+		it( 'should also break the link of the nested list in the hidden first item of the list', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="true" listIndent="1" listItemId="b" listStart="2" listType="numbered">B.2</paragraph>' +
+				'<paragraph listIndent="0" listItemId="c" listStart="1" listType="numbered">C[]</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
+				'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="false" listIndent="1" listItemId="b" listStart="1" listType="numbered">B.2</paragraph>' +
+				'<paragraph listIndent="0" listItemId="c" listStart="5" listType="numbered">C</paragraph>'
+			);
+		} );
+
+		it( 'should also break the links of the nested lists in the hidden first items at each skipped level', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="true" listIndent="2" listItemId="b" listStart="1" listType="numbered">A.1.1</paragraph>' +
+				'<paragraph listContinue="true" listIndent="1" listItemId="c" listStart="2" listType="numbered">A.2</paragraph>' +
+				'<paragraph listIndent="0" listItemId="d" listStart="1" listType="numbered">B[]</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			const root = model.document.getRoot();
+
+			expect( root.getChild( 2 ).getAttribute( 'listContinue' ) ).toBe( false );
+			expect( root.getChild( 3 ).getAttribute( 'listContinue' ) ).toBe( false );
+			expect( root.getChild( 4 ).getAttribute( 'listStart' ) ).toBe( 5 );
+		} );
+
+		it( 'should restart a nested list in the hidden first item that continues the numbering only because of a deeper list', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="true" listIndent="2" listItemId="b" listStart="1" listType="numbered">A.1.1</paragraph>' +
+				'<paragraph listIndent="1" listItemId="c" listStart="3" listType="numbered">A.2</paragraph>' +
+				'<paragraph listIndent="0" listItemId="d" listStart="1" listType="numbered">B[]</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			const root = model.document.getRoot();
+
+			// Only the link of "A.1.1" makes the lists of "A.2" and "B" continue the numbering, so the calculated start index
+			// of "A.2" is reset too.
+			expect( root.getChild( 2 ).getAttribute( 'listContinue' ) ).toBe( false );
+			expect( root.getChild( 3 ).hasAttribute( 'listContinue' ) ).toBe( false );
+			expect( root.getChild( 3 ).getAttribute( 'listStart' ) ).toBe( 1 );
+			expect( root.getChild( 4 ).getAttribute( 'listStart' ) ).toBe( 5 );
+		} );
+
+		it( 'should restart the numbering of a list continued by a deeper nested list whose link the start index breaks', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph listIndent="0" listItemId="a" listType="numbered">A</paragraph>' +
+				'<paragraph listIndent="1" listItemId="b" listType="numbered">A.1</paragraph>' +
+				'<paragraph listIndent="2" listItemId="c" listType="numbered">A.1.1</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="true" listIndent="2" listItemId="d" listStart="2" listType="numbered">A.1.2</paragraph>' +
+				'<paragraph listIndent="1" listItemId="e" listStart="1" listType="numbered">A.2[]</paragraph>' +
+				'<paragraph listIndent="0" listItemId="f" listStart="2" listType="numbered">B</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			const root = model.document.getRoot();
+
+			// The list of "B" continued the numbering only because of "A.1.2".
+			expect( root.getChild( 4 ).getAttribute( 'listContinue' ) ).toBe( false );
+			expect( root.getChild( 5 ).getAttribute( 'listStart' ) ).toBe( 5 );
+			expect( root.getChild( 6 ).getAttribute( 'listStart' ) ).toBe( 1 );
+		} );
+
+		it( 'should restart the numbering of a list continued by the nested list in its hidden first item', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph listIndent="0" listItemId="a" listStart="1" listType="numbered">A</paragraph>' +
+				'<paragraph listIndent="0" listItemId="b" listStart="1" listType="numbered">B</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="true" listIndent="1" listItemId="c" listStart="1" listType="numbered">B.1[]</paragraph>' +
+				'<paragraph listIndent="0" listItemId="d" listStart="2" listType="numbered">C</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			expect( _getModelData( model, { withoutSelection: true } ) ).toEqualMarkup(
+				'<paragraph listIndent="0" listItemId="a" listStart="1" listType="numbered">A</paragraph>' +
+				'<paragraph listIndent="0" listItemId="b" listStart="1" listType="numbered">B</paragraph>' +
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="false" listIndent="1" listItemId="c" listStart="5" listType="numbered">B.1</paragraph>' +
+				'<paragraph listIndent="0" listItemId="d" listStart="1" listType="numbered">C</paragraph>'
+			);
+		} );
+
+		it( 'should keep the start index of a list with the nested list in its hidden first item if that nested list is not linked', () => {
+			model.schema.extend( '$block', { allowAttributes: [ 'listContinue' ] } );
+
+			_setModelData( model,
+				'<paragraph>Foo</paragraph>' +
+				'<paragraph listContinue="false" listIndent="1" listItemId="a" listStart="1" listType="numbered">A.1[]</paragraph>' +
+				'<paragraph listIndent="0" listItemId="b" listStart="7" listType="numbered">B</paragraph>'
+			);
+
+			listStartCommand.execute( { startIndex: 5 } );
+
+			expect( model.document.getRoot().getChild( 2 ).getAttribute( 'listStart' ) ).toBe( 7 );
+		} );
+
 		it( 'should set the `listStart` attribute for collapsed selection', () => {
 			_setModelData( model, modelList( [ '# 1.[] {start:1}' ] ) );
 

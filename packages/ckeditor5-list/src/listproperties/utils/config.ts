@@ -22,7 +22,8 @@ import type { ListPropertiesConfig, ListPropertiesStyleListType } from '../../li
  * 		useAttribute: false
  * 	},
  * 	startIndex: true,
- * 	reversed: true
+ * 	reversed: true,
+ * 	continueNumbering: false
  * }
  * ```
  *
@@ -31,12 +32,13 @@ import type { ListPropertiesConfig, ListPropertiesStyleListType } from '../../li
  * @returns An object with normalized list properties options.
  */
 export function getNormalizedConfig( config: ListPropertiesConfig ): NormalizedListPropertiesConfig {
-	const { startIndex, reversed, styles } = config;
+	const { startIndex, reversed, continueNumbering, styles } = config;
 
 	return {
 		styles: getNormalizedStylesConfig( styles ),
 		startIndex: startIndex || false,
-		reversed: reversed || false
+		reversed: reversed || false,
+		continueNumbering: !!( startIndex && continueNumbering )
 	};
 }
 
@@ -109,4 +111,5 @@ export type NormalizedListPropertiesConfig = {
 	};
 	startIndex: boolean;
 	reversed: boolean;
+	continueNumbering: boolean;
 };

@@ -9,7 +9,7 @@ badges: [ premium ]
 
 # List properties
 
-Besides the basic functionality of creating ordered and unordered lists, CKEditor&nbsp;5 offers formatting tools that let you control the lists. You can enable features such as customizing list markers with additional styles, setting the start index, or reversing the list order separately or all at once. Check out the individual demos below or see all list properties working together in the {@link examples/builds/full-featured-editor feature-rich editor example}.
+Besides the basic functionality of creating ordered and unordered lists, CKEditor&nbsp;5 offers formatting tools that let you control the lists. You can enable features such as customizing list markers with additional styles, setting the start index, reversing the list order, or continuing the numbering of the previous list separately or all at once. Check out the individual demos below or see all list properties working together in the {@link examples/builds/full-featured-editor feature-rich editor example}.
 
 {@snippet getting-started/unlock-feature}
 
@@ -67,6 +67,50 @@ When this feature is {@link module:list/listconfig~ListPropertiesConfig#reversed
 Click the second list and use the ordered list {@icon @ckeditor/ckeditor5-icons/theme/icons/numbered-list.svg Insert ordered list} dropdown switch to choose whether to reverse the numbering order.
 
 {@snippet features/lists-reversed}
+
+## Continuing the previous list
+
+A numbered list can continue the numbering of the previous list, even if other content, such as a paragraph, a table, or an image, separates both lists. The lists stay linked: when you add items to the first list or remove them from it, the numbering of the following list updates automatically.
+
+When this feature is {@link module:list/listconfig~ListPropertiesConfig#continueNumbering enabled}, an extra dropdown switch is available in the ordered list toolbar button. Turn on "Continue previous list" to continue the numbering, or turn it off to start a new numbering sequence. While a list continues the numbering, its start index is calculated automatically, and the "Start at" field shows the calculated value, with a note that changing it starts a new list. If you set the start index yourself, the list stops continuing the previous list and starts a new numbering sequence from that value. The link is not tied to one specific list: a continued list always continues the closest previous list of the same type at the same level. For example, if you remove the previous list or change it to a bulleted list, the continued list continues an earlier numbered list, if there is one. If there is no list to continue (for example, when there is no other numbered list before it, or when only one of the lists is reversed), the switch is disabled, and its tooltip explains why: there is no previous list of the same type at this level, or the previous list is numbered in the opposite order. The list then starts its own numbering. The link comes back when there is a list to continue again, for example, after you undo the change. You can also turn on the switch in a paragraph after a numbered list, for example, below a table. The paragraph then becomes the first item of a list that continues the previous list. In a nested list that cannot continue another list, the switch shows and changes the list it is nested in.
+
+A new list that you create right after a table, an image, or another object continues the previous list automatically, as if the list went on after them. Any object counts, including a horizontal line, a page break, or an HTML embed. It happens only if objects are the only content between both lists, and if you did not choose a different list style or order for the new list. The new list gets the style and the order of the list it continues, for example, it counts down after a reversed list. With {@link features/autoformat autoformatting}, type the next number of the previous list (for example, `3. ` after a list that ends with item 2) to continue it, or another number (for example, `1. `) to start a new list. Changing the type of an existing list (for example, from bulleted to numbered) does not link it. If you do not want to continue the numbering, turn off the switch or undo the change. After other content, like a paragraph or a heading, a new list starts a new numbering sequence, because it usually begins a new part of the document.
+
+```js
+ClassicEditor
+	.create( {
+		// ... Other configuration options ...
+		list: {
+			properties: {
+				startIndex: true,
+				continueNumbering: true
+			}
+		}
+	} )
+	.then( /* ... */ )
+	.catch( /* ... */ );
+```
+
+The feature requires the [list start index](#list-start-index). A list continues the closest previous list of the same type at the same indentation level:
+
+* Content between the lists, including lists of other types, is skipped.
+* A nested list continues only a list nested in the same parent list item.
+* With {@link features/lists-editing#skip-level-lists skip-level lists}, a list can start with a nested item after other content. Such a nested list continues the numbering as if the content before it was not there: it continues the last nested list in the last item of the previous list. If that item has no nested list, the continued list starts a new nested list in it. A list that starts with a nested item has a hidden item that holds the nested list. Like in browsers, this item takes a number. A list that has only such a hidden item can be continued too. Its hidden item counts as number 1. A start index of the nested list changes only the numbers of the nested list. If the nested list continues the numbering, the hidden item stands for the last item of the previous list, so the whole list continues the numbering too. When the nested list stops continuing the numbering, the whole list starts a new numbering sequence too.
+* The first item of a continued list cannot be indented with <kbd>Tab</kbd>, like the first item of any list, because a nested list needs an item to be nested in, and the items of the previous list are in another place in the document. With skip-level lists, the indented item starts a nested list that continues the last nested list of the previous list.
+* A reversed list continues the numbering of a reversed list, so the numbering keeps counting down.
+
+In the editor data, a continued list gets the `data-list-continue` attribute and the `start` attribute with the calculated value. This way, the numbering is correct also in applications that do not support linked lists:
+
+```html
+<ol>
+	<li>First item.</li>
+	<li>Second item.</li>
+</ol>
+<p>A paragraph between the lists.</p>
+<ol start="3" data-list-continue="true">
+	<li>Third item.</li>
+</ol>
+```
 
 <info-box info>
 	You can see all the list properties together in action in the {@link examples/builds/full-featured-editor Feature-rich editor} and {@link examples/builds/document-editor Document editor} examples.

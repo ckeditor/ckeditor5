@@ -122,6 +122,7 @@ export { ListPropertiesUtils } from './listproperties/listpropertiesutils.js';
 export { ListPropertiesUI } from './listproperties/listpropertiesui.js';
 export { ListReversedCommand } from './listproperties/listreversedcommand.js';
 export { ListStartCommand } from './listproperties/liststartcommand.js';
+export { ListContinueCommand } from './listproperties/listcontinuecommand.js';
 export { ListStyleCommand } from './listproperties/liststylecommand.js';
 
 // Internal exports for 'listproperties' submodule
@@ -131,11 +132,27 @@ export {
 	ListPropertiesView as _ListPropertiesView,
 	type ListPropertiesViewListStartEvent,
 	type ListPropertiesViewListReversedEvent,
+	type ListPropertiesViewListContinueEvent,
 	type StylesView as _ListPropertiesStylesView
 } from './listproperties/ui/listpropertiesview.js';
 
 export { getNormalizedConfig as _getNormalizedListConfig } from './listproperties/utils/config.js';
 export type { NormalizedListPropertiesConfig as _NormalizedListPropertiesConfig } from './listproperties/utils/config.js';
+export {
+	parseListStart as _parseListStart,
+	mayAffectListNumbering as _mayAffectListNumbering,
+	getListHead as _getListHead
+} from './listproperties/utils/continuation.js';
+export {
+	getPreviousListBlock as _getPreviousListBlock,
+	getPreviousLowerLevelListBlock as _getPreviousLowerLevelListBlock
+} from './listproperties/utils/previouslist.js';
+export {
+	getSkippedLevelListHeads as _getSkippedLevelListHeads,
+	hasSkippedLevelItem as _hasSkippedLevelItem,
+	isContinuedList as _isContinuedList
+} from './listproperties/utils/skippedlevellists.js';
+export { bindContinueNumberingSwitchButton as _bindContinueNumberingSwitchButton } from './listproperties/listpropertiesui.js';
 export {
 	getAllSupportedStyleTypes as _getAllSupportedListStyleTypes,
 	getListTypeFromListStyleType as _getListTypeFromListStyleType,

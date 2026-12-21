@@ -26,7 +26,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: true
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -47,7 +48,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: true
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -68,7 +70,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: true
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -87,7 +90,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: true
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -107,7 +111,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -126,7 +131,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -142,7 +148,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -160,7 +167,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -178,7 +186,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -199,7 +208,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: true
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -215,7 +225,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -234,7 +245,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -252,7 +264,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -270,7 +283,8 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: false,
-				reversed: false
+				reversed: false,
+				continueNumbering: false
 			} );
 		} );
 
@@ -291,7 +305,33 @@ describe( 'ListProperties - utils - config', () => {
 					useAttribute: false
 				},
 				startIndex: true,
-				reversed: true
+				reversed: true,
+				continueNumbering: false
+			} );
+		} );
+
+		it( 'should enable `continueNumbering` when `startIndex` is enabled', () => {
+			const config = {
+				styles: false,
+				startIndex: true,
+				continueNumbering: true
+			};
+
+			expect( getNormalizedConfig( config ) ).toMatchObject( {
+				startIndex: true,
+				continueNumbering: true
+			} );
+		} );
+
+		it( 'should not enable `continueNumbering` when `startIndex` is disabled', () => {
+			const config = {
+				styles: false,
+				continueNumbering: true
+			};
+
+			expect( getNormalizedConfig( config ) ).toMatchObject( {
+				startIndex: false,
+				continueNumbering: false
 			} );
 		} );
 	} );

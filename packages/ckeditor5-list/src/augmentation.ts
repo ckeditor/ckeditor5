@@ -19,6 +19,7 @@ import type {
 	ListPropertiesUI,
 	ListStyleCommand,
 	ListStartCommand,
+	ListContinueCommand,
 	ListReversedCommand,
 
 	TodoList,
@@ -107,6 +108,7 @@ declare module '@ckeditor/ckeditor5-core' {
 		listStyle: LegacyListStyleCommand | ListStyleCommand;
 		listStart: LegacyListStartCommand | ListStartCommand;
 		listReversed: LegacyListReversedCommand | ListReversedCommand;
+		listContinue: ListContinueCommand;
 		todoList: LegacyListCommand | ListCommand;
 		checkTodoList: LegacyCheckTodoListCommand | CheckTodoListCommand;
 	}

@@ -85,6 +85,17 @@ export class ListPropertiesView extends View {
 	public reversedSwitchButtonView: SwitchButtonView | null = null;
 
 	/**
+	 * A switch button allowing the user to make the edited list continue the numbering of the previous list,
+	 * or start a new numbering sequence.
+	 *
+	 * **Note**: Only present when the view represents **numbered** list properties and
+	 * {@link module:list/listconfig~ListPropertiesConfig#continueNumbering} is enabled.
+	 *
+	 * @readonly
+	 */
+	public continueNumberingSwitchButtonView: SwitchButtonView | null = null;
+
+	/**
 	 * Tracks information about the DOM focus in the view.
 	 */
 	public readonly focusTracker: FocusTracker = new FocusTracker();
@@ -182,7 +193,7 @@ export class ListPropertiesView extends View {
 			this.focusTracker.add( this.stylesView.element! );
 
 			// Register the collapsible toggle button to the focus system.
-			if ( this.startIndexFieldView || this.reversedSwitchButtonView ) {
+			if ( this.startIndexFieldView || this.reversedSwitchButtonView || this.continueNumberingSwitchButtonView ) {
 				this.focusables.add( ( this.children.last as any ).buttonView );
 				this.focusTracker.add( ( this.children.last as any ).buttonView.element );
 			}
@@ -219,6 +230,11 @@ export class ListPropertiesView extends View {
 			this.keystrokes.set( 'arrowleft', stopPropagation );
 			this.keystrokes.set( 'arrowup', stopPropagation );
 			this.keystrokes.set( 'arrowdown', stopPropagation );
+		}
+
+		if ( this.continueNumberingSwitchButtonView ) {
+			this.focusables.add( this.continueNumberingSwitchButtonView );
+			this.focusTracker.add( this.continueNumberingSwitchButtonView.element! );
 		}
 
 		if ( this.reversedSwitchButtonView ) {
@@ -319,6 +335,11 @@ export class ListPropertiesView extends View {
 			numberedPropertyViews.push( this.startIndexFieldView );
 		}
 
+		if ( enabledProperties.continueNumbering ) {
+			this.continueNumberingSwitchButtonView = this._createContinueNumberingSwitchButton();
+			numberedPropertyViews.push( this.continueNumberingSwitchButtonView );
+		}
+
 		if ( enabledProperties.reversed ) {
 			this.reversedSwitchButtonView = this._createReversedSwitchButton();
 			numberedPropertyViews.push( this.reversedSwitchButtonView );
@@ -408,6 +429,24 @@ export class ListPropertiesView extends View {
 
 		return reversedButtonView;
 	}
+
+	/**
+	 * Creates the switch button that makes the list continue the numbering of the previous list.
+	 */
+	private _createContinueNumberingSwitchButton() {
+		const t = this.locale.t;
+		const continueNumberingButtonView = new SwitchButtonView( this.locale );
+
+		continueNumberingButtonView.set( {
+			withText: true,
+			label: t( 'Continue previous list' ),
+			class: 'ck-numbered-list-properties__continue-previous-list'
+		} );
+
+		continueNumberingButtonView.delegate( 'execute' ).to( this, 'listContinue' );
+
+		return continueNumberingButtonView;
+	}
 }
 
 /**
@@ -439,5 +478,15 @@ export type ListPropertiesViewListStartEvent = {
  */
 export type ListPropertiesViewListReversedEvent = {
 	name: 'listReversed';
+	args: [];
+};
+
+/**
+ * Fired when the list numbering continuation has changed via {@link ~ListPropertiesView#continueNumberingSwitchButtonView}.
+ *
+ * @eventName ~ListPropertiesView#listContinue
+ */
+export type ListPropertiesViewListContinueEvent = {
+	name: 'listContinue';
 	args: [];
 };

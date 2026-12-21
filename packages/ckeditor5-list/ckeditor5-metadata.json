@@ -299,7 +299,7 @@
 		{
 			"name": "List properties",
 			"className": "ListProperties",
-			"description": "Enables styling the list item markers for both ordered and unordered lists created by the list plugin. You can choose various types of numerals and letters or visual markers to use with these lists. Also enables setting the start index (initial marker value) and list reversal (from ascending to descending) for numbered lists.",
+			"description": "Enables styling the list item markers for both ordered and unordered lists created by the list plugin. You can choose various types of numerals and letters or visual markers to use with these lists. Also enables setting the start index (initial marker value), list reversal (from ascending to descending), and continuing the numbering of the previous list for numbered lists.",
 			"docs": "features/lists/lists-properties.html",
 			"path": "src/listproperties.ts",
 			"requires": [
@@ -317,6 +317,12 @@
 						"type"
 					],
 					"styles": "list-style-type"
+				},
+				{
+					"elements": "ol",
+					"attributes": "data-list-continue",
+					"isAlternative": true,
+					"_comment": "If `config.list.properties.continueNumbering` is set to `true`, a numbered list that continues the numbering of the previous list gets the `data-list-continue` attribute."
 				}
 			]
 		}

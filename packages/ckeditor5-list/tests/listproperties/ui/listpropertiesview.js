@@ -299,6 +299,42 @@ describe( 'ListPropertiesView', () => {
 	} );
 
 	describe( 'render()', () => {
+		describe( 'when the continue numbering switch is enabled', () => {
+			let view;
+
+			beforeEach( () => {
+				view = new ListPropertiesView( locale, {
+					enabledProperties: {
+						styles: true,
+						startIndex: true,
+						reversed: true,
+						continueNumbering: true
+					},
+					styleButtonViews: [
+						new ButtonView( locale ),
+						new ButtonView( locale )
+					],
+					styleGridAriaLabel: 'Foo'
+				} );
+
+				view.render();
+			} );
+
+			afterEach( () => {
+				view.destroy();
+			} );
+
+			it( 'should register the switch in #focusables between the start index field and the reversed order switch', () => {
+				expect( view.focusables.map( focusable => focusable ) ).toEqual( [
+					view.stylesView,
+					view.children.last.buttonView,
+					view.startIndexFieldView,
+					view.continueNumberingSwitchButtonView,
+					view.reversedSwitchButtonView
+				] );
+			} );
+		} );
+
 		describe( 'focus cycling, tracking and keyboard support', () => {
 			describe( 'when styles and all numbered list properties are enabled', () => {
 				it( 'should register child views in #focusables', () => {

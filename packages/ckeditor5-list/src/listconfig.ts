@@ -168,6 +168,36 @@ export interface ListPropertiesConfig {
 	 * @default false
 	 */
 	reversed?: boolean;
+
+	/**
+	 * When set, a numbered list can continue the numbering of the previous numbered list, even if other content
+	 * (paragraphs, tables, images, etc.) separates both lists. It adds the "Continue previous list" switch to the numbered
+	 * list properties. A continued list stays linked with the previous list: when items are added to or removed from
+	 * the previous list, the numbering of the continued list is updated automatically. In a paragraph after a list, the switch
+	 * turns the paragraph into the first item of a new list that continues the previous list. A new list created right after
+	 * objects (for example, a table or an image) continues the previous list automatically if only objects separate them.
+	 *
+	 * The previous list is the closest preceding list of the same type at the same indentation level. A nested list
+	 * continues only a list nested in the same parent list item. With {@link module:list/listconfig~ListConfig#enableSkipLevelLists
+	 * skip-level lists}, a list can start with a nested item after other content. Such a nested list continues the numbering
+	 * as if the content before it was not there: it continues the last nested list in the last item of the previous list,
+	 * or starts a new nested list in that item. The list that such a nested list starts (in its hidden first item)
+	 * continues the numbering too. A reversed list continues the numbering of a reversed list.
+	 *
+	 * In the editor data, a continued list gets the `data-list-continue` attribute and the `start` attribute with the
+	 * calculated start index, so its numbering stays correct also in applications that do not support linked lists:
+	 *
+	 * ```html
+	 * <ol><li>One</li><li>Two</li></ol>
+	 * <p>A paragraph between the lists.</p>
+	 * <ol start="3" data-list-continue="true"><li>Three</li></ol>
+	 * ```
+	 *
+	 * **Note**: This configuration requires {@link #startIndex} to be enabled. It does not affect bulleted and to-do lists.
+	 *
+	 * @default false
+	 */
+	continueNumbering?: boolean;
 }
 
 export interface ListPropertiesStyleConfig {
