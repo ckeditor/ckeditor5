@@ -221,8 +221,8 @@ importers:
         specifier: ^7.23.3
         version: 7.29.7(supports-color@7.2.0)
       '@ckbox/uploader':
-        specifier: 2.14.0
-        version: 2.14.0(@types/node@25.9.5)
+        specifier: 2.14.1
+        version: 2.14.1(@types/node@25.9.5)
       '@ckeditor/ckeditor5-dev-build-tools':
         specifier: ^65.3.0
         version: 65.3.0(rollup@4.61.1)
@@ -290,8 +290,8 @@ importers:
         specifier: ^5.0.0
         version: 5.6.2
       ckbox:
-        specifier: 2.14.0
-        version: 2.14.0(@types/node@25.9.5)
+        specifier: 2.14.1
+        version: 2.14.1(@types/node@25.9.5)
       esbuild:
         specifier: ^0.28.1
         version: 0.28.2
@@ -4522,24 +4522,24 @@ packages:
   '@chevrotain/types@11.1.2':
     resolution: {integrity: sha512-U+HFai5+zmJCkK86QsaJtoITlboZHBqrVketcO2ROv865xfCMSFpELQoz1GkX5GzME8pTa+3kbKrZHQtI0gdbw==}
 
-  '@ckbox/components@2.14.0':
-    resolution: {integrity: sha512-eTu1C0i6WnnflnvSgeKqMiagMZOqo8mk0INLh/Ky/hdjocXt+HQLoBLvVCUidZIelVXMLr0RO8DnOuq2iyptRg==}
+  '@ckbox/components@2.14.1':
+    resolution: {integrity: sha512-Cu02NJxC8r4KezKcpo2Pocn71UjV96A3Ij5dUwStQyri2XQ5jugOlsQuzX1ovNqihOTN4He2MkdYgETElJQcAQ==}
     peerDependencies:
       react: ^19
       react-dom: ^19
 
-  '@ckbox/core@2.14.0':
-    resolution: {integrity: sha512-+e5XLm7kG6ZIh44d3Nh20GTkdqqkEgghxPqgef0Der/wnBYnHlMX1tDkRUfQVHjK8O8m8xlkhRdwQfoS+Z3Sxw==}
+  '@ckbox/core@2.14.1':
+    resolution: {integrity: sha512-8yturKPB/bPq6pzSm8oxCkb3firlc/vWM+RmE5dUkxBOgE4V8jTSvtohYIMHzOVZMOXpMHFS1B6lWanf7mVTXw==}
     peerDependencies:
       react: ^19
 
-  '@ckbox/i18n@2.14.0':
-    resolution: {integrity: sha512-Ni3OgnnNYRK7TaEU7kVvpDTBJ3/dZCglUEFivm6cE7mdp+w/3Lla4TIrBhpl1vNqVyIlCdKKrhzUxWFtjbo73Q==}
+  '@ckbox/i18n@2.14.1':
+    resolution: {integrity: sha512-zUvCT8Msm9zXyzzLdS7j+DKRrJC2NwHzQpt2vRrlK+5dcSFjKO/3znG9cSDLzdULq7/+1e//Xa05HC4hNsXoLA==}
     peerDependencies:
       react: ^19
 
-  '@ckbox/uploader@2.14.0':
-    resolution: {integrity: sha512-7TDdcwkmQQtPPYK+2kOa2gyjFH9kSgIFixG4SGhdxY1NiF4nxk5fgkmwQMFASqyR7rAlrV67uBq9CinXkL0UQg==}
+  '@ckbox/uploader@2.14.1':
+    resolution: {integrity: sha512-0zfBLdAihqTg0i8VFBb0t/1/WS+mvqPRpwzNnJPiRy3ZnnuG736A90HTFJanov7fZuGKQ/kzRDJCE39iWSyZpQ==}
 
   '@ckeditor/ckeditor5-dev-build-tools@65.3.0':
     resolution: {integrity: sha512-h3EcJc0/JvFqzMEuZ6mqZYYTec9sJTtwQML0wkdrspG67hZFZ8lVKAAFrm2/UX60GQ9LLSPteplqQ1S7TUWNaQ==}
@@ -6799,8 +6799,8 @@ packages:
     peerDependencies:
       devtools-protocol: '*'
 
-  ckbox@2.14.0:
-    resolution: {integrity: sha512-xUgNmpSt1/xfMUoVAFuq/BDp70ipz2pTL8vUT52Ctrsa58SGc9f7N1xMzQ/3xoPYhjVj7ogjW0uFovFkN5MW/A==}
+  ckbox@2.14.1:
+    resolution: {integrity: sha512-r+caW57F/ZD7YMFKoq2QW3YPejPioHylz2kH1tAYL6T6b1VwX4gTrpsw6yD4oZsWZb+yJVN1593vz+erVixepg==}
 
   cli-columns@4.0.0:
     resolution: {integrity: sha512-XW2Vg+w+L9on9wtwKpyzluIPCWXjaBahI7mTcYjx+BVIYD9c3yqcv/yKC7CmdCZat4rq2yiE1UMSJC5ivKfMtQ==}
@@ -10150,7 +10150,7 @@ snapshots:
 
   '@chevrotain/types@11.1.2': {}
 
-  '@ckbox/components@2.14.0(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@ckbox/components@2.14.1(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@popperjs/core': 2.11.8
       '@types/react-transition-group': 4.4.12(@types/react@19.2.17)
@@ -10172,10 +10172,10 @@ snapshots:
       - '@types/node'
       - '@types/react'
 
-  '@ckbox/core@2.14.0(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
+  '@ckbox/core@2.14.1(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
-      '@ckbox/components': 2.14.0(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
-      '@ckbox/i18n': 2.14.0(react@19.3.0)
+      '@ckbox/components': 2.14.1(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@ckbox/i18n': 2.14.1(react@19.3.0)
       '@tanstack/react-query': 5.102.8(react@19.3.0)
       crypto-js: 4.2.0
       lodash: 4.18.1
@@ -10189,15 +10189,15 @@ snapshots:
       - '@types/react'
       - react-dom
 
-  '@ckbox/i18n@2.14.0(react@19.3.0)':
+  '@ckbox/i18n@2.14.1(react@19.3.0)':
     dependencies:
       react: 19.3.0
       sprintf-js: 1.1.3
       tslib: 2.8.1
 
-  '@ckbox/uploader@2.14.0(@types/node@25.9.5)':
+  '@ckbox/uploader@2.14.1(@types/node@25.9.5)':
     dependencies:
-      '@ckbox/core': 2.14.0(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@ckbox/core': 2.14.1(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@types/react': 19.2.17
       '@types/react-dom': 19.2.3(@types/react@19.2.17)
       react: 19.3.0
@@ -12181,9 +12181,9 @@ snapshots:
       mitt: 3.0.1
       zod: 4.6.7
 
-  ckbox@2.14.0(@types/node@25.9.5):
+  ckbox@2.14.1(@types/node@25.9.5):
     dependencies:
-      '@ckbox/core': 2.14.0(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@ckbox/core': 2.14.1(@types/node@25.9.5)(@types/react@19.2.17)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       '@types/react': 19.2.17
       '@types/react-dom': 19.2.3(@types/react@19.2.17)
       react: 19.3.0
