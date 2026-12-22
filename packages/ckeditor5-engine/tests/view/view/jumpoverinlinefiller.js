@@ -57,6 +57,34 @@ describe( 'View', () => {
 			expect( domSelection.isCollapsed ).toBe( true );
 		} );
 
+		it( 'should jump over an inline filler on right arrow in an RTL paragraph', () => {
+			_setViewData( view, '<container:p dir="rtl">قبل<attribute:b>[]</attribute:b>بعد</container:p>' );
+			view.forceRender();
+
+			viewDocument.fire( 'keydown', { keyCode: keyCodes.arrowright, domTarget: domRoot } );
+
+			const selection = document.getSelection();
+
+			// Safari may put the caret at the end of the preceding text instead.
+			const inText = selection.anchorNode.data == 'قبل';
+
+			expect( inText || isInlineFiller( selection.anchorNode ) ).toBe( true );
+			expect( selection.anchorOffset ).toBe( inText ? 3 : 0 );
+			expect( selection.isCollapsed ).toBe( true );
+		} );
+
+		it( 'should leave the filler alone on left arrow in an RTL paragraph', () => {
+			_setViewData( view, '<container:p dir="rtl">قبل<attribute:b>[]</attribute:b>بعد</container:p>' );
+			view.forceRender();
+
+			viewDocument.fire( 'keydown', { keyCode: keyCodes.arrowleft, domTarget: domRoot } );
+
+			const selection = document.getSelection();
+
+			expect( isInlineFiller( selection.anchorNode ) ).toBe( true );
+			expect( selection.anchorOffset ).toBe( INLINE_FILLER_LENGTH );
+		} );
+
 		it( 'should do nothing when another key is pressed', () => {
 			_setViewData( view, '<container:p>foo<attribute:b>[]</attribute:b>bar</container:p>' );
 			view.forceRender();
