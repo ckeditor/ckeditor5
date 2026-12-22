@@ -631,6 +631,7 @@
 		"features/content-filter.html": "features/pasting/paste-from-google-docs.html#automatic-content-filtering",
 		"features/easy-image.html": "features/images/image-upload/image-upload.html",
 		"features/easy-video.html": "features/media-embed/media-embed.html",
+		"features/editing-toolkit/use-cases/editing-toolkit-merge-branched-documents.html": "features/editing-toolkit/use-cases/editing-toolkit-word-copies-review.html",
 		"features/images/images": "features/images/images-overview.html",
 		"features/media-embed.html": "features/media-embed/media-embed.html",
 		"features/emoji-panel.html": "features/emoji.html",
@@ -1231,7 +1232,7 @@
 							"name": "Compare",
 							"id": "editing-toolkit-compare",
 							"slug": "compare",
-							"order": 20,
+							"order": 30,
 							"folded": true,
 							"badges": [
 								"premium"
@@ -1241,7 +1242,7 @@
 							"name": "Use cases",
 							"id": "editing-toolkit-use-cases",
 							"slug": "use-cases",
-							"order": 40,
+							"order": 50,
 							"folded": true,
 							"badges": [
 								"premium"
