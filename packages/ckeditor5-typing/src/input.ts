@@ -147,7 +147,7 @@ export class Input extends Plugin {
 				modelRanges = Array.from( modelSelection.getRanges() );
 			}
 
-			let insertText = text;
+			let insertText = text ?? '';
 
 			// Typing in English on Android is firing composition events for the whole typed word.
 			// We need to check the target range text to only apply the difference.
