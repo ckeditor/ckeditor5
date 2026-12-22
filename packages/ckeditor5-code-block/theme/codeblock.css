@@ -25,7 +25,7 @@
 	--ck-code-block-copy-button-background-color: initial;
 	--ck-code-block-copy-button-hover-background-color: var(--ck-color-interactive-hover-surface);
 	--ck-code-block-copy-button-text-color: initial;
-	--ck-code-block-copy-button-copied-text-color: var(--ck-color-feedback-success);
+	--ck-code-block-copy-button-copied-text-color: var(--ck-color-text-success);
 	--ck-code-block-copy-button-separator-color: initial;
 	--ck-code-block-copy-button-size: var(--ck-code-block-label-height);
 	/* The icons are drawn on a 20px grid. At 14px, their lines fall on whole pixels and stay sharp. */

@@ -89,6 +89,8 @@
 	 * @pair --ck-button-default-hover-text-color
 	 * @pair --ck-button-default-text-color
 	 * @pair --ck-list-item-button-text-color
+	 * @pair --ck-button-save-color
+	 * @pair --ck-button-cancel-color
 	 */
 	/* A focused button or item in a dropdown menu also uses it, with its resting text color, hence the pairs with
 	   the resting text colors. */
@@ -97,6 +99,8 @@
 	/**
 	 * The background of a pressed button.
 	 * @pair --ck-button-default-active-text-color
+	 * @pair --ck-button-save-color
+	 * @pair --ck-button-cancel-color
 	 */
 	--ck-button-default-active-background-color: var(--ck-color-interactive-active-surface);
 
@@ -178,13 +182,13 @@
 	 * The color of the label and the icon of a save button (`.ck-button-save`), such as the check mark button
 	 * of the color picker.
 	 */
-	--ck-button-save-color: var(--ck-color-feedback-success);
+	--ck-button-save-color: var(--ck-color-text-success);
 
 	/**
 	 * The color of the label and the icon of a cancel button (`.ck-button-cancel`), such as the cross button
 	 * of the color picker.
 	 */
-	--ck-button-cancel-color: var(--ck-color-feedback-error);
+	--ck-button-cancel-color: var(--ck-color-text-error);
 
 	/* Spacing */
 	/**

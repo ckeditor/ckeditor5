@@ -44,6 +44,8 @@
 	 * Background of hovered buttons, such as toolbar buttons and outline buttons.
 	 * @pair --ck-color-text-primary
 	 * @pair --ck-color-text-accent
+	 * @pair --ck-color-text-error
+	 * @pair --ck-color-text-success
 	 */
 	--ck-color-interactive-hover-surface: var(--ck-color-base-hover);
 
@@ -57,6 +59,8 @@
 	/**
 	 * Background of a button while it is pressed.
 	 * @pair --ck-color-text-primary
+	 * @pair --ck-color-text-error
+	 * @pair --ck-color-text-success
 	 */
 	--ck-color-interactive-active-surface: var(--ck-color-base-hover);
 
@@ -100,7 +104,10 @@
 	 * the buttons of an HTML embed.
 	 * @pair --ck-color-text-primary
 	 * @pair --ck-color-text-accent
+	 * @pair --ck-color-text-error
+	 * @pair --ck-color-text-success
 	 */
+	/* Only icons use the error and success colors here, so a contrast of 3:1 is enough for these two pairs. */
 	--ck-color-interactive-primary-surface-muted: var(--ck-color-base-action-muted);
 
 	/**

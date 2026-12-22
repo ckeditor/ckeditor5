@@ -19,6 +19,8 @@
 	 * @pair --ck-color-text-secondary
 	 * @pair --ck-color-text-accent
 	 * @pair --ck-color-text-placeholder
+	 * @pair --ck-color-text-error
+	 * @pair --ck-color-text-success
 	 */
 	--ck-color-surface-canvas: var(--ck-color-base-background);
 
@@ -34,6 +36,7 @@
 	 * @pair --ck-color-text-primary
 	 * @pair --ck-color-text-secondary
 	 * @pair --ck-color-text-error
+	 * @pair --ck-color-text-success
 	 */
 	--ck-color-surface-container: var(--ck-color-surface-canvas);
 
@@ -49,6 +52,8 @@
 	 * Disabled form fields, such as text inputs, use `--ck-color-interactive-disabled-surface` instead.
 	 * @pair --ck-color-text-primary
 	 * @pair --ck-color-text-secondary
+	 * @pair --ck-color-text-error
+	 * @pair --ck-color-text-success
 	 */
 	--ck-color-surface-subtle: var(--ck-color-base-foreground);
 

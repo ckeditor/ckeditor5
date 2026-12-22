@@ -185,6 +185,22 @@ Both roles resolve to the same color in the default theme. In a dark theme, keep
 }
 ```
 
+### Status colors: text and fills
+
+The error and success colors have separate roles for text and for fills:
+
+* `--ck-color-text-error` and `--ck-color-text-success` are for **text and icons**, for example the message of an invalid field and the check mark of a save button.
+* `--ck-color-feedback-error` and `--ck-color-feedback-success` are for **borders and fills**, for example the border of an invalid field and the background of the icon shown when an image upload completes.
+
+Each text role follows its feedback color unless you set it. In a dark theme, make the text roles lighter so they read on the dark canvas:
+
+```css
+:root {
+	--ck-color-text-error: hsl(10, 90%, 68%);
+	--ck-color-text-success: hsl(140, 50%, 55%);
+}
+```
+
 ### Stacking order
 
 Layer tokens set the stacking order of floating UI. `--ck-layer-panel` places dropdowns, balloons, and the sticky toolbar. `--ck-layer-dialog` places dialogs, and the tooltips follow it. The mention list, the emoji picker, and CKBox shown above a dialog follow the dialog layer too, so raising it moves them together:
@@ -269,6 +285,10 @@ Assuming you finished our {@link getting-started/integrations-cdn/quick-start qu
 
 	/* Accent text on the dark canvas: lighter than the brand fill. */
 	--ck-color-text-accent: hsl(205, 100%, 74%);
+
+	/* Error and success text and icons on the dark canvas: lighter than the fills. */
+	--ck-color-text-error: hsl(10, 90%, 68%);
+	--ck-color-text-success: hsl(140, 50%, 55%);
 
 	/* Pressed state: darker than the palette hover. */
 	--ck-color-interactive-active-surface: hsl(255, 4%, 14%);

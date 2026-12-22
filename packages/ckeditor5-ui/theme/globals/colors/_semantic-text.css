@@ -33,9 +33,16 @@
 	--ck-color-text-inverse: var(--ck-color-base-background);
 
 	/**
-	 * Color of error messages and of the label of a field in the error state.
+	 * Color of text and icons in the error state, such as the message and the label of an invalid field, and of
+	 * cancel buttons with a cross icon, such as the one in the color picker.
 	 */
 	--ck-color-text-error: var(--ck-color-feedback-error);
+
+	/**
+	 * Color of text and icons in the success state, and of save buttons with a check mark icon, such as the one in
+	 * the color picker.
+	 */
+	--ck-color-text-success: var(--ck-color-feedback-success);
 
 	/**
 	 * Accent color of text and icons, such as the label of an outline button or the icon of the active tab.

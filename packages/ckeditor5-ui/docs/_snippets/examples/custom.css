@@ -59,6 +59,10 @@
 	/* Accent text on the dark canvas: lighter than the brand fill. */
 	--ck-color-text-accent: hsl(205, 100%, 74%);
 
+	/* Error and success text and icons on the dark canvas: lighter than the fills. */
+	--ck-color-text-error: hsl(10, 90%, 68%);
+	--ck-color-text-success: hsl(140, 50%, 55%);
+
 	/* Pressed state: darker than the palette hover. */
 	--ck-color-interactive-active-surface: hsl(255, 4%, 14%);
 
