@@ -12,14 +12,17 @@ import { EventInfo, getRangeFromMouseEvent } from '@ckeditor/ckeditor5-utils';
 import {
 	ViewDataTransfer,
 	DomEventObserver,
+	FocusObserver,
 	type ViewDocumentDomEventData,
 	type EditingView,
 	type ViewDocumentFragment,
+	type ViewDocumentInputEvent,
 	type ViewElement,
 	type ViewRange
 } from '@ckeditor/ckeditor5-engine';
 
 import { plainTextToHtml } from './utils/plaintexttohtml.js';
+import { pasteThroughPasteBin } from './utils/pastebin.js';
 
 /**
  * Clipboard events observer.
@@ -59,6 +62,38 @@ export class ClipboardObserver extends DomEventObserver<
 		this.listenTo<ViewDocumentPasteEvent>( viewDocument, 'paste', handleInput( 'clipboardInput' ), { priority: 'low' } );
 		this.listenTo<ViewDocumentDropEvent>( viewDocument, 'drop', handleInput( 'clipboardInput' ), { priority: 'low' } );
 		this.listenTo<ViewDocumentDragOverEvent>( viewDocument, 'dragover', handleInput( 'dragging' ), { priority: 'low' } );
+
+		// The `paste` event is handled above, so the browser never pastes on its own then. It does when the `paste` event
+		// is not fired at all (Firefox with `dom.event.clipboardevents.enabled` set to `false`). The editor would discard
+		// the pasted DOM content, so it is handled as a `paste` event here instead.
+		// See https://github.com/ckeditor/ckeditor5/issues/10527.
+		this.listenTo<ViewDocumentInputEvent>( viewDocument, 'beforeinput', ( evt, data ) => {
+			if ( data.inputType != 'insertFromPaste' || data.domEvent.defaultPrevented || !this.isEnabled ) {
+				return;
+			}
+
+			const dataTransfer = data.dataTransfer;
+
+			if ( dataTransfer && ( dataTransfer.getData( 'text/html' ) || dataTransfer.getData( 'text/plain' ) ) ) {
+				this.fire( 'paste', data.domEvent, { dataTransfer } );
+
+				return;
+			}
+
+			const editableElement = viewDocument.selection.editableElement;
+			const domEditable = editableElement && view.domConverter.mapViewToDom( editableElement );
+
+			if ( domEditable ) {
+				pasteThroughPasteBin( domEditable, nativeDataTransfer => {
+					// The editable got the focus back from the paste bin. Without flushing, the focus observer would mark
+					// the document as focused only after a timeout, so the selection after the pasted content would not be
+					// rendered and the `selectionchange` event of the restored DOM selection would move it back.
+					view.getObserver( FocusObserver )!.flush();
+
+					this.fire( 'paste', data.domEvent, { dataTransfer: new ViewDataTransfer( nativeDataTransfer ) } );
+				} );
+			}
+		} );
 
 		function handleInput( type: 'clipboardInput' | 'dragging' ) {
 			return ( evt: EventInfo, data: ViewDocumentDomEventData & ClipboardEventData ) => {

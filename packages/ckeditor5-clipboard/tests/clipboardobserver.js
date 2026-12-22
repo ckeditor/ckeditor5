@@ -3,11 +3,11 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 import { ClipboardObserver } from '../src/clipboardobserver.js';
 
-import { EditingView, ViewDataTransfer, ViewDowncastWriter } from '@ckeditor/ckeditor5-engine';
+import { EditingView, FocusObserver, ViewDataTransfer, ViewDowncastWriter } from '@ckeditor/ckeditor5-engine';
 import { createViewRoot } from '@ckeditor/ckeditor5-engine/tests/view/_utils/createroot.js';
 
 describe( 'ClipboardObserver', () => {
@@ -365,6 +365,185 @@ describe( 'ClipboardObserver', () => {
 
 			expect( preventDefaultSpy ).toHaveBeenCalledOnce();
 			expect( mockedDomDataTransferFilesSpy ).not.toHaveBeenCalled();
+		} );
+	} );
+
+	// https://github.com/ckeditor/ckeditor5/issues/10527
+	describe( 'beforeinput event of the insertFromPaste type', () => {
+		let domRoot, domEvent;
+
+		beforeEach( () => {
+			domRoot = view.domConverter.mapViewToDom( root );
+			document.body.appendChild( domRoot );
+			domRoot.contentEditable = 'true';
+			domRoot.focus();
+
+			domEvent = {
+				type: 'beforeinput',
+				target: domRoot,
+				defaultPrevented: false,
+				preventDefault: preventDefaultSpy
+			};
+
+			doc.on( 'paste', eventSpy );
+		} );
+
+		afterEach( () => {
+			domRoot.remove();
+		} );
+
+		function fireBeforeInput( { inputType = 'insertFromPaste', dataTransfer = null } = {} ) {
+			doc.fire( 'beforeinput', {
+				inputType,
+				dataTransfer,
+				domEvent,
+				targetRanges: [],
+				preventDefault: preventDefaultSpy
+			} );
+		}
+
+		function getPasteBin() {
+			return domRoot.nextElementSibling;
+		}
+
+		function wait() {
+			return new Promise( resolve => setTimeout( resolve ) );
+		}
+
+		it( 'should fire the paste event with the data transfer of the beforeinput event if it carries data', () => {
+			const nativeDataTransfer = new DataTransfer();
+
+			nativeDataTransfer.setData( 'text/plain', 'foo' );
+
+			const dataTransfer = new ViewDataTransfer( nativeDataTransfer );
+
+			fireBeforeInput( { dataTransfer } );
+
+			expect( eventSpy ).toHaveBeenCalledOnce();
+			expect( eventSpy.mock.calls[ 0 ][ 1 ].dataTransfer ).toBe( dataTransfer );
+			expect( preventDefaultSpy ).toHaveBeenCalledOnce();
+			expect( getPasteBin() ).toBeNull();
+		} );
+
+		it( 'should let the browser paste into a paste bin if the beforeinput event carries no data', () => {
+			fireBeforeInput( { dataTransfer: new ViewDataTransfer( new DataTransfer() ) } );
+
+			const pasteBin = getPasteBin();
+
+			expect( pasteBin ).not.toBeNull();
+			expect( pasteBin.dataset.ckePasteBin ).toBe( 'true' );
+			expect( pasteBin.isContentEditable ).toBe( true );
+			expect( document.activeElement ).toBe( pasteBin );
+			expect( preventDefaultSpy ).not.toHaveBeenCalled();
+			expect( eventSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should fire the paste event with the content the browser pasted into the paste bin', () => {
+			fireBeforeInput();
+
+			const pasteBin = getPasteBin();
+
+			pasteBin.innerHTML = '<p>foo <b>bar</b></p>';
+			pasteBin.dispatchEvent( new InputEvent( 'input', { inputType: 'insertFromPaste' } ) );
+
+			expect( eventSpy ).toHaveBeenCalledOnce();
+
+			const data = eventSpy.mock.calls[ 0 ][ 1 ];
+
+			expect( data.domEvent ).toBe( domEvent );
+			expect( data.dataTransfer ).toBeInstanceOf( ViewDataTransfer );
+			expect( data.dataTransfer.getData( 'text/html' ) ).toBe( '<p>foo <b>bar</b></p>' );
+			expect( data.dataTransfer.getData( 'text/plain' ) ).toBe( 'foo bar' );
+		} );
+
+		it( 'should remove the paste bin and restore the focus and selection before firing the paste event', () => {
+			const domParagraph = domRoot.firstChild;
+			const domSelection = document.getSelection();
+
+			domSelection.collapse( domParagraph, 0 );
+
+			doc.on( 'paste', () => {
+				expect( getPasteBin() ).toBeNull();
+				expect( document.activeElement ).toBe( domRoot );
+				expect( domSelection.anchorNode ).toBe( domParagraph );
+				expect( domSelection.anchorOffset ).toBe( 0 );
+			} );
+
+			fireBeforeInput();
+
+			const pasteBin = getPasteBin();
+
+			pasteBin.textContent = 'foo';
+			pasteBin.dispatchEvent( new InputEvent( 'input' ) );
+
+			expect( eventSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should flush the focus observer before firing the paste event', () => {
+			const flushSpy = vi.spyOn( view.getObserver( FocusObserver ), 'flush' );
+
+			doc.on( 'paste', () => {
+				expect( flushSpy ).toHaveBeenCalledOnce();
+			} );
+
+			fireBeforeInput();
+
+			const pasteBin = getPasteBin();
+
+			pasteBin.textContent = 'foo';
+			pasteBin.dispatchEvent( new InputEvent( 'input' ) );
+
+			expect( eventSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should clean up without firing the paste event if the browser did not paste anything', async () => {
+			fireBeforeInput();
+
+			expect( getPasteBin() ).not.toBeNull();
+
+			await wait();
+
+			expect( getPasteBin() ).toBeNull();
+			expect( document.activeElement ).toBe( domRoot );
+			expect( eventSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should fire the paste event only once', async () => {
+			fireBeforeInput();
+
+			const pasteBin = getPasteBin();
+
+			pasteBin.textContent = 'foo';
+			pasteBin.dispatchEvent( new InputEvent( 'input' ) );
+
+			await wait();
+
+			expect( eventSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should not handle other input types', () => {
+			fireBeforeInput( { inputType: 'insertText' } );
+
+			expect( getPasteBin() ).toBeNull();
+			expect( eventSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should not handle the event if its default action was prevented', () => {
+			domEvent.defaultPrevented = true;
+
+			fireBeforeInput();
+
+			expect( getPasteBin() ).toBeNull();
+			expect( eventSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should not handle the event if the observer is disabled', () => {
+			observer.disable();
+
+			fireBeforeInput();
+
+			expect( getPasteBin() ).toBeNull();
+			expect( eventSpy ).not.toHaveBeenCalled();
 		} );
 	} );
 
