@@ -118,6 +118,8 @@ export class IndentBlock extends Plugin {
 			}
 		} );
 
+		schema.extend( '$blockObject', { allowAttributes: 'blockIndent' } );
+
 		schema.setAttributeProperties( 'blockIndent', { isFormatting: true } );
 
 		indentCommand.registerChildCommand( editor.commands.get( 'indentBlock' )! );
