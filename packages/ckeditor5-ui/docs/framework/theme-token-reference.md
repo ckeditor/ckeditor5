@@ -36,7 +36,7 @@ For example, the theme declares the fill of the primary buttons like this:
 
 ```css
 :root {
-	--ck-color-base-action: hsl(227.7 62.7% 55.9%);
+	--ck-color-base-action: hsl(227.7 62.7% 54%);
 	--ck-color-interactive-primary-surface: var(--ck-color-base-action);
 }
 ```

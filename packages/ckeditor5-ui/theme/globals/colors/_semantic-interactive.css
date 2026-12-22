@@ -15,7 +15,7 @@
 	 * their own alpha, such as the pulse of the widget type-around buttons. It cannot be derived from
 	 * `--ck-color-interactive-focus-border`, so change both together.
 	 */
-	--ck-color-interactive-focus-border-coordinates: 227.7, 62.7%, 55.9%;
+	--ck-color-interactive-focus-border-coordinates: 227.7, 62.7%, 54%;
 
 	/**
 	 * Color of the focus indicator and of selected content in the editing area, such as the border of a focused

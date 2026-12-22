@@ -32,12 +32,12 @@
 	/**
 	 * Main color of primary actions.
 	 */
-	--ck-color-base-action: hsl(227.7 62.7% 55.9%);
+	--ck-color-base-action: hsl(227.7 62.7% 54%);
 
 	/**
 	 * Primary action color on hover.
 	 */
-	--ck-color-base-action-hover: hsl(227 58% 49%);
+	--ck-color-base-action-hover: hsl(227 58% 46.5%);
 
 	/**
 	 * Primary action color for muted surfaces.
@@ -52,7 +52,7 @@
 	/**
 	 * Color of focus indicators.
 	 */
-	--ck-color-base-focus: hsl(227.7 62.7% 55.9%);
+	--ck-color-base-focus: hsl(227.7 62.7% 54%);
 
 	/**
 	 * Default text color across the UI.
@@ -67,12 +67,12 @@
 	/**
 	 * Accent color of active elements, such as accent text and icons.
 	 */
-	--ck-color-base-active: hsl(227.7 62.7% 55.9%);
+	--ck-color-base-active: hsl(227.7 62.7% 54%);
 
 	/**
 	 * Accent color of an active element that is also hovered or focused.
 	 */
-	--ck-color-base-active-focus: hsl(227 58% 49%);
+	--ck-color-base-active-focus: hsl(227 58% 46.5%);
 
 	/**
 	 * Background color of hovered and pressed controls.
