@@ -160,4 +160,35 @@ describe( 'Link integration: clipboard paste', () => {
 			);
 		} );
 	} );
+
+	describe( 'when default protocol and allowed protocols are set', () => {
+		beforeEach( async () => {
+			editor = await VirtualTestEditor.create( {
+				plugins: [ Paragraph, ClipboardPipeline, LinkEditing ],
+				link: {
+					defaultProtocol: 'https://',
+					allowedProtocols: [ 'https?', 'view-source' ]
+				}
+			} );
+
+			model = editor.model;
+		} );
+
+		afterEach( () => {
+			return editor.destroy();
+		} );
+
+		it( 'should not change a link with an allowed protocol', () => {
+			const clipboard = editor.plugins.get( 'ClipboardPipeline' );
+
+			clipboard.fire( 'inputTransformation', {
+				content: _parseView( '<a href="view-source:example.com">foo</a><a href="www.example.com">bar</a>' )
+			} );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph><$text linkHref="view-source:example.com">foo</$text>' +
+				'<$text linkHref="https://www.example.com">bar</$text>[]</paragraph>'
+			);
+		} );
+	} );
 } );

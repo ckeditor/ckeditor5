@@ -27,7 +27,8 @@ import {
 	isEmail,
 	addLinkProtocolIfApplicable,
 	openLink,
-	extractTextFromLinkRange
+	extractTextFromLinkRange,
+	getLinkProtocol
 } from '../src/utils.js';
 
 describe( 'utils', () => {
@@ -344,6 +345,63 @@ describe( 'utils', () => {
 			expect( addLinkProtocolIfApplicable( 'www.ckeditor.com', 'http://' ) ).toBe( 'http://www.ckeditor.com' );
 		} );
 
+		it( 'should not add the default protocol to a link with a protocol from the allowed protocols', () => {
+			const allowedProtocols = [ 'https?', 'view-source', 'svn\\+ssh', 'ms-foo' ];
+
+			expect( addLinkProtocolIfApplicable( 'view-source:example.com', 'https://', allowedProtocols ) )
+				.toBe( 'view-source:example.com' );
+			expect( addLinkProtocolIfApplicable( 'VIEW-SOURCE:example.com', 'https://', allowedProtocols ) )
+				.toBe( 'VIEW-SOURCE:example.com' );
+			expect( addLinkProtocolIfApplicable( 'svn+ssh://example.com/repo', 'https://', allowedProtocols ) )
+				.toBe( 'svn+ssh://example.com/repo' );
+			expect( addLinkProtocolIfApplicable( 'view-source:127.0.0.1', 'https://', allowedProtocols ) )
+				.toBe( 'view-source:127.0.0.1' );
+			expect( addLinkProtocolIfApplicable( 'ms-foo:123', 'https://', allowedProtocols ) ).toBe( 'ms-foo:123' );
+		} );
+
+		it( 'should add the default protocol to a link with a protocol that is not allowed, as before', () => {
+			expect( addLinkProtocolIfApplicable( 'view-source:example.com', 'https://', [ 'https?' ] ) )
+				.toBe( 'https://view-source:example.com' );
+			expect( addLinkProtocolIfApplicable( 'view-source:example.com', 'https://' ) ).toBe( 'https://view-source:example.com' );
+		} );
+
+		it( 'should add the default protocol to a host with a port also when the allowed protocols are set', () => {
+			const allowedProtocols = [ 'https?', 'view-source' ];
+
+			const links = [ 'example.com:8080', 'my-host:8080/path', 'my-host:8080?a=1', 'example.com:8080 ', 'example.com:8080.' ];
+
+			for ( const link of links ) {
+				expect( addLinkProtocolIfApplicable( link, 'https://', allowedProtocols ) ).toBe( 'https://' + link );
+			}
+		} );
+
+		it( 'should test the allowed protocols with the colon, as ensureSafeUrl() does', () => {
+			const allowedProtocols = [ '(?!view-source:).+' ];
+
+			expect( addLinkProtocolIfApplicable( 'view-source:example.com', 'https://', allowedProtocols ) )
+				.toBe( 'https://view-source:example.com' );
+			expect( addLinkProtocolIfApplicable( 'svn+ssh://example.com', 'https://', allowedProtocols ) ).toBe( 'svn+ssh://example.com' );
+		} );
+
+		it( 'should add the default protocol to a host with a port also when an allowed protocol is a broad pattern', () => {
+			for ( const allowedProtocols of [ [ '.+' ], [ '[a-z][a-z0-9+.-]*' ] ] ) {
+				for ( const link of [ 'example.com:8080', 'www.example.com/a:b', 'com.example://open' ] ) {
+					expect( addLinkProtocolIfApplicable( link, 'https://', allowedProtocols ) ).toBe( 'https://' + link );
+				}
+			}
+		} );
+
+		it( 'should add mailto to an email address that starts with a non-ASCII letter', () => {
+			expect( addLinkProtocolIfApplicable( 'ćma@example.com', 'https://' ) ).toBe( 'mailto:ćma@example.com' );
+			expect( addLinkProtocolIfApplicable( 'ćma.pl', 'https://' ) ).toBe( 'https://ćma.pl' );
+		} );
+
+		it( 'should not add a protocol to a path or an anchor that contains "@"', () => {
+			for ( const link of [ '/users/john@example.com', '#john@example.com', '.john@example.com' ] ) {
+				expect( addLinkProtocolIfApplicable( link, 'https://' ) ).toBe( link );
+			}
+		} );
+
 		it( 'should return unmodified link if not applicable', () => {
 			expect( addLinkProtocolIfApplicable( 'test' ) ).toBe( 'test' );
 			expect( addLinkProtocolIfApplicable( 'www.ckeditor.com' ) ).toBe( 'www.ckeditor.com' );
@@ -351,6 +409,25 @@ describe( 'utils', () => {
 			expect( addLinkProtocolIfApplicable( 'http://www.ckeditor.com', 'http://' ) ).toBe( 'http://www.ckeditor.com' );
 			expect( addLinkProtocolIfApplicable( 'mailto:foo@bar.com' ) ).toBe( 'mailto:foo@bar.com' );
 			expect( addLinkProtocolIfApplicable( 'mailto:foo@bar.com', 'http://' ) ).toBe( 'mailto:foo@bar.com' );
+		} );
+	} );
+
+	describe( 'getLinkProtocol()', () => {
+		it( 'should return the protocol in lowercase', () => {
+			expect( getLinkProtocol( 'HTTPS://example.com' ) ).toBe( 'https' );
+			expect( getLinkProtocol( 'view-source:example.com' ) ).toBe( 'view-source' );
+			expect( getLinkProtocol( 'svn+ssh://example.com' ) ).toBe( 'svn+ssh' );
+		} );
+
+		it( 'should return null for a link without a protocol, also a host with a port', () => {
+			for ( const link of [ 'www.example.com', 'example.com:8080', 'www.example.com/a:b', '/a:b', '//example.com', '1a:b' ] ) {
+				expect( getLinkProtocol( link ) ).toBeNull();
+			}
+		} );
+
+		it( 'should return null for a link that starts with a control character or a space', () => {
+			expect( getLinkProtocol( '\u0001javascript:alert(1)' ) ).toBeNull();
+			expect( getLinkProtocol( ' tel:+123' ) ).toBeNull();
 		} );
 	} );
 

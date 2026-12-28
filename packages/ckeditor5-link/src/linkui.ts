@@ -303,6 +303,7 @@ export class LinkUI extends Plugin {
 		const t = editor.locale.t;
 		const linkCommand: LinkCommand = editor.commands.get( 'link' )!;
 		const defaultProtocol = editor.config.get( 'link.defaultProtocol' );
+		const allowedProtocols = editor.config.get( 'link.allowedProtocols' );
 
 		const formView = new ( CssTransitionDisablerMixin( LinkFormView ) )( editor.locale, getFormValidators( editor ) );
 
@@ -321,7 +322,7 @@ export class LinkUI extends Plugin {
 		this.listenTo( formView, 'submit', () => {
 			if ( formView.isValid() ) {
 				const url = formView.urlInputView.fieldView.element!.value;
-				const parsedUrl = addLinkProtocolIfApplicable( url, defaultProtocol );
+				const parsedUrl = addLinkProtocolIfApplicable( url, defaultProtocol, allowedProtocols );
 				const displayedText = formView.displayedTextInputView.fieldView.element!.value;
 
 				editor.execute(

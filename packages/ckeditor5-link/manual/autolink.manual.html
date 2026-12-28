@@ -51,6 +51,56 @@
 					</ul>
 				</li>
 			</ol>
+			<h3>Protocols from <code>link.allowedProtocols</code></h3>
+			<p>
+				The editor allows these protocols: <code>https?</code>, <code>ftp</code>, <code>mailto</code>,
+				<code>tel</code>, <code>gemini</code>, <code>file</code>, <code>view-source</code>, <code>slack</code>,
+				<code>sms</code>. The autolink feature links <code>http</code>, <code>https</code>, <code>ftp</code>, <code>mailto</code>,
+				<code>tel</code>, <code>gemini</code>, <code>file</code>, and <code>view-source</code>
+				(<code>autoLinkProtocols</code>). The default protocol is <code>https://</code>.
+			</p>
+			<p>
+				The autolink feature does not change the existing content. Type the URLs below in the editor, or put the
+				caret right after a URL that is already there, and then press a key.
+			</p>
+			<ol>
+				<li>
+					Type <code>gemini://example.org</code>, <code>tel:+123456</code>, <code>file:///home/me/a.txt</code>, or
+					<code>view-source:example.com</code>, and then press space, <kbd>Enter</kbd>, or
+					<kbd>Shift</kbd>+<kbd>Enter</kbd>.
+				</li>
+				<li>Check that each of them gets linked with an unchanged URL (no <code>https://</code> in front).</li>
+				<li>
+					Type <code>Call tel:+123456.</code> and press <kbd>Enter</kbd>. Check that <code>tel:+123456</code> is
+					linked and the period is not a part of the link. Check the same with a space and with
+					<kbd>Shift</kbd>+<kbd>Enter</kbd>, and with <code>https://example.com/page.</code>.
+				</li>
+				<li>
+					Copy <code>tel:+123456.</code>, select some text, and paste. Check that the text is replaced and no
+					link is created.
+				</li>
+				<li>
+					Check that <code>gemini://</code>, <code>obsidian://open</code>, and <code>http://foo</code> do not get
+					linked.
+				</li>
+				<li>
+					Check that <code>slack:general</code> and <code>SMS:hello</code> (allowed, but not autolinked) do not
+					get linked.
+				</li>
+			</ol>
+			<h3>The protocol is kept after editing</h3>
+			<ol>
+				<li>Type <code>view-source:example.com</code> and a space.</li>
+				<li>
+					Put the caret in the link, press <kbd>Ctrl</kbd>+<kbd>K</kbd>, click "Edit link", and click "Update".
+					Check that the link is still <code>view-source:example.com</code> (no <code>https://</code>), also in its text.
+				</li>
+				<li>Copy the link, paste it at the end of the paragraph, and check the same.</li>
+				<li>
+					Select some text, press <kbd>Ctrl</kbd>+<kbd>K</kbd>, and insert <code>example.com:8080</code>. Check that
+					it becomes <code>https://example.com:8080</code>.
+				</li>
+			</ol>
 			<h3>Paste integration</h3>
 			<ol>
 				<li>Copy a URL to the clipboard</li>

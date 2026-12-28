@@ -35,10 +35,16 @@ const SAFE_URL_TEMPLATE = '^(?:(?:<protocols>):|[^a-z]|[a-z+.-]+(?:[^a-z+.:-]|$)
 const EMAIL_REG_EXP = /^[\S]+@((?![-_])(?:[-\w\u00a1-\uffff]{0,63}[^-_]\.))+(?:[a-z\u00a1-\uffff]{2,})$/i;
 
 // The regex checks for the protocol syntax ('xxxx://' or 'xxxx:')
-// or non-word characters at the beginning of the link ('/', '#' etc.).
-const PROTOCOL_REG_EXP = /^((\w+:(\/{2,})?)|(\W))/i;
+// or characters other than a letter, a digit, or '_' at the beginning of the link ('/', '#' etc.).
+const PROTOCOL_REG_EXP = /^((\w+:(\/{2,})?)|([^\p{L}\p{N}_]))/iu;
 
-const DEFAULT_LINK_PROTOCOLS = [
+/**
+ * The protocols allowed in links when {@link module:link/linkconfig~LinkConfig#allowedProtocols `config.link.allowedProtocols`}
+ * is not set.
+ *
+ * @internal
+ */
+export const DEFAULT_LINK_PROTOCOLS: Array<string> = [
 	'https?',
 	'ftps?',
 	'mailto'
@@ -177,12 +183,35 @@ export function isEmail( value: string ): boolean {
  * * it does not contain it already, and there is a {@link module:link/linkconfig~LinkConfig#defaultProtocol `defaultProtocol` }
  * configuration value provided,
  * * or the link is an email address.
+ *
+ * @param link The link to check.
+ * @param defaultProtocol The protocol to add.
+ * @param allowedProtocols The protocols from {@link module:link/linkconfig~LinkConfig#allowedProtocols `allowedProtocols`}.
+ * A link that starts with one of them already has a protocol, also when the protocol has `-` or `+`,
+ * for example `view-source:`. A protocol with a dot, such as `com.example:`, does not count.
  */
-export function addLinkProtocolIfApplicable( link: string, defaultProtocol?: string ): string {
+export function addLinkProtocolIfApplicable( link: string, defaultProtocol?: string, allowedProtocols: Array<string> = [] ): string {
 	const protocol = isEmail( link ) ? 'mailto:' : defaultProtocol;
-	const isProtocolNeeded = !!protocol && !linkHasProtocol( link );
+	const linkProtocol = getLinkProtocol( link );
+	// The protocols are tested with the colon, as `ensureSafeUrl()` does.
+	const hasAllowedProtocol = !!linkProtocol && new RegExp( `^(?:${ allowedProtocols.join( '|' ) }):$`, 'i' ).test( `${ linkProtocol }:` );
+	const isProtocolNeeded = !!protocol && !linkHasProtocol( link ) && !hasAllowedProtocol;
 
 	return link && isProtocolNeeded ? protocol + link : link;
+}
+
+/**
+ * Returns the protocol of the link in lowercase and without the colon, for example `https`, or `null` if the link has none.
+ *
+ * Only a name made of letters, digits, `+`, and `-` counts as a protocol, so a host with a port, such as `example.com:8080`,
+ * has no protocol and can get {@link module:link/linkconfig~LinkConfig#defaultProtocol `config.link.defaultProtocol`}.
+ *
+ * @internal
+ */
+export function getLinkProtocol( link: string ): string | null {
+	const match = /^([a-z][a-z\d+-]*):/i.exec( link );
+
+	return match ? match[ 1 ].toLowerCase() : null;
 }
 
 /**

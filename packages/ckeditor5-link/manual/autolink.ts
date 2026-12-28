@@ -22,7 +22,12 @@ ClassicEditor
 	.create( {
 		attachTo: document.querySelector( '#editor' ) as HTMLElement,
 		plugins: [ Bold, Typing, Paragraph, Undo, Enter, ShiftEnter, Link, AutoLink ],
-		toolbar: [ 'link', 'undo', 'redo' ]
+		toolbar: [ 'link', 'undo', 'redo' ],
+		link: {
+			allowedProtocols: [ 'https?', 'ftp', 'mailto', 'tel', 'gemini', 'file', 'view-source', 'slack', 'sms' ],
+			defaultProtocol: 'https://',
+			autoLinkProtocols: [ 'http', 'https', 'ftp', 'mailto', 'tel', 'gemini', 'file', 'view-source' ]
+		}
 	} )
 	.then( editor => {
 		window.editor = editor;

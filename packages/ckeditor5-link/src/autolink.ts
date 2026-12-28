@@ -13,7 +13,13 @@ import type { ModelDocumentSelectionChangeEvent, Model, ModelPosition, ModelRang
 import { Delete, TextWatcher, getLastTextLine, findAttributeRange, type TextWatcherMatchedDataEvent } from '@ckeditor/ckeditor5-typing';
 import type { EnterCommand, ShiftEnterCommand } from '@ckeditor/ckeditor5-enter';
 
-import { addLinkProtocolIfApplicable, linkHasProtocol } from './utils.js';
+import {
+	addLinkProtocolIfApplicable,
+	ensureSafeUrl,
+	getLinkProtocol,
+	linkHasProtocol,
+	DEFAULT_LINK_PROTOCOLS
+} from './utils.js';
 import { LinkEditing } from './linkediting.js';
 
 const MIN_LINK_LENGTH_WITH_SPACE_AT_END = 4; // Ie: "t.co " (length 5).
@@ -67,6 +73,18 @@ const URL_REG_EXP = new RegExp(
 			'(?:[a-z\\u00a1-\\uffff]{2,63})' +
 		')' +
 	')$', 'i' );
+
+// Matches `<protocol>:<text>` at the end of a text, for example `tel:+123456` or `gemini://example.org`.
+//
+// * Group 1: Line start or after a space.
+// * Group 2: Detected URL:
+//   * the protocol, for example `tel:` or `gemini:`, made of the same characters as in `getLinkProtocol()`,
+//   * optional slashes, then at least one character that is not a slash, so a bare `gemini://` is not linked,
+//   * no punctuation at the end, which belongs to the sentence. Typing, Enter, and Shift+Enter remove one such
+//     character before the check (see `removeTrailingPunctuation()`), so `tel:+123456.` is linked without the period.
+//
+// It is a regular expression literal, not `new RegExp()`, so bundlers can remove it when the module is not used.
+const PROTOCOL_URL_REG_EXP = /(^|\s)([a-z][a-z\d+-]*:\/*[^\s/]\S*(?<![!.:,;?]))$/i;
 
 const URL_GROUP_IN_MATCH = 2;
 
@@ -184,13 +202,11 @@ export class AutoLink extends Plugin {
 				return;
 			}
 
-			const matches = newLink.match( URL_REG_EXP );
-
 			// If the text in the clipboard has a URL, and that URL is the whole clipboard.
-			if ( matches && matches[ 2 ] === newLink ) {
+			if ( this._getUrlAtTextEnd( newLink ) === newLink ) {
 				model.change( writer => {
 					this._selectEntireLinks( writer, selectedRange );
-					linkCommand.execute( newLink );
+					linkCommand.execute( getFullUrl( newLink, editor.config.get( 'link.defaultProtocol' ) ) );
 				} );
 
 				evt.stop();
@@ -216,12 +232,10 @@ export class AutoLink extends Plugin {
 			mappedText = mappedText.slice( 0, -1 );
 
 			// 3. Remove punctuation at the end of the URL if it exists.
-			if ( '!.:,;?'.includes( mappedText[ mappedText.length - 1 ] ) ) {
-				mappedText = mappedText.slice( 0, -1 );
-			}
+			mappedText = removeTrailingPunctuation( mappedText );
 
 			// 4. Check text before last typed <kbd>Space</kbd> or punctuation.
-			const url = getUrlAtTextEnd( mappedText );
+			const url = this._getUrlAtTextEnd( mappedText );
 
 			if ( url ) {
 				return {
@@ -308,17 +322,47 @@ export class AutoLink extends Plugin {
 	private _checkAndApplyAutoLinkOnRange( rangeToCheck: ModelRange ): void {
 		const model = this.editor.model;
 		const { text, range } = getLastTextLine( rangeToCheck, model );
-
-		const url = getUrlAtTextEnd( text );
+		const mappedText = removeTrailingPunctuation( text );
+		const url = this._getUrlAtTextEnd( mappedText );
 
 		if ( url ) {
-			const linkRange = model.createRange(
-				range.end.getShiftedBy( -url.length ),
-				range.end
-			);
+			const linkEnd = range.end.getShiftedBy( mappedText.length - text.length );
+			const linkRange = model.createRange( linkEnd.getShiftedBy( -url.length ), linkEnd );
 
 			this._applyAutoLink( url, linkRange );
 		}
+	}
+
+	/**
+	 * Returns the URL or e-mail address at the end of the text that should be linked, or `null` if there is none.
+	 */
+	private _getUrlAtTextEnd( text: string ): string | null {
+		const { config } = this.editor;
+		const allowedProtocols = config.get( 'link.allowedProtocols' );
+		const defaultProtocol = config.get( 'link.defaultProtocol' );
+		// `false` works like an empty list.
+		const autoLinkProtocols = config.get( 'link.autoLinkProtocols' ) || [];
+		const url = findUrlAtTextEnd( text );
+
+		if ( !url ) {
+			return null;
+		}
+
+		const fullUrl = getFullUrl( url, defaultProtocol );
+
+		// The protocol of the link that will be created, as browsers read it. A link without one, such as `//example.com`,
+		// counts as `https`.
+		const protocol = getBrowserProtocol( fullUrl ) || 'https';
+
+		// `true` means the protocols from `config.link.allowedProtocols`, which are regular expression fragments, such as `https?`.
+		// They are tested with the colon, as `ensureSafeUrl()` does, so `(?!javascript:).+` does not allow `javascript`.
+		// The link must also pass `ensureSafeUrl()` itself, so the editor never renders it as `#`.
+		const isProtocolAllowed = autoLinkProtocols === true ?
+			new RegExp( `^(?:${ ( allowedProtocols || DEFAULT_LINK_PROTOCOLS ).join( '|' ) }):$`, 'i' ).test( `${ protocol }:` ) &&
+				ensureSafeUrl( fullUrl, allowedProtocols ) !== '#' :
+			autoLinkProtocols.includes( protocol );
+
+		return isProtocolAllowed ? url : null;
 	}
 
 	/**
@@ -331,9 +375,10 @@ export class AutoLink extends Plugin {
 		const model = this.editor.model;
 
 		const defaultProtocol = this.editor.config.get( 'link.defaultProtocol' );
-		const fullUrl = addLinkProtocolIfApplicable( url, defaultProtocol );
+		const fullUrl = getFullUrl( url, defaultProtocol );
+		const hasProtocol = !!getLinkProtocol( fullUrl ) || linkHasProtocol( fullUrl );
 
-		if ( !this.isEnabled || !isLinkAllowedOnRange( range, model ) || !linkHasProtocol( fullUrl ) || linkIsAlreadySet( range ) ) {
+		if ( !this.isEnabled || !isLinkAllowedOnRange( range, model ) || !hasProtocol || linkIsAlreadySet( range ) ) {
 			return;
 		}
 
@@ -366,8 +411,52 @@ function isSingleSpaceAtTheEnd( text: string ): boolean {
 	return text.length > MIN_LINK_LENGTH_WITH_SPACE_AT_END && text[ text.length - 1 ] === ' ' && text[ text.length - 2 ] !== ' ';
 }
 
-function getUrlAtTextEnd( text: string ): string | null {
-	const match = URL_REG_EXP.exec( text );
+/**
+ * Returns the URL or e-mail address at the end of the text, or `null` if there is none.
+ */
+function findUrlAtTextEnd( text: string ): string | null {
+	const webUrl = getUrlAtTextEnd( text, URL_REG_EXP );
+	const protocolUrl = getUrlAtTextEnd( text, PROTOCOL_URL_REG_EXP );
+
+	if ( webUrl ) {
+		return webUrl;
+	}
+
+	// `URL_REG_EXP` checks the web and e-mail addresses with these protocols. If it did not match such an address,
+	// the address is not valid, for example `http://foo`, so do not link it.
+	if ( protocolUrl && [ 'http', 'https', 'ftp', 'mailto' ].includes( getLinkProtocol( protocolUrl )! ) ) {
+		return null;
+	}
+
+	return protocolUrl;
+}
+
+/**
+ * Returns the protocol that browsers read from the URL, in lowercase and without the colon, or `null` for a relative URL.
+ * Browsers skip control characters and spaces at the start, and a protocol can have dots, so `\u0001com.example:x` has
+ * the `com.example` protocol, even though `getLinkProtocol()` finds none in it.
+ */
+function getBrowserProtocol( url: string ): string | null {
+	const match = /^[\u0000-\u0020]*([a-z][a-z\d+.-]*):/i.exec( url ); // eslint-disable-line no-control-regex
+
+	return match ? match[ 1 ].toLowerCase() : null;
+}
+
+/**
+ * Returns the URL of the link that autolink creates. A URL with a protocol, such as `view-source:example.com`, stays as it is.
+ * Other URLs get a protocol the same way as in the link form: an e-mail address gets `mailto:`, and a web address such as
+ * `www.example.com` gets `config.link.defaultProtocol`.
+ */
+function getFullUrl( url: string, defaultProtocol?: string ): string {
+	return getLinkProtocol( url ) ? url : addLinkProtocolIfApplicable( url, defaultProtocol );
+}
+
+function removeTrailingPunctuation( text: string ): string {
+	return '!.:,;?'.includes( text[ text.length - 1 ] ) ? text.slice( 0, -1 ) : text;
+}
+
+function getUrlAtTextEnd( text: string, urlRegExp: RegExp ): string | null {
+	const match = urlRegExp.exec( text );
 
 	return match ? match[ URL_GROUP_IN_MATCH ] : null;
 }

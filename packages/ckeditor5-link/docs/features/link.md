@@ -296,6 +296,10 @@ ClassicEditor
 	.catch( /* ... */ );
 ```
 
+Links that start with these protocols keep them: the [default protocol](#adding-default-link-protocol-to-external-links) is not added in front of them, also when the protocol contains a hyphen or a plus sign, such as `view-source:`. A protocol with a dot, such as `com.example:`, does not count, so such links get the default protocol. The protocols are regular expression fragments, so escape the plus sign in them, for example, `'svn\\+ssh'`.
+
+To make the [autolink feature](#autolink-feature) link URLs with these protocols too, list them in {@link module:link/linkconfig~LinkConfig#autoLinkProtocols `config.link.autoLinkProtocols`}, for example, `[ 'http', 'https', 'tel', 'sms' ]`. With such a configuration, typing `tel:+123456` followed by a space turns it into a link, while `slack:general` stays plain text. The list replaces the default `[ 'http', 'https', 'ftp', 'mailto' ]`, so it keeps `http` and `https` to go on linking web addresses. It leaves out `ftp` and `mailto` because the configuration above does not allow them: add only the protocols that `config.link.allowedProtocols` allows too, or the links lead nowhere in the editor. Unlike `config.link.allowedProtocols`, this option takes protocol names, not regular expressions. Set the option to `true` to link all protocols from `config.link.allowedProtocols`.
+
 <info-box warning>
 	Please remember that you customize this list at your own risk &ndash; adding unsafe protocols like `javascript` can lead to serious security vulnerabilities!
 </info-box>
@@ -416,6 +420,8 @@ attributes: {
 The {@link module:link/autolink~AutoLink `AutoLink`} feature will automatically turn URLs or email addresses into working links.
 
 To use the autolink function, press <kbd>Space</kbd>, <kbd>Enter</kbd>, or <kbd>Shift</kbd>+<kbd>Enter</kbd> after a link.
+
+The {@link module:link/linkconfig~LinkConfig#autoLinkProtocols `config.link.autoLinkProtocols`} option sets the protocols of the URLs that the autolink feature links. Add protocols such as `tel` or `gemini` to it to link URLs like `tel:+123456` or `gemini://example.org`, or remove `http`, `https`, and `ftp` to stop linking web addresses. See [Adding custom protocols in links](#adding-custom-protocols-in-links).
 
 <info-box>
 	You can always revert autolinking by the undo feature (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd>+<kbd>Z</kbd>) or the backspace (<kbd>⌫</kbd>) button.

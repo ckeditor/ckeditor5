@@ -101,6 +101,7 @@ export class LinkEditing extends Plugin {
 		editor.config.define( 'link', {
 			allowCreatingEmptyLinks: false,
 			addTargetToExternalLinks: false,
+			autoLinkProtocols: [ 'http', 'https', 'ftp', 'mailto' ],
 			toolbar: [ 'linkPreview', '|', 'editLink', 'linkProperties', 'unlink' ]
 		} );
 	}
@@ -422,6 +423,7 @@ export class LinkEditing extends Plugin {
 		const editor = this.editor;
 		const model = editor.model;
 		const defaultProtocol = this.editor.config.get( 'link.defaultProtocol' );
+		const allowedProtocols = this.editor.config.get( 'link.allowedProtocols' );
 
 		if ( !defaultProtocol ) {
 			return;
@@ -433,7 +435,8 @@ export class LinkEditing extends Plugin {
 
 				for ( const item of range.getItems() ) {
 					if ( item.hasAttribute( 'linkHref' ) ) {
-						const newLink = addLinkProtocolIfApplicable( item.getAttribute( 'linkHref' ) as string, defaultProtocol );
+						const link = item.getAttribute( 'linkHref' ) as string;
+						const newLink = addLinkProtocolIfApplicable( link, defaultProtocol, allowedProtocols );
 
 						writer.setAttribute( 'linkHref', newLink, item );
 					}

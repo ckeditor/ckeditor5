@@ -39,11 +39,13 @@ export {
 	isLinkableElement,
 	isLinkElement,
 	LINK_KEYSTROKE as _LINK_KEYSTROKE,
+	DEFAULT_LINK_PROTOCOLS as _DEFAULT_LINK_PROTOCOLS,
 	createLinkElement as _createLinkElement,
 	getLocalizedDecorators as _getLocalizedLinkDecorators,
 	normalizeDecorators as _normalizeLinkDecorators,
 	isEmail as _isEmailLink,
 	linkHasProtocol as _hasLinkProtocol,
+	getLinkProtocol as _getLinkProtocol,
 	openLink as _openLink,
 	extractTextFromLinkRange as _extractTextFromLinkRange
 } from './utils.js';

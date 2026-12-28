@@ -66,8 +66,59 @@ export interface LinkConfig {
 	 * 	.catch( ... );
 	 * ```
 	 *
+	 * A link that starts with one of these protocols keeps it:
+	 * {@link module:link/linkconfig~LinkConfig#defaultProtocol `config.link.defaultProtocol`} is not added in front of it,
+	 * also when the protocol has `-` or `+`, for example `view-source:`. The protocols are regular
+	 * expression fragments, so escape `+` in them, for example `'svn\\+ssh'`.
+	 *
+	 * Only a name made of letters, digits, `+`, and `-` counts as a protocol, so `example.com:8080` and `com.example://open`
+	 * get the default protocol even when a broad entry such as `'.+'` is on the list. A host name without a dot,
+	 * such as `my-host:8080`, looks like a protocol, so a broad entry keeps it as it is.
+	 *
+	 * To make the {@link module:link/autolink~AutoLink autolink feature} link URLs with these protocols, add them to
+	 * {@link module:link/linkconfig~LinkConfig#autoLinkProtocols `config.link.autoLinkProtocols`}.
 	 */
 	allowedProtocols?: Array<string>;
+
+	/**
+	 * The protocols of the URLs that the {@link module:link/autolink~AutoLink autolink feature} links when you type them
+	 * or paste them over selected text. Write the protocol names in lowercase and without the colon, for example `tel`.
+	 * A protocol name can have letters, digits, `+`, and `-`, but not a dot, so a host with a port, such as `example.com:8080`,
+	 * is not mistaken for a protocol.
+	 * Unlike in {@link module:link/linkconfig~LinkConfig#allowedProtocols `config.link.allowedProtocols`}, they are not
+	 * regular expressions, so write `'http', 'https'` and not `'https?'`.
+	 *
+	 * The default value, `[ 'http', 'https', 'ftp', 'mailto' ]`, links web addresses and email addresses. A list that you set
+	 * replaces it, so keep these protocols in it to go on linking such addresses. For example, `[ 'tel' ]` links only `tel:` URLs.
+	 * The protocol of a web address without one, such as `www.example.com`, comes from
+	 * {@link module:link/linkconfig~LinkConfig#defaultProtocol `config.link.defaultProtocol`}, so when it is `'ftps://'`,
+	 * add `ftps` to the list.
+	 *
+	 * Add other protocols to link URLs such as `tel:+123456` or `gemini://example.org`. Any text in the form
+	 * of `<protocol>:<text>` gets linked, for example `tel:hello`, so add only the protocols that your users need.
+	 * {@link module:link/linkconfig~LinkConfig#allowedProtocols `config.link.allowedProtocols`} must allow them too,
+	 * or the editing view renders the links as `#`.
+	 *
+	 * Set this option to `true` to link all protocols from `config.link.allowedProtocols`. This replaces the default list too,
+	 * so when `config.link.allowedProtocols` has no `mailto`, email addresses are not linked. Set it to an empty array
+	 * to turn the autolink feature off.
+	 *
+	 * ```ts
+	 * ClassicEditor
+	 * 	.create( {
+	 * 		link: {
+	 * 			allowedProtocols: [ 'https?', 'mailto', 'tel', 'gemini', 'slack' ],
+	 * 			// Links web addresses, email addresses, and `tel:` and `gemini:` URLs, but not `slack:` ones.
+	 * 			autoLinkProtocols: [ 'http', 'https', 'mailto', 'tel', 'gemini' ]
+	 * 		}
+	 * 	} )
+	 * 	.then( ... )
+	 * 	.catch( ... );
+	 * ```
+	 *
+	 * @default [ 'http', 'https', 'ftp', 'mailto' ]
+	 */
+	autoLinkProtocols?: Array<string> | true;
 
 	/**
 	 * When set to `true`, the form will accept an empty value in the URL field, creating a link with an empty `href` (`<a href="">`).

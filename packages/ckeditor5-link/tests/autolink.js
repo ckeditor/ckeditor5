@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { ClipboardPipeline } from '@ckeditor/ckeditor5-clipboard';
 import { ModelTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/modeltesteditor.js';
 import { VirtualTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/virtualtesteditor.js';
@@ -512,7 +512,48 @@ describe( 'AutoLink', () => {
 			expect( spy ).not.toHaveBeenCalled();
 		} );
 
+		const textsWithPunctuation = [
+			[ 'https://cksource.com.', 'https://cksource.com' ],
+			[ 'www.cksource.com.', 'https://www.cksource.com' ],
+			[ 'hello@cksource.com.', 'mailto:hello@cksource.com' ]
+		];
+
+		for ( const [ text, href ] of textsWithPunctuation ) {
+			it( `links "${ text }" without the punctuation on enter`, () => {
+				editor.config.set( 'link.defaultProtocol', 'https://' );
+				_setModelData( model, `<paragraph>See ${ text }[]</paragraph>` );
+
+				editor.execute( 'enter' );
+
+				expect( _getModelData( model, { withoutSelection: true } ) ).toBe(
+					`<paragraph>See <$text linkHref="${ href }">${ text.slice( 0, -1 ) }</$text>.</paragraph><paragraph></paragraph>`
+				);
+			} );
+		}
+
 		for ( const punctuation of '!.:,;?' ) {
+			it( `does not include "${ punctuation }" at the end of the link on enter`, () => {
+				_setModelData( model, `<paragraph>https://www.cksource.com/foo${ punctuation }[]</paragraph>` );
+
+				editor.execute( 'enter' );
+
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph><$text linkHref="https://www.cksource.com/foo">https://www.cksource.com/foo</$text>' +
+					`${ punctuation }</paragraph><paragraph>[]</paragraph>`
+				);
+			} );
+
+			it( `does not include "${ punctuation }" at the end of the link on shift enter`, () => {
+				_setModelData( model, `<paragraph>https://www.cksource.com/foo${ punctuation }[]</paragraph>` );
+
+				editor.execute( 'shiftEnter' );
+
+				expect( _getModelData( model ) ).toBe(
+					'<paragraph><$text linkHref="https://www.cksource.com/foo">https://www.cksource.com/foo</$text>' +
+					`${ punctuation }<softBreak></softBreak>[]</paragraph>`
+				);
+			} );
+
 			it( `does not include "${ punctuation }" at the end of the link after space`, () => {
 				simulateTyping( `https://www.cksource.com${ punctuation } ` );
 
@@ -630,6 +671,608 @@ describe( 'AutoLink', () => {
 			}
 		} );
 	} );
+
+	describe( 'URLs with protocols from config.link.allowedProtocols', () => {
+		let model;
+
+		beforeEach( async () => {
+			editor = await createEditor( [ 'https?', 'gemini', 'tel', 'file', 'view-source', 'ftps?', 'mailto' ] );
+			model = editor.model;
+
+			_setModelData( model, '<paragraph>[]</paragraph>' );
+		} );
+
+		afterEach( () => editor.destroy() );
+
+		const supportedURLs = [
+			'gemini://example.org',
+			'gemini://example.org/path/file.gmi?query#hash',
+			'GEMINI://example.org',
+			'gemini:example',
+			'tel:+123456',
+			'file:///home/me/a.txt',
+			'view-source:https://example.com',
+			'ftps://foo.bar/',
+			'mailto:hello@example.com'
+		];
+
+		for ( const supportedURL of supportedURLs ) {
+			it( `links "${ supportedURL }" after a space`, () => {
+				simulateTyping( supportedURL + ' ' );
+
+				expect( _getModelData( model ) ).toBe(
+					`<paragraph><$text linkHref="${ supportedURL }">${ supportedURL }</$text> []</paragraph>`
+				);
+			} );
+		}
+
+		const unsupportedURLs = [
+			// No target after the protocol.
+			'gemini://',
+			'gemini:',
+			'file:///',
+			// The protocol is not allowed.
+			'obsidian://open?vault=notes',
+			// The protocol must be the whole scheme.
+			'xgemini://example.org',
+			'gemini-x://example.org',
+			// Web protocols keep the host check.
+			'http://foo',
+			'https://foo',
+			'http:foo'
+		];
+
+		for ( const unsupportedURL of unsupportedURLs ) {
+			it( `does not link "${ unsupportedURL }" after a space`, () => {
+				simulateTyping( unsupportedURL + ' ' );
+
+				expect( _getModelData( model ) ).toBe( `<paragraph>${ unsupportedURL } []</paragraph>` );
+			} );
+		}
+
+		it( 'links a URL that follows other text', () => {
+			simulateTyping( 'Visit gemini://example.org ' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph>Visit <$text linkHref="gemini://example.org">gemini://example.org</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'does not include the punctuation at the end of the URL', () => {
+			simulateTyping( 'Call tel:+123456. ' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph>Call <$text linkHref="tel:+123456">tel:+123456</$text>. []</paragraph>'
+			);
+		} );
+
+		it( 'does not add the default protocol', () => {
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			simulateTyping( 'view-source:example.com ' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph><$text linkHref="view-source:example.com">view-source:example.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'still adds the default protocol to web addresses', () => {
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			simulateTyping( 'www.cksource.com ' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph><$text linkHref="https://www.cksource.com">www.cksource.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'links a URL on enter', () => {
+			_setModelData( model, '<paragraph>gemini://example.org[]</paragraph>' );
+
+			editor.execute( 'enter' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph><$text linkHref="gemini://example.org">gemini://example.org</$text></paragraph>' +
+				'<paragraph>[]</paragraph>'
+			);
+		} );
+
+		it( 'does not link a URL that ends with two punctuation characters', () => {
+			simulateTyping( 'Call tel:+123456.. ' );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>Call tel:+123456.. []</paragraph>' );
+		} );
+
+		it( 'does not include the punctuation at the end of the URL on enter', () => {
+			_setModelData( model, '<paragraph>Call tel:+123456.[]</paragraph>' );
+
+			editor.execute( 'enter' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph>Call <$text linkHref="tel:+123456">tel:+123456</$text>.</paragraph>' +
+				'<paragraph>[]</paragraph>'
+			);
+		} );
+
+		it( 'links a URL on shift enter', () => {
+			_setModelData( model, '<paragraph>gemini://example.org[]</paragraph>' );
+
+			editor.execute( 'shiftEnter' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph><$text linkHref="gemini://example.org">gemini://example.org</$text><softBreak></softBreak>[]</paragraph>'
+			);
+		} );
+
+		it( 'links the selected text when a URL is pasted', () => {
+			_setModelData( model, '<paragraph>some [selected] text</paragraph>' );
+
+			pasteText( 'gemini://example.org' );
+
+			expect( _getModelData( model ) ).toBe(
+				'<paragraph>some [<$text linkHref="gemini://example.org">selected</$text>] text</paragraph>'
+			);
+		} );
+
+		for ( const punctuation of '!.:,;?' ) {
+			it( `does not link the selected text when a pasted URL ends with "${ punctuation }"`, () => {
+				_setModelData( model, '<paragraph>some [selected] text</paragraph>' );
+
+				pasteText( `gemini://example.org${ punctuation }` );
+
+				expect( _getModelData( model ) ).toBe( `<paragraph>some gemini://example.org${ punctuation }[] text</paragraph>` );
+			} );
+		}
+
+		it( 'does not link the selected text when a bare protocol is pasted', () => {
+			_setModelData( model, '<paragraph>some [selected] text</paragraph>' );
+
+			pasteText( 'gemini://' );
+
+			expect( _getModelData( model ) ).toBe( '<paragraph>some gemini://[] text</paragraph>' );
+		} );
+
+		function pasteText( text ) {
+			editor.editing.view.document.fire( 'paste', {
+				dataTransfer: {
+					getData: type => type === 'text/plain' ? text : ''
+				},
+				preventDefault() {},
+				stopPropagation() {}
+			} );
+		}
+	} );
+
+	describe( 'URLs with protocols from config.link.autoLinkProtocols set to an array', () => {
+		afterEach( () => editor.destroy() );
+
+		it( 'checks the protocol written in a URL that contains "@"', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'https' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'https://user@example.com ssh://git@github.com user:pass@example.com hello@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="https://user@example.com">https://user@example.com</$text> ' +
+				'ssh://git@github.com user:pass@example.com hello@example.com []</paragraph>'
+			);
+		} );
+
+		it( 'links an e-mail address that starts with a non-ASCII letter with mailto', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'ćma@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="mailto:ćma@example.com">ćma@example.com</$text> []</paragraph>'
+			);
+
+			editor.config.set( 'link.autoLinkProtocols', [ 'https' ] );
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'ćma@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>ćma@example.com []</paragraph>' );
+		} );
+
+		it( 'links a path with "@" as a relative link, as before', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'http', 'https', 'ftp', 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '/users/john@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="/users/john@example.com">/users/john@example.com</$text> []</paragraph>'
+			);
+
+			editor.config.set( 'link.autoLinkProtocols', [ 'mailto' ] );
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '/users/john@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>/users/john@example.com []</paragraph>' );
+		} );
+
+		it( 'checks a protocol-relative URL as https', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'https' ] } );
+			editor.config.set( 'link.defaultProtocol', 'http://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '//cksource.com //user@cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="//cksource.com">//cksource.com</$text> ' +
+				'<$text linkHref="//user@cksource.com">//user@cksource.com</$text> []</paragraph>'
+			);
+
+			editor.config.set( 'link.autoLinkProtocols', [ 'http', 'mailto' ] );
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '//cksource.com //user@cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>//cksource.com //user@cksource.com []</paragraph>' );
+		} );
+
+		it( 'checks a web address without a protocol with the protocol from config.link.defaultProtocol', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'http' ] } );
+			editor.config.set( 'link.defaultProtocol', 'http://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'www.cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="http://www.cksource.com">www.cksource.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'gives the pasted URL the same protocol as a typed one', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'http', 'mailto' ] } );
+			editor.config.set( 'link.defaultProtocol', 'http://' );
+
+			const cases = [ [ 'www.cksource.com', 'http://www.cksource.com' ], [ 'hello@cksource.com', 'mailto:hello@cksource.com' ] ];
+
+			for ( const [ text, href ] of cases ) {
+				_setModelData( editor.model, '<paragraph>some [selected] text</paragraph>' );
+				editor.editing.view.document.fire( 'paste', {
+					dataTransfer: {
+						getData: type => type === 'text/plain' ? text : ''
+					},
+					preventDefault() {},
+					stopPropagation() {}
+				} );
+
+				expect( _getModelData( editor.model ) ).toBe(
+					`<paragraph>some [<$text linkHref="${ href }">selected</$text>] text</paragraph>`
+				);
+			}
+		} );
+
+		it( 'does not link an e-mail-like text that browsers read with another protocol after a control character', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'http', 'https', 'ftp', 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '\u0001javascript:alert(1)//@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>\u0001javascript:alert(1)//@example.com []</paragraph>' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '\u0001com.example:x@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>\u0001com.example:x@example.com []</paragraph>' );
+		} );
+
+		it( 'does not link anything when set to false', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: false } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'https://cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>https://cksource.com []</paragraph>' );
+		} );
+
+		it( 'does not link a web address when config.link.defaultProtocol has a protocol that is not on the list', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'http', 'https', 'ftp', 'mailto' ] } );
+			editor.config.set( 'link.defaultProtocol', 'ftps://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'www.cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>www.cksource.com []</paragraph>' );
+
+			editor.config.set( 'link.autoLinkProtocols', [ 'ftps' ] );
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'www.cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="ftps://www.cksource.com">www.cksource.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'links an e-mail address with the default value', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'http', 'https', 'ftp', 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'hello@example.com ssh://git@github.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="mailto:hello@example.com">hello@example.com</$text> ssh://git@github.com []</paragraph>'
+			);
+		} );
+
+		it( 'does not link a URL without a protocol without web protocols', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '//cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>//cksource.com []</paragraph>' );
+
+			_setModelData( editor.model, '<paragraph>some [selected] text</paragraph>' );
+			editor.editing.view.document.fire( 'paste', {
+				dataTransfer: {
+					getData: type => type === 'text/plain' ? 'www.cksource.com' : ''
+				},
+				preventDefault() {},
+				stopPropagation() {}
+			} );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>some www.cksource.com[] text</paragraph>' );
+		} );
+
+		it( 'links a protocol-relative URL, as before', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'https' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( '//cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="//cksource.com">//cksource.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'keeps the protocol of a URL that starts with digits, also with config.link.defaultProtocol', async () => {
+			editor = await createEditor( [ 'https?', 'view-source', 'ms-foo' ], {
+				autoLinkProtocols: [ 'https', 'view-source', 'ms-foo' ]
+			} );
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'view-source:127.0.0.1 ms-foo:123 ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="view-source:127.0.0.1">view-source:127.0.0.1</$text> ' +
+				'<$text linkHref="ms-foo:123">ms-foo:123</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'does not add config.link.defaultProtocol to a URL with a protocol that is not allowed', async () => {
+			editor = await createEditor( [ 'https?' ], { autoLinkProtocols: [ 'ms-foo' ] } );
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'ms-foo:123 ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph><$text linkHref="ms-foo:123">ms-foo:123</$text> []</paragraph>' );
+		} );
+
+		it( 'links only the protocols from the array', async () => {
+			editor = await createEditor( [ 'https?', 'tel', 'gemini', 'slack' ], { autoLinkProtocols: [ 'tel', 'gemini' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'tel:+123456 gemini://example.org slack:general ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="tel:+123456">tel:+123456</$text> ' +
+				'<$text linkHref="gemini://example.org">gemini://example.org</$text> slack:general []</paragraph>'
+			);
+		} );
+
+		it( 'links a protocol written in uppercase', async () => {
+			editor = await createEditor( [ 'https?', 'tel' ], { autoLinkProtocols: [ 'tel' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'TEL:+123456 ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="TEL:+123456">TEL:+123456</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'links an e-mail address also when config.link.allowedProtocols does not allow mailto', async () => {
+			editor = await createEditor( [ 'https?', 'tel' ], { autoLinkProtocols: [ 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'mailto:hello@example.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="mailto:hello@example.com">mailto:hello@example.com</$text> []</paragraph>'
+			);
+		} );
+	} );
+
+	describe( 'config.link.autoLinkProtocols', () => {
+		afterEach( () => editor.destroy() );
+
+		it( 'links web and e-mail addresses by default', async () => {
+			editor = await VirtualTestEditor.create( {
+				plugins: [ Paragraph, Input, LinkEditing, AutoLink ],
+				link: { allowedProtocols: [ 'https?', 'mailto', 'gemini', 'tel' ] }
+			} );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'gemini://example.org tel:+123456 mailto:foo ftp://cksource.com hello@cksource.com ' );
+
+			expect( editor.config.get( 'link.autoLinkProtocols' ) ).toEqual( [ 'http', 'https', 'ftp', 'mailto' ] );
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph>gemini://example.org tel:+123456 mailto:foo ' +
+				'<$text linkHref="ftp://cksource.com">ftp://cksource.com</$text> ' +
+				'<$text linkHref="mailto:hello@cksource.com">hello@cksource.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'does not link web addresses without web protocols', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'mailto' ] } );
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'https://cksource.com www.cksource.com hello@cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph>https://cksource.com www.cksource.com ' +
+				'<$text linkHref="mailto:hello@cksource.com">hello@cksource.com</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'does not link the selected text when a pasted URL has a protocol that is not on the list', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'mailto' ] } );
+
+			_setModelData( editor.model, '<paragraph>some [selected] text</paragraph>' );
+			editor.editing.view.document.fire( 'paste', {
+				dataTransfer: {
+					getData: type => type === 'text/plain' ? 'https://cksource.com' : ''
+				},
+				preventDefault() {},
+				stopPropagation() {}
+			} );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>some https://cksource.com[] text</paragraph>' );
+		} );
+
+		it( 'links the selected text when a URL without a protocol is pasted, as before', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: [ 'https' ] } );
+
+			_setModelData( editor.model, '<paragraph>some [selected] text</paragraph>' );
+			editor.editing.view.document.fire( 'paste', {
+				dataTransfer: {
+					getData: type => type === 'text/plain' ? 'www.cksource.com' : ''
+				},
+				preventDefault() {},
+				stopPropagation() {}
+			} );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph>some [<$text linkHref="www.cksource.com">selected</$text>] text</paragraph>'
+			);
+		} );
+
+		it( 'does not link anything when it is empty', async () => {
+			editor = await createEditor( [ 'https?', 'mailto', 'tel' ], { autoLinkProtocols: [] } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'https://cksource.com hello@cksource.com tel:+123456 ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph>https://cksource.com hello@cksource.com tel:+123456 []</paragraph>'
+			);
+		} );
+
+		it( 'does not treat a host with a port as a protocol when config.link.allowedProtocols has a broad pattern', async () => {
+			editor = await createEditor( [ '.+' ], { autoLinkProtocols: true } );
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'www.cksource.com:8080 cksource.com:8080 ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>www.cksource.com:8080 cksource.com:8080 []</paragraph>' );
+		} );
+
+		it( 'reads config.link.allowedProtocols with the colon, as the editor does, when it is true', async () => {
+			editor = await createEditor( [ '(?!javascript:|data:).+' ], { autoLinkProtocols: true } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'javascript:alert(1) data:text/html,x tel:+123456 ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph>javascript:alert(1) data:text/html,x <$text linkHref="tel:+123456">tel:+123456</$text> []</paragraph>'
+			);
+		} );
+
+		it( 'does not link a URL that the editor renders as "#" when it is true', async () => {
+			editor = await createEditor( [ '(?!javascript:alert).+' ], { autoLinkProtocols: true } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'javascript:alert(1) ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>javascript:alert(1) []</paragraph>' );
+		} );
+
+		it( 'does not link a protocol with a digit that config.link.allowedProtocols does not have when it is true', async () => {
+			editor = await createEditor( [ 'https?', 'mailto' ], { autoLinkProtocols: true } );
+			editor.config.set( 'link.defaultProtocol', 'https://' );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 's3:bucket server1:8080/path web1.example.com:8080 ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph>s3:bucket server1:8080/path web1.example.com:8080 []</paragraph>'
+			);
+		} );
+
+		it( 'links the default allowed protocols when it is true and config.link.allowedProtocols is not set', async () => {
+			editor = await createEditor( undefined, { autoLinkProtocols: true } );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'ftps://example.org gemini://example.org https://cksource.com ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="ftps://example.org">ftps://example.org</$text> gemini://example.org ' +
+				'<$text linkHref="https://cksource.com">https://cksource.com</$text> []</paragraph>'
+			);
+		} );
+	} );
+
+	describe( 'URLs with protocols from config.link.allowedProtocols written as regular expressions', () => {
+		afterEach( () => editor.destroy() );
+
+		it( 'ignores an empty protocol', async () => {
+			editor = await createEditor( [ '' ] );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'Text :foo ' );
+
+			expect( _getModelData( editor.model ) ).toBe( '<paragraph>Text :foo []</paragraph>' );
+		} );
+
+		it( 'links URLs when the protocols have capturing groups or uppercase letters', async () => {
+			editor = await createEditor( [ '(gemini)', 'TEL' ] );
+
+			_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+			simulateTyping( 'gemini://example.org tel:+123456 ' );
+
+			expect( _getModelData( editor.model ) ).toBe(
+				'<paragraph><$text linkHref="gemini://example.org">gemini://example.org</$text> ' +
+				'<$text linkHref="tel:+123456">tel:+123456</$text> []</paragraph>'
+			);
+		} );
+	} );
+
+	describe( 'URLs with protocols when config.link.allowedProtocols has no extra protocols', () => {
+		afterEach( () => editor.destroy() );
+
+		for ( const allowedProtocols of [ undefined, [ 'https?', 'ftp' ] ] ) {
+			it( `does not link "gemini://example.org" when the option is ${ JSON.stringify( allowedProtocols ) }`, async () => {
+				editor = await createEditor( allowedProtocols );
+
+				_setModelData( editor.model, '<paragraph>[]</paragraph>' );
+				simulateTyping( 'gemini://example.org https://cksource.com ' );
+
+				expect( _getModelData( editor.model ) ).toBe(
+					'<paragraph>gemini://example.org ' +
+					'<$text linkHref="https://cksource.com">https://cksource.com</$text> []</paragraph>'
+				);
+			} );
+		}
+	} );
+
+	async function createEditor( allowedProtocols, { autoLinkProtocols = true } = {} ) {
+		const editor = await VirtualTestEditor.create( {
+			plugins: [ Paragraph, Input, Enter, ShiftEnter, ClipboardPipeline, LinkEditing, AutoLink ],
+			link: { allowedProtocols, autoLinkProtocols }
+		} );
+
+		// VirtualTestEditor has no DOM, so this method must be stubbed. Otherwise it will throw as it accesses the DOM.
+		vi.spyOn( editor.editing.view, 'scrollToTheSelection' ).mockImplementation( () => {} );
+
+		return editor;
+	}
 
 	describe( 'Undo integration', () => {
 		let model;

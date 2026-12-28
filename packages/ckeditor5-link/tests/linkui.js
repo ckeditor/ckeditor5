@@ -2052,6 +2052,21 @@ describe( 'LinkUI', () => {
 				return editor.destroy();
 			} );
 
+			it( 'should not add a protocol to a link with a protocol from `config.link.allowedProtocols`', async () => {
+				const { editor, formView } = await createEditorWithLinkConfig( {
+					defaultProtocol: 'https://',
+					allowedProtocols: [ 'https?', 'view-source' ]
+				} );
+				const linkCommandSpy = vi.spyOn( editor.commands.get( 'link' ), 'execute' );
+
+				formView.urlInputView.fieldView.value = 'view-source:example.com';
+				formView.fire( 'submit' );
+
+				expect( linkCommandSpy.mock.calls[ 0 ][ 0 ] ).toBe( 'view-source:example.com' );
+
+				return editor.destroy();
+			} );
+
 			it( 'should not add a protocol to the local links even when `config.link.defaultProtocol` configured', async () => {
 				const { editor, formView } = await createEditorWithLinkConfig( { defaultProtocol: 'http://' } );
 				const linkCommandSpy = vi.spyOn( editor.commands.get( 'link' ), 'execute' );
