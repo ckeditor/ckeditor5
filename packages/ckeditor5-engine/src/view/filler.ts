@@ -155,7 +155,7 @@ export function getDataWithoutFiller( domText: Text | string ): string {
 
 /**
  * Assign key observer which move cursor from the end of the inline filler to the beginning of it when
- * the left arrow is pressed, so the filler does not break navigation.
+ * the backward arrow is pressed, so the filler does not break navigation.
  *
  * @param view View controller instance we should inject quirks handling on.
  * @internal
@@ -165,10 +165,10 @@ export function injectQuirksHandling( view: EditingView ): void {
 }
 
 /**
- * Move cursor from the end of the inline filler to the beginning of it when, so the filler does not break navigation.
+ * Move cursor from the end of the inline filler to the beginning of it, so the filler does not break navigation.
  */
 function jumpOverInlineFiller( evt: unknown, data: ViewDocumentDomEventData & KeystrokeInfo ) {
-	if ( data.keyCode == keyCodes.arrowleft ) {
+	if ( data.keyCode == keyCodes.arrowleft || data.keyCode == keyCodes.arrowright ) {
 		const domSelection = getSelection( data.domTarget );
 
 		if ( domSelection && domSelection.rangeCount == 1 && domSelection.getRangeAt( 0 ).collapsed ) {
@@ -176,7 +176,13 @@ function jumpOverInlineFiller( evt: unknown, data: ViewDocumentDomEventData & Ke
 			const domOffset = domSelection.getRangeAt( 0 ).startOffset;
 
 			if ( startsWithFiller( domParent ) && domOffset <= INLINE_FILLER_LENGTH ) {
-				domSelection.collapse( domParent, 0 );
+				const parent = domParent.parentElement;
+				const isRtl = parent && getComputedStyle( parent ).direction == 'rtl';
+				const backwardKey = isRtl ? keyCodes.arrowright : keyCodes.arrowleft;
+
+				if ( data.keyCode == backwardKey ) {
+					domSelection.collapse( domParent, 0 );
+				}
 			}
 		}
 	}
