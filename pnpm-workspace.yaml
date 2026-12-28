@@ -14,15 +14,22 @@ allowBuilds:
 
 # This section must be synchronized with `ckeditor/ckeditor5-commercial`.
 overrides:
-  '@tufjs/models>minimatch@^10': '^11.0.3'
-  'glob@^13': '^14.0.3'
-  'http-proxy-agent@^5': '^6.1.1'
-  'ignore-walk>minimatch@^10': '^11.0.3'
-  'katex@^0.16': '^0.18.10'
-  'uuid@^8': '^14.0.0'
-  'zod@^4': '^4.6.6'
   '@earendil-works/pi-coding-agent>minimatch@^11': '^11.0.10'
+  'css-select@^5>domutils@^3': '^4.1.0'
+  'css-what@^6': '^8.1.0'
+  'glob@^13': '^14.0.3'
+  'htmlparser2>domutils@^3': '^4.1.0'
+  'http-proxy-agent@^5': '^6.1.1'
+  'katex@^0.16': '^0.18.10'
+  'minimatch@^10': '^11.0.10'
+  'pacote@^21>@npmcli/run-script@^10': '^11.0.1'
+  'pacote@^21>tar@^7': '^8.2.1'
+  'protobufjs@^7': '^7.6.6'
+  'semver@^7': '^7.8.6'
+  'typedoc>minimatch@^10': '^10.2.6'
+  'uuid@^8': '^14.0.0'
   'ws@^8': '^8.23.1'
+  'zod@^4': '^4.6.6'
 
 minimumReleaseAge: 4320 # 3 days
 minimumReleaseAgeExclude:
