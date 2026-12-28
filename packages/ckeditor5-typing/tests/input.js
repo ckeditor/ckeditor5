@@ -988,6 +988,65 @@ describe( 'Input', () => {
 				expect( insertTextCommandSpy ).not.toHaveBeenCalled();
 			} );
 
+			it( 'should handle null text without throwing when replacing selected text', () => {
+				const viewParagraph = viewDocument.getRoot().getChild( 0 );
+				const modelParagraph = editor.model.document.getRoot().getChild( 0 );
+
+				viewDocument.fire( 'insertText', {
+					text: null,
+					selection: view.createSelection( view.createRange(
+						view.createPositionAt( viewParagraph.getChild( 0 ), 0 ),
+						view.createPositionAt( viewParagraph.getChild( 0 ), 'end' )
+					) ),
+					preventDefault: vi.fn(),
+					domEvent: {
+						defaultPrevented: true
+					}
+				} );
+
+				expect( insertTextCommandSpy ).toHaveBeenCalledOnce();
+
+				const firstCallArgs = insertTextCommandSpy.mock.calls[ 0 ][ 0 ];
+
+				expect( firstCallArgs.text ).toEqual( '' );
+				expect( firstCallArgs.selection.isEqual( editor.model.createSelection( modelParagraph, 'in' ) ) ).toBe( true );
+			} );
+
+			it( 'should update model data correctly for null text with non-collapsed and collapsed selections', () => {
+				insertTextCommandSpy.mockRestore();
+
+				const viewParagraph = viewDocument.getRoot().getChild( 0 );
+
+				// Non-collapsed selection: "foo" -> "".
+				viewDocument.fire( 'insertText', {
+					text: null,
+					selection: view.createSelection( view.createRange(
+						view.createPositionAt( viewParagraph.getChild( 0 ), 0 ),
+						view.createPositionAt( viewParagraph.getChild( 0 ), 'end' )
+					) ),
+					preventDefault: vi.fn(),
+					domEvent: {
+						defaultPrevented: true
+					}
+				} );
+
+				expect( _getModelData( editor.model ) ).toEqual( '<paragraph>[]</paragraph>' );
+
+				// Collapsed selection: no-op.
+				_setModelData( editor.model, '<paragraph>bar[]</paragraph>' );
+
+				viewDocument.fire( 'insertText', {
+					text: null,
+					selection: view.createSelection( viewDocument.getRoot().getChild( 0 ).getChild( 0 ), 'end' ),
+					preventDefault: vi.fn(),
+					domEvent: {
+						defaultPrevented: true
+					}
+				} );
+
+				expect( _getModelData( editor.model ) ).toEqual( '<paragraph>bar[]</paragraph>' );
+			} );
+
 			it( 'should delete selected content on 229 keydown while composing', () => {
 				const spy = vi.spyOn( editor.model, 'deleteContent' );
 				const root = editor.model.document.getRoot();
