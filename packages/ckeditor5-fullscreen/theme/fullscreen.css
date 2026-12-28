@@ -114,9 +114,30 @@ Fullscreen layout:
 		border-top: 1px solid var(--ck-editor-frame-border-color);
 		border-left: 1px solid var(--ck-editor-frame-border-color);
 		border-right: 1px solid var(--ck-editor-frame-border-color);
-		/* Backward compatibility: reads the legacy `--ck-border-radius` first if overridden. */
-		border-radius: var(--ck-border-radius, var(--ck-radius-base)) 0;
 	}
+}
+
+/*
+ * Only the top corners of the editor in a custom container are rounded. The main wrapper gets the same radius as the
+ * top wrapper, so its background stays inside the rounded corners. The first bar (the menu bar, or the toolbar if the
+ * menu bar is not shown) has an opaque background, so its top corners are rounded one border width tighter to fit
+ * inside the border of the top wrapper. `overflow: hidden` on the top wrapper would cut off the dropdown panels.
+ *
+ * `:where()` keeps the specificity low, so integrators can change the radius of the wrappers and the menu bar with
+ * simple selectors.
+ */
+:where(.ck-fullscreen__main-wrapper_custom-container),
+:where(.ck-fullscreen__main-wrapper_custom-container .ck-fullscreen__top-wrapper) {
+	/* An internal helper (not a token). Backward compatibility: reads the legacy `--ck-border-radius` first if
+	   overridden. Both wrappers declare it, so `--ck-border-radius` set only on the top wrapper works too. */
+	--_ck-fullscreen-top-border-radius: var(--ck-border-radius, var(--ck-radius-base));
+
+	border-radius: var(--_ck-fullscreen-top-border-radius) var(--_ck-fullscreen-top-border-radius) 0 0;
+}
+
+:where(.ck-fullscreen__main-wrapper_custom-container .ck-fullscreen__menu-bar > .ck-menu-bar) {
+	border-top-left-radius: calc(var(--_ck-fullscreen-top-border-radius) - 1px);
+	border-top-right-radius: calc(var(--_ck-fullscreen-top-border-radius) - 1px);
 }
 
 .ck-fullscreen__menu-bar .ck.ck-menu-bar {
@@ -127,6 +148,16 @@ Fullscreen layout:
 	border-left: 0;
 	border-right: 0;
 	border-radius: 0;
+}
+
+/*
+ * The toolbar is the first bar if the menu bar is not shown. The top wrapper already draws the top border. The rule has
+ * the same specificity as the general toolbar rule above, so it has to stay after it.
+ */
+:where(.ck-fullscreen__main-wrapper_custom-container .ck-fullscreen__menu-bar:empty) + .ck.ck-fullscreen__toolbar > .ck-toolbar {
+	border-top: 0;
+	border-top-left-radius: calc(var(--_ck-fullscreen-top-border-radius) - 1px);
+	border-top-right-radius: calc(var(--_ck-fullscreen-top-border-radius) - 1px);
 }
 
 .ck-fullscreen__main-wrapper .ck-fullscreen__editable-wrapper {
