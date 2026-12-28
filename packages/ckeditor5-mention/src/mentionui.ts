@@ -368,7 +368,8 @@ export class MentionUI extends Plugin {
 			const markerDefinition = getLastValidMarkerInText( feedsWithPattern, data.text );
 			const selection = editor.model.document.selection;
 			const focus = selection.focus;
-			const markerPosition = editor.model.createPositionAt( focus!.parent, markerDefinition!.position );
+			// `data.text` starts after the last inline element (e.g. a soft break), not at the beginning of the block.
+			const markerPosition = data.range.start.getShiftedBy( markerDefinition!.position );
 
 			if ( isPositionInExistingMention( focus! ) || isMarkerInExistingMention( markerPosition ) ) {
 				this._hideUIAndRemoveMarker();

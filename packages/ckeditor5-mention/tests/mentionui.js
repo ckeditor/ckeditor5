@@ -1225,6 +1225,66 @@ describe( 'MentionUI', () => {
 				expect( model.markers.has( 'mention' ) ).toBe( true );
 				expect( mentionsView.items ).toHaveLength( 3 );
 			} );
+
+			describe( 'after a <softBreak>', () => {
+				beforeEach( () => {
+					model.schema.register( 'softBreak', {
+						allowWhere: '$text',
+						isInline: true
+					} );
+
+					editor.conversion.elementToElement( { model: 'softBreak', view: 'br' } );
+				} );
+
+				// https://github.com/ckeditor/ckeditor5/issues/19807
+				it( 'should hide panel after inserting a mention', async () => {
+					_setModelData( model, '<paragraph>foo<softBreak></softBreak>[]</paragraph>' );
+
+					model.change( writer => {
+						writer.insertText( '@', doc.selection.getFirstPosition() );
+					} );
+
+					await waitForDebounce();
+
+					expect( panelView.isVisible ).toBe( true );
+
+					// Inserts "@marry" and a space. All "Marry *" could match here if it wasn't for the existing mention.
+					editor.execute( 'mention', {
+						marker: '@',
+						mention: '@marry',
+						range: model.markers.get( 'mention' ).getRange()
+					} );
+
+					await waitForDebounce();
+
+					expect( panelView.isVisible ).toBe( false );
+					expect( model.markers.has( 'mention' ) ).toBe( false );
+				} );
+
+				it( 'should show panel for a new marker when the block starts with an existing mention', async () => {
+					_setModelData( model, '<paragraph>@marry<softBreak></softBreak>[]</paragraph>' );
+
+					model.change( writer => {
+						const paragraph = doc.getRoot().getChild( 0 );
+						const range = writer.createRange(
+							writer.createPositionAt( paragraph, 0 ),
+							writer.createPositionAt( paragraph, 6 )
+						);
+
+						writer.setAttribute( 'mention', { id: '@marry', uid: 1234 }, range );
+					} );
+
+					model.change( writer => {
+						writer.insertText( '@', doc.selection.getFirstPosition() );
+					} );
+
+					await waitForDebounce();
+
+					expect( panelView.isVisible ).toBe( true );
+					expect( model.markers.has( 'mention' ) ).toBe( true );
+					expect( mentionsView.items ).toHaveLength( 4 );
+				} );
+			} );
 		} );
 
 		describe( 'unicode', () => {
