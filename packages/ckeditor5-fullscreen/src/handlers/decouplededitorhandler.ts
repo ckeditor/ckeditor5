@@ -36,9 +36,11 @@ export class FullscreenDecoupledEditorHandler extends FullscreenAbstractEditorHa
 	public override defaultOnEnter(): HTMLElement {
 		const editable = this._editor.ui.getEditableElement()!;
 
+		// The element the pagination lays out the pages in is moved also when the pagination is disabled. Otherwise,
+		// once it is enabled in the fullscreen mode, the pages would be laid out in the hidden original place of the editable.
 		// Code coverage is provided in the commercial package repository as integration unit tests.
 		/* v8 ignore next -- @preserve */
-		if ( this._editor.plugins.has( 'Pagination' ) && ( this._editor.plugins.get( 'Pagination' ) as any ).isEnabled ) {
+		if ( this._editor.plugins.has( 'Pagination' ) ) {
 			const paginationViewElement = getParentNode( editable )?.querySelector<HTMLElement>( '.ck-pagination-view' );
 
 			if ( paginationViewElement ) {
