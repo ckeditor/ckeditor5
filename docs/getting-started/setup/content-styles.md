@@ -95,7 +95,7 @@ Individual features also provide CSS variables for their specific styling needs.
 }
 ```
 
-The content CSS variables are grouped by feature in the table below. Each defaults to the value shown; override it on `:root` (or on the shadow host when using the Shadow DOM) to restyle the published content.
+The content CSS variables are grouped by feature in the table below. Each defaults to the value shown; override it on `:root` (or on the shadow host when using the Shadow DOM) to restyle the content.
 
 <table>
 	<thead>
@@ -118,7 +118,7 @@ The content CSS variables are grouped by feature in the table below. Each defaul
 		<tr><td><code>--ck-content-code-block-border-style</code></td><td>Border style</td><td><code>solid</code></td></tr>
 		<tr><td><code>--ck-content-code-block-border-radius</code></td><td>Corner radius</td><td><code>2px</code></td></tr>
 		<tr><th colspan="3" scope="colgroup" style="text-align: left;">Inline code</th></tr>
-		<tr><td><code>--ck-content-inline-code-background-color</code></td><td>Background</td><td><code>hsla(0, 0%, 78%, 0.3)</code></td></tr>
+		<tr><td><code>--ck-content-inline-code-background-color</code></td><td>Background (the code with the caret inside uses <code>--ck-inline-code-selected-background-color</code>)</td><td><code>hsla(0, 0%, 78%, 0.3)</code></td></tr>
 		<tr><th colspan="3" scope="colgroup" style="text-align: left;">Font size</th></tr>
 		<tr><td><code>--ck-content-font-size-tiny</code></td><td>"Tiny" font size</td><td><code>0.7em</code></td></tr>
 		<tr><td><code>--ck-content-font-size-small</code></td><td>"Small" font size</td><td><code>0.85em</code></td></tr>
@@ -170,6 +170,7 @@ The content CSS variables are grouped by feature in the table below. Each defaul
 		<tr><td><code>--ck-content-todo-list-checkmark-checked-background</code></td><td>Checked background</td><td><code>hsl(126, 64%, 41%)</code></td></tr>
 		<tr><td><code>--ck-content-todo-list-checkmark-checked-border-color</code></td><td>Checked border color</td><td><code>hsl(126, 64%, 41%)</code></td></tr>
 		<tr><td><code>--ck-content-todo-list-checkmark-tick-border-color</code></td><td>Tick mark color</td><td><code>hsl(0, 0%, 100%)</code></td></tr>
+		<tr><td><code>--ck-content-todo-list-checkmark-hover-shadow</code></td><td>Ring around the hovered checkbox (only in the editor)</td><td><code>0 0 0 5px hsla(0, 0%, 0%, 0.1)</code></td></tr>
 		<tr><th colspan="3" scope="colgroup" style="text-align: left;">List marker</th></tr>
 		<tr><td><code>--ck-content-list-marker-color</code></td><td>Marker color</td><td><code>var(--ck-content-font-color)</code></td></tr>
 		<tr><td><code>--ck-content-list-marker-font-family</code></td><td>Marker font family</td><td><code>var(--ck-content-font-family)</code></td></tr>

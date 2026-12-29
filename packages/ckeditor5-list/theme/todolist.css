@@ -11,6 +11,9 @@
 	--ck-content-todo-list-checkmark-checked-background: hsl(126, 64%, 41%);
 	--ck-content-todo-list-checkmark-checked-border-color: hsl(126, 64%, 41%);
 	--ck-content-todo-list-checkmark-tick-border-color: hsl(0, 0%, 100%);
+
+	/* The ring around the hovered checkbox. Only the editor styles use it, so `index-content.css` does not declare it. */
+	--ck-content-todo-list-checkmark-hover-shadow: 0 0 0 5px hsla(0, 0%, 0%, 0.1);
 }
 
 .ck-editor__editable.ck-content .todo-list .todo-list__label > span[contenteditable=false] > input {
@@ -98,7 +101,7 @@
 
 		@media (hover: hover) {
 			&:hover::before {
-				box-shadow: 0 0 0 5px hsla(0, 0%, 0%, 0.1);
+				box-shadow: var(--ck-content-todo-list-checkmark-hover-shadow);
 			}
 		}
 	}

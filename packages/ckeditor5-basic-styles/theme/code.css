@@ -3,6 +3,12 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
+:root,
+:host {
+	/* The background of the inline code with the caret inside. A literal value, because no semantic color role matches it. */
+	--ck-inline-code-selected-background-color: hsla(0, 0%, 78%, 0.5);
+}
+
 .ck.ck-editor__editable .ck-code_selected  {
-	background-color: hsla(0, 0%, 78%, 0.5);
+	background-color: var(--ck-inline-code-selected-background-color);
 }

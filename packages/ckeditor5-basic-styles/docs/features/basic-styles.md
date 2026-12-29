@@ -63,6 +63,8 @@ CKEditor&nbsp;5 allows for typing both at the inner and outer boundaries of code
 
 {@img assets/img/typing-after-code.gif 770 The animation showing typing after the code element in CKEditor&nbsp;5 rich text editor.}
 
+To change the color of the highlighted code, set the `--ck-inline-code-selected-background-color` CSS variable. It does not follow `--ck-content-inline-code-background-color`, so set both when you change the background of the inline code.
+
 ## Installation
 
 After {@link getting-started/integrations-cdn/quick-start installing the editor}, add the plugins which you need to your plugin list. Then, simply configure the toolbar items to make the features available in the user interface.
