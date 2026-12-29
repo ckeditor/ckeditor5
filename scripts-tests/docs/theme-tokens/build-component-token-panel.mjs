@@ -1091,7 +1091,7 @@ describe( 'getPointOfUse()', () => {
 				'components/a.css:5, through --_ck-widget-inner set at components/b.css:7) and components/c.css (border-color).',
 			'* falls back to red, at components/c.css:11 (fill) and an unknown file (stroke).',
 			'Give these reads the same fallback, or, when the defaults differ on purpose, describe the default of the token in ' +
-				'words with "unset" in its entry of the token panel data.'
+				'words with "unset" in the token panel data.'
 		].join( '\n' ) );
 	} );
 } );
@@ -1189,7 +1189,7 @@ describe( 'the `unset` text of a token entry', () => {
 			'* falls back to red, at components/widget/widget-part.css:3 (outline).\n' +
 			'* falls back to none, at components/widget/widget.css:72 (outline).\n' +
 			'Give these reads the same fallback, or, when the defaults differ on purpose, describe the default of the token in ' +
-			'words with "unset" in its entry of the token panel data.'
+			'words with "unset" in the token panel data.'
 		);
 	} );
 
@@ -1268,13 +1268,13 @@ describe( 'the `unset` text of a token entry', () => {
 		expect( html ).not.toContain( 'the text of the page' );
 	} );
 
-	it( 'ends the popover of a row that follows the token with the text', () => {
+	it( 'follows the further fallback of the read in the popover of a row that follows the token', () => {
 		const redText = { property: 'color', value: 'var(--ck-widget-text-color, red)', file: 'components/widget/widget.css', line: 1 };
 		const component = withUnset( '--ck-widget-text-color', 'takes the `color` of the parent' );
 		const html = renderWidgetPanel( 'all', component, PAGE_TOKENS, themeWithUsages( redText ) );
 		const row = getRow( html, '--ck-widget-hover-text-color' );
 
-		expect( row ).toContain( '&quot;end&quot;:&quot;takes the color of the parent&quot;' );
+		expect( row ).toContain( '&quot;end&quot;:&quot;inherits the UI text color&quot;' );
 	} );
 
 	it( 'uses the text of the component over a text given for the page for the same token', () => {
@@ -1463,9 +1463,11 @@ describe( 'the `unset` text of a token entry', () => {
 
 	it( 'throws for a token with one default, and names the default and its read', () => {
 		expect( () => renderWidgetPanel( 'all', withUnset( '--ck-widget-outline', TEXT ) ) ).toThrow(
-			'--ck-widget-outline in the "all" widget token panel has "unset", but the theme reads it with one default, which the ' +
-			'row shows: falls back to none, at components/widget/widget.css:72 (outline). Leave out "unset": it is only for ' +
-			'a token declared `initial` that the theme reads with different defaults.'
+			'--ck-widget-outline in the "all" widget token panel has "unset", but the reads that the panel compares give one ' +
+			'default, which the row shows: falls back to none, at components/widget/widget.css:72 (outline). Leave out "unset": it ' +
+			'is only for a token declared `initial` with different defaults in the reads that the panel compares. These are the ' +
+			'reads in components/widget/widget.css and components/widget/widget-part.css, or in all component files of the UI ' +
+			'theme when those give no default.'
 		);
 	} );
 
@@ -1795,6 +1797,660 @@ describe( 'getCachedComponent()', () => {
 
 		expect( other.component.panels[ 0 ].tokens.map( ( { name } ) => name ) ).toEqual( [ '--ck-other-size', '--ck-other-border' ] );
 		expect( other.context.panelTokens ).toEqual( new Set( [ '--ck-other-size', '--ck-other-border' ] ) );
+	} );
+} );
+
+describe( 'the popover of a link to a token with an `unset` text', () => {
+	const FILE = 'components/widget/widget.css';
+	const TEXT = 'depends on the part';
+	const NEXT_TEXT = 'depends on the state';
+
+	// The tokens of the fixture that the cases read: `--ck-widget-outline` and `--ck-widget-on-border` have an `unset` text
+	// and two defaults, and the other two follow them.
+	const FIRST = '--ck-widget-outline';
+	const NEXT = '--ck-widget-on-border';
+	const LINKED_FROM = '--ck-widget-active-border-color';
+	const BEFORE = '--ck-widget-part-background';
+
+	// A token of the widget that the CSS file of the other component reads in most cases.
+	const OUTSIDE = '--ck-widget-context-border';
+	const OTHER_FILE = 'components/other/other.css';
+
+	// An alias of the token with an `unset` text, for the cases that ask for it.
+	const ALIAS = '--ck-widget-outline-alias';
+
+	// An alias of the token that the cases link from.
+	const LINKED_FROM_ALIAS = '--ck-widget-active-border-color-alias';
+
+	// An alias of a set token.
+	const SET_ALIAS = '--ck-widget-border-radius-alias';
+
+	// A token of the theme globals declared `initial`.
+	const GLOBAL = '--ck-color-unset';
+
+	// A token of the widget without a row, for a longer chain.
+	const WITHOUT_ROW = '--ck-widget-without-row';
+
+	// Two tokens of the theme globals that read each other.
+	const CYCLE = [ '--ck-color-cycle-a', '--ck-color-cycle-b' ];
+
+	// Returns the chain of the popover in the row of a token, with only the given declarations reading the five tokens, next
+	// to the reads that give the two tokens their defaults. A declaration is a value of `border-color`, or an object.
+	function getRowChain( declarations, { name = LINKED_FROM, isOtherRendered = false, replacement = undefined } = {} ) {
+		const original = themeWithToken( FILE, LINKED_FROM, token => ( { ...token, deprecated: replacement } ) );
+		const theme = {
+			...original,
+			declarations: new Map( [
+				...original.declarations,
+				[ ALIAS, `var(${ FIRST })` ], [ LINKED_FROM_ALIAS, `var(${ LINKED_FROM })` ],
+				[ SET_ALIAS, 'var(--ck-widget-border-radius)' ], [ GLOBAL, 'initial' ],
+				[ WITHOUT_ROW, 'initial' ], [ CYCLE[ 0 ], `var(${ CYCLE[ 1 ] })` ], [ CYCLE[ 1 ], `var(${ CYCLE[ 0 ] })` ]
+			] ),
+			declaredIn: new Map( [ ...original.declaredIn, [ GLOBAL, 'globals/_tokens.css' ], [ WITHOUT_ROW, FILE ] ] ),
+			aliases: new Map( [
+				...original.aliases,
+				[ ALIAS, FIRST ], [ LINKED_FROM_ALIAS, LINKED_FROM ], [ SET_ALIAS, '--ck-widget-border-radius' ]
+			] )
+		};
+		const component = { ...WIDGET, panels: WIDGET.panels.map( panel => ( {
+			...panel,
+			tokens: panel.tokens.map( token => ( {
+				...token,
+				...( token.name === FIRST && { unset: TEXT } ),
+				...( token.name === NEXT && { unset: NEXT_TEXT } )
+			} ) )
+		} ) ) };
+		const tokens = [ FIRST, NEXT, LINKED_FROM, BEFORE, OUTSIDE ];
+		const usages = [
+			...theme.usages.filter( ( { value } ) => !tokens.some( token => value.includes( token ) ) ),
+			...[ FIRST, NEXT ].flatMap( token => [ '1px', '2px' ].map( value => (
+				{ property: 'width', value: `var(${ token }, ${ value })`, file: FILE, line: 1 }
+			) ) ),
+			...declarations.map( ( declaration, index ) => ( {
+				property: 'border-color', file: FILE, line: index + 2,
+				...( typeof declaration === 'string' ? { value: declaration } : declaration )
+			} ) )
+		];
+
+		if ( isOtherRendered ) {
+			// The chain of the token starts at the token itself, whose step gives the reads to the next one.
+			const context = collectComponentContext( OTHER, FIXTURE_THEME_PATH, { ...theme, usages }, {
+				homeFiles: new Map( tokens.map( token => [ token, WIDGET.files ] ) ),
+				pageUnsetTexts: new Map( [ [ FIRST, TEXT ], [ NEXT, NEXT_TEXT ] ] )
+			} );
+			const { steps, end } = getChain( name, context );
+
+			return { steps: steps.slice( 1 ), end };
+		}
+
+		const context = collectComponentContext( component, FIXTURE_THEME_PATH, { ...theme, usages } );
+		const { id } = component.panels.find( panel => panel.tokens.some( token => token.name === name ) );
+		const row = getRow( createComponentTokenPanel( {
+			component, panelId: id, themePath: FIXTURE_THEME_PATH, referenceTokens: REFERENCE_TOKENS, context
+		} ), name );
+		const { steps, end } = JSON.parse( row.match( /data-chain="([^"]*)"/ )[ 1 ].replaceAll( '&quot;', '"' ) );
+
+		// The popover of the row shows what the chain of the token shows after the token.
+		expect( getChain( name, context ) ).toMatchObject( { steps: [ name, ...steps ], end } );
+
+		return { steps, end };
+	}
+
+	it.each( [
+		[ 'a token', 'var(--ck-widget-border-radius)', [ FIRST, '--ck-widget-border-radius', '--ck-radius-control' ], '4px' ],
+		[ 'an alias of a token, which shows as that token', `var(${ SET_ALIAS })`,
+			[ FIRST, '--ck-widget-border-radius', '--ck-radius-control' ], '4px' ],
+		[ 'a raw value', 'red', [ FIRST ], 'falls back to red' ],
+		[ 'a compound value that reads a set token', '1px solid var(--ck-widget-border-radius)', [ FIRST ],
+			'falls back to 1px solid var(--ck-widget-border-radius)' ],
+		[ '`inherit`', 'inherit', [ FIRST ], 'inherits the border-color' ],
+		[ 'a raw value in a helper', 'var(--_ck-widget-helper, red)', [ FIRST ], 'falls back to red' ],
+		[ 'another token with a text and a further fallback', `var(${ NEXT }, red)`, [ FIRST, NEXT ], 'falls back to red' ],
+		[ 'another token with a text and no further fallback', `var(${ NEXT })`, [ FIRST, NEXT ], NEXT_TEXT ]
+	] )( 'follows a further fallback that is %s', ( _, fallback, steps, end ) => {
+		expect( getRowChain( [ `var(${ LINKED_FROM }, var(${ FIRST }, ${ fallback }))` ] ) ).toEqual( { steps, end } );
+	} );
+
+	it.each( [
+		[ 'there is no further fallback', [ `var(${ LINKED_FROM }, var(${ FIRST }))` ] ],
+		[ 'the further fallback is empty', [ `var(${ LINKED_FROM }, var(${ FIRST },))` ] ],
+		[ 'the further fallback is a helper without a fallback', [ `var(${ LINKED_FROM }, var(${ FIRST }, var(--_ck-widget-helper)))` ] ],
+		[ 'the further fallback is a compound value that reads a token that is not set', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, 1px solid var(${ BEFORE })))`
+		] ],
+		[ 'the further fallback is a compound value that reads a set token whose value reads a token that is not set', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, 1px solid var(${ ALIAS })))`
+		] ],
+		[ 'only another read of the token in the declaration has a fallback', [
+			`var(${ LINKED_FROM }, var(${ FIRST })), inset 0 0 0 1px var(${ FIRST }, red)`
+		] ],
+		[ 'one declaration reads it with different further fallbacks', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red)), 0 0 0 1px var(${ LINKED_FROM }, var(${ FIRST }, blue))`
+		] ],
+		[ 'one of two reads in a declaration has no further fallback', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red)), 0 0 0 1px var(${ LINKED_FROM }, var(${ FIRST }))`
+		] ],
+		[ 'two declarations have different further fallbacks', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red))`, `var(${ LINKED_FROM }, var(${ FIRST }, blue))`
+		] ],
+		[ 'only one of two declarations has a further fallback', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red))`, `var(${ LINKED_FROM }, var(${ FIRST }))`
+		] ],
+		[ 'the further fallback reads the token again', [ `var(${ LINKED_FROM }, var(${ FIRST }, var(${ FIRST }, red)))` ] ],
+		[ 'the further fallback reads an alias of the token', [ `var(${ LINKED_FROM }, var(${ FIRST }, var(${ ALIAS }, red)))` ] ],
+		[ 'the read goes through an alias of the token', [ `var(${ LINKED_FROM }, var(${ ALIAS }, red))` ] ]
+	] )( 'ends with the text when %s', ( _, declarations ) => {
+		expect( getRowChain( declarations ) ).toEqual( { steps: [ FIRST ], end: TEXT } );
+	} );
+
+	it.each( [
+		[ 'two declarations with the same further fallback', [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red))`, `var(${ LINKED_FROM }, var(${ FIRST }, red))`
+		] ],
+		[ 'a helper that takes the value of the token of the row', [
+			{ property: '--_ck-widget-helper', value: `var(${ LINKED_FROM })` }, `var(--_ck-widget-helper, var(${ FIRST }, red))`
+		] ],
+		[ 'a helper in the fallback before the token', [ `var(${ LINKED_FROM }, var(--_ck-widget-helper, var(${ FIRST }, red)))` ] ]
+	] )( 'follows the further fallback through %s', ( _, declarations ) => {
+		expect( getRowChain( declarations ) ).toEqual( { steps: [ FIRST ], end: 'falls back to red' } );
+	} );
+
+	it( 'follows the further fallback when a later step of the chain reaches the token', () => {
+		expect( getRowChain( [
+			`var(${ BEFORE }, var(${ LINKED_FROM }))`, `var(${ LINKED_FROM }, var(${ FIRST }, red))`
+		], { name: BEFORE } ) ).toEqual( { steps: [ LINKED_FROM, FIRST ], end: 'falls back to red' } );
+	} );
+
+	it( 'ends with the text of the last token when the further fallback comes back to an earlier step', () => {
+		expect( getRowChain( [ `var(${ LINKED_FROM }, var(${ FIRST }, var(${ NEXT }, var(${ FIRST }, red))))` ] ) )
+			.toEqual( { steps: [ FIRST, NEXT ], end: NEXT_TEXT } );
+	} );
+
+	it( 'ends with the text when the token after the further fallback leads back to it', () => {
+		expect( getRowChain( [
+			`var(${ LINKED_FROM }, var(${ FIRST }, var(${ BEFORE })))`, `var(${ BEFORE }, var(${ FIRST }))`
+		] ) ).toEqual( { steps: [ FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when the further fallback is a token of the theme globals that is not set', () => {
+		expect( getRowChain( [ `var(${ LINKED_FROM }, var(${ FIRST }, var(${ GLOBAL })))` ] ) ).toEqual( { steps: [ FIRST ], end: TEXT } );
+	} );
+
+	it( 'follows the further fallback of a read in a file of another component', () => {
+		expect( getRowChain( [ { value: `var(${ OUTSIDE }, var(${ FIRST }, red))`, file: OTHER_FILE } ], { name: OUTSIDE } ) )
+			.toEqual( { steps: [ FIRST ], end: 'falls back to red' } );
+	} );
+
+	it.each( [
+		[ 'follows the further fallback of the read behind the link when the token between them is read in the same way', 'red', 'red',
+			'falls back to red' ],
+		[ 'ends with the text when only the read of the token between them has a further fallback', 'red', null, TEXT ],
+		[ 'follows the read behind the link when the component of the token between them has no further fallback', null, 'red',
+			'falls back to red' ],
+		[ 'follows the read behind the link when the component of the token between them has another further fallback', 'blue', 'red',
+			'falls back to red' ]
+	] )( '%s', ( _, ownFallback, linkFallback, end ) => {
+		const read = fallback => fallback ? `var(${ FIRST }, ${ fallback })` : `var(${ FIRST })`;
+
+		expect( getRowChain( [
+			`var(${ LINKED_FROM }, ${ read( ownFallback ) })`,
+			{ value: `var(${ OUTSIDE }, var(${ LINKED_FROM }, ${ read( linkFallback ) }))`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ LINKED_FROM, FIRST ], end } );
+	} );
+
+	it.each( [
+		[ 'gives no default to the token after the text', `var(${ BEFORE })`, FILE ],
+		[ 'gives another default to the token after the text than its own component', `var(${ BEFORE }, blue)`, OTHER_FILE ]
+	] )( 'ends with the text when the read behind the link %s', ( _, further, file ) => {
+		expect( getRowChain( [
+			{ value: `var(${ OUTSIDE }, var(${ FIRST }, ${ further }))`, file },
+			`var(${ BEFORE }, red)`
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when a deprecated token follows it', () => {
+		expect( getRowChain( [ `var(${ BEFORE }, var(${ FIRST }, var(${ LINKED_FROM }, red)))` ], { name: BEFORE, replacement: NEXT } ) )
+			.toEqual( { steps: [ FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when only one of the reads behind the link gives the token between them a further fallback', () => {
+		expect( getRowChain( [
+			`var(${ BEFORE }, var(${ LINKED_FROM }, var(${ FIRST }, red)))`, `var(${ BEFORE }, var(${ LINKED_FROM }))`
+		], { name: BEFORE } ) ).toEqual( { steps: [ LINKED_FROM, FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when the read behind the link gives the token between them another default', () => {
+		expect( getRowChain( [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red))`,
+			{ value: `var(${ OUTSIDE }, var(${ LINKED_FROM }, blue))`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ LINKED_FROM, FIRST ], end: TEXT } );
+	} );
+
+	it.each( [
+		[ 'an empty fallback', `var(${ LINKED_FROM },)` ],
+		[ 'a fallback that gives nothing', `var(${ LINKED_FROM }, var(--_ck-widget-helper))` ],
+		[ 'another default through its alias', `var(${ LINKED_FROM_ALIAS }, blue)` ]
+	] )( 'ends with the text when the read behind the link gives the token between them %s', ( _, fallback ) => {
+		expect( getRowChain( [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red))`,
+			{ value: `var(${ OUTSIDE }, ${ fallback })`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ LINKED_FROM, FIRST ], end: TEXT } );
+	} );
+
+	it.each( [
+		[ 'an alias of the token between them', `var(${ LINKED_FROM_ALIAS })` ],
+		[ 'the token between them in the fallback of a helper', `var(--_ck-widget-helper, var(${ LINKED_FROM }))` ]
+	] )( 'follows the further fallback when the read behind the link reads %s and gives it no fallback', ( _, fallback ) => {
+		expect( getRowChain( [
+			`var(${ LINKED_FROM }, var(${ FIRST }, red))`,
+			{ value: `var(${ OUTSIDE }, ${ fallback })`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ LINKED_FROM, FIRST ], end: 'falls back to red' } );
+	} );
+
+	it( 'ends with the text when another token comes after the one that the read behind the link gives another default', () => {
+		expect( getRowChain( [
+			`var(${ BEFORE }, var(${ LINKED_FROM }, var(${ FIRST }, red)))`,
+			{ value: `var(${ OUTSIDE }, var(${ BEFORE }, blue))`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ BEFORE, LINKED_FROM, FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when two tokens come after the one that the read behind the link gives another default', () => {
+		expect( getRowChain( [
+			`var(${ BEFORE }, var(${ LINKED_FROM }, var(${ WITHOUT_ROW }, var(${ FIRST }, red))))`,
+			{ value: `var(${ OUTSIDE }, var(${ BEFORE }, blue))`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toEqual( { steps: [ BEFORE, LINKED_FROM, WITHOUT_ROW, FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when a deprecated token and the token to use instead come before it', () => {
+		expect( getRowChain( [
+			`var(${ BEFORE }, var(${ FIRST }, red))`,
+			{ value: `var(${ OUTSIDE }, var(${ LINKED_FROM }, blue))`, file: OTHER_FILE }
+		], { name: OUTSIDE, replacement: BEFORE } ) ).toEqual( { steps: [ LINKED_FROM, BEFORE, FIRST ], end: TEXT } );
+	} );
+
+	it( 'ends with the text when the chain reaches the token through the token to use instead of a deprecated one', () => {
+		expect( getRowChain( [ `var(${ BEFORE }, var(${ LINKED_FROM }, var(${ FIRST }, red)))` ], { name: BEFORE, replacement: FIRST } ) )
+			.toEqual( { steps: [ LINKED_FROM, FIRST ], end: TEXT } );
+	} );
+
+	it( 'follows the further fallback while another component is rendered', () => {
+		expect( getRowChain( [ `var(${ LINKED_FROM }, var(${ FIRST }, red))` ], { isOtherRendered: true } ) )
+			.toEqual( { steps: [ FIRST ], end: 'falls back to red' } );
+	} );
+
+	it( 'throws an error with the token, the place and the cause for a compound further fallback that reads a cycle', () => {
+		const fallback = `1px solid var(${ CYCLE[ 0 ] })`;
+
+		expect( () => getRowChain( [ `var(${ LINKED_FROM }, var(${ FIRST }, ${ fallback }))` ] ) ).toThrow( expect.objectContaining( {
+			message: expect.stringContaining(
+				`${ FIRST } is read in ${ FILE }:2 with the fallback \`${ fallback }\`: its \`var()\` chain is deeper than 20 steps`
+			),
+			cause: expect.any( Error )
+		} ) );
+	} );
+
+	it( 'throws for a further fallback that reads an undeclared token without a fallback', () => {
+		// The token's own reads are in the file of the widget, so only the read behind the link has this fallback.
+		expect( () => getRowChain( [
+			{ value: `var(${ OUTSIDE }, var(${ FIRST }, var(--ck-widget-missing)))`, file: OTHER_FILE }
+		], { name: OUTSIDE } ) ).toThrow(
+			`${ FIRST } is read in ${ OTHER_FILE }:2 with the fallback \`var(--ck-widget-missing)\`, which reads --ck-widget-missing, a ` +
+			'token that the theme does not declare, without a fallback'
+		);
+	} );
+
+	it( 'ends with the text for the token to use instead of a deprecated token, because no read leads to it', () => {
+		const theme = themeWithToken( FILE, LINKED_FROM, token => ( { ...token, deprecated: FIRST } ) );
+		const declarations = [
+			{ property: 'outline', value: `var(${ FIRST }, red)`, file: FILE, line: 1 },
+			{ property: 'outline', value: `var(${ LINKED_FROM }, var(${ FIRST }, blue))`, file: FILE, line: 2 }
+		];
+		const component = withTokenEntry( FIRST, token => ( { ...token, unset: TEXT } ) );
+		const row = getRow(
+			renderWidgetPanel( 'all', component, PAGE_TOKENS, { ...theme, usages: [ ...theme.usages, ...declarations ] } ), LINKED_FROM
+		);
+
+		expect( row ).toContain( 'Use instead: ' );
+		expect( row ).toContain( `&quot;steps&quot;:[&quot;${ FIRST }&quot;],&quot;end&quot;:&quot;${ TEXT }&quot;` );
+	} );
+
+	it( 'ends with the resolved color for a token read with three defaults, when the read behind the link leads to a set token', () => {
+		const focus = '--ck-widget-focus-border-color';
+		const declarations = [
+			{ property: 'border-color', value: `var(${ FIRST }, var(${ focus }))`, file: FILE, line: 1 },
+			{ property: 'border-color', value: `var(${ FIRST }, red)`, file: FILE, line: 2 },
+			{ property: 'border-color', value: `var(${ BEFORE }, var(${ FIRST }, var(${ focus })))`, file: FILE, line: 3 }
+		];
+		const theme = collectThemeContext( FIXTURE_THEME_PATH );
+		const usages = [ ...theme.usages.filter( ( { value } ) => !value.includes( BEFORE ) ), ...declarations ];
+		const component = withTokenEntry( FIRST, token => ( { ...token, unset: TEXT } ) );
+		const row = getRow( renderWidgetPanel( 'part', component, PAGE_TOKENS, { ...theme, usages } ), BEFORE );
+		const chain = JSON.parse( row.match( /data-chain="([^"]*)"/ )[ 1 ].replaceAll( '&quot;', '"' ) );
+		const color = theme.declarations.get( '--ck-color-base-action' );
+
+		expect( row ).toContain( `follows <a class="ck-token-panel__link" href="#${ FIRST }"` );
+		expect( chain.steps ).toEqual( [ FIRST, focus, '--ck-color-focus-border', '--ck-color-base-action' ] );
+		expect( chain ).toMatchObject( { end: color, color } );
+	} );
+} );
+
+describe( 'the error for a token with several defaults', () => {
+	const HINT = ' Replace … with the text. The panel shows it after "Not set,", so write it as the rest of that phrase.';
+	const RED_OUTLINE = '.ck-x { outline: var(--ck-widget-outline, red); }';
+
+	let directory, themePath;
+
+	beforeEach( () => {
+		directory = mkdtempSync( path.join( tmpdir(), 'component-token-panel-error-' ) );
+		themePath = path.join( directory, 'theme' );
+
+		cpSync( FIXTURE_THEME_PATH, themePath, { recursive: true } );
+		cpSync( FIXTURE_DATA_PATH, path.join( directory, 'component-tokens' ), { recursive: true } );
+	} );
+
+	afterEach( () => {
+		rmSync( directory, { recursive: true, force: true } );
+	} );
+
+	function getDataPath( id ) {
+		return path.join( directory, 'component-tokens', `${ id }.cjs` );
+	}
+
+	function writeData( id, data ) {
+		writeFileSync( getDataPath( id ), `module.exports = ${ JSON.stringify( data ) };\n` );
+	}
+
+	// Adds tokens, as `:root` declarations, and rules to the CSS file of the widget that declares the outline token.
+	function addCss( rules, declarations = '' ) {
+		const cssPath = path.join( themePath, 'components', 'widget', 'widget.css' );
+
+		writeFileSync( cssPath, `${ readFileSync( cssPath, 'utf-8' ) }\n:root {\n${ declarations }\n}\n${ rules }\n` );
+	}
+
+	// Returns the widget data with the entry of a token changed, or left out for `null`, and entries added to the last panel.
+	function changeWidget( name, change, added = [] ) {
+		const panels = WIDGET.panels.map( panel => ( {
+			...panel,
+			tokens: panel.tokens.map( token => token.name === name ? change && { ...token, ...change } : token ).filter( Boolean )
+		} ) );
+
+		panels.at( -1 ).tokens.push( ...added );
+
+		return { ...WIDGET, panels };
+	}
+
+	function getContext( id ) {
+		return getCachedComponent( getDataPath( id ), themePath ).context;
+	}
+
+	function renderWidget( panelId = 'all' ) {
+		const { component, context, pageTokens } = getCachedComponent( getDataPath( 'widget' ), themePath );
+
+		return createComponentTokenPanel( { component, panelId, themePath, referenceTokens: REFERENCE_TOKENS, context, pageTokens } );
+	}
+
+	function getError( callback ) {
+		try {
+			callback();
+		} catch ( error ) {
+			return error;
+		}
+
+		throw new Error( 'Expected an error.' );
+	}
+
+	// Returns what the error says after the list of the reads and the advice to give them one fallback.
+	function getLastLine( callback ) {
+		return getError( callback ).message.split( '\n' ).at( -1 );
+	}
+
+	it( 'names the data file and the entry to change when it is thrown for a row, and appears once', () => {
+		addCss( RED_OUTLINE );
+
+		const error = getError( () => renderWidget() );
+		const lines = error.message.split( '\n' );
+
+		expect( lines ).toHaveLength( 5 );
+		expect( lines[ 0 ] ).toContain( '--ck-widget-outline is declared `initial` and read with 2 different defaults' );
+		expect( lines[ 4 ] ).toBe(
+			'To describe it, change its entry in component-tokens/widget.cjs to `{ name: \'--ck-widget-outline\', unset: \'…\' }`.' + HINT
+		);
+		expect( error.tokenWithSeveralDefaults ).toBe( '--ck-widget-outline' );
+		// The test runner prints the message of a cause too.
+		expect( error.cause ).toBeUndefined();
+	} );
+
+	it( 'keeps the other keys of the entry, with one state or a list of states', () => {
+		addCss( RED_OUTLINE );
+
+		for ( const [ state, text ] of [ [ 'on+hover', '\'on+hover\'' ], [ [ 'focus', 'active' ], '[ \'focus\', \'active\' ]' ] ] ) {
+			const component = changeWidget( '--ck-widget-outline', { state } );
+			const context = collectComponentContext( component, themePath );
+
+			expect( getLastLine( () => createComponentTokenPanel( {
+				component, panelId: 'all', themePath, referenceTokens: REFERENCE_TOKENS, context
+			} ) ) ).toBe(
+				`To describe it, change its entry to \`{ name: '--ck-widget-outline', state: ${ text }, unset: '…' }\`.${ HINT }`
+			);
+		}
+	} );
+
+	it( 'names the data file of the token, not of the rendered component, when it is thrown for a popover', () => {
+		addCss( RED_OUTLINE );
+
+		expect( getLastLine( () => getChain( '--ck-widget-outline', getContext( 'other' ) ) ) ).toBe(
+			'To describe it, change its entry in component-tokens/widget.cjs to `{ name: \'--ck-widget-outline\', unset: \'…\' }`.' + HINT
+		);
+	} );
+
+	it( 'describes the token with several defaults when the popover reaches it further down the chain', () => {
+		addCss( '.ck-x { color: var(--ck-widget-text-color, red); }' );
+
+		const message = getError( () => getChain( '--ck-widget-hover-text-color', getContext( 'other' ) ) ).message;
+
+		expect( message ).toMatch( /^--ck-widget-text-color is declared `initial` and read with 2 different defaults/ );
+		expect( message ).toContain( 'to `{ name: \'--ck-widget-text-color\', unset: \'…\' }`.' );
+	} );
+
+	it( 'names the data file of the CSS file when no panel lists the token', () => {
+		addCss( RED_OUTLINE );
+		writeData( 'widget', changeWidget( '--ck-widget-outline', null ) );
+
+		expect( getLastLine( () => getChain( '--ck-widget-outline', getContext( 'other' ) ) ) ).toBe(
+			'No panel lists the token yet. To describe it, add `{ name: \'--ck-widget-outline\', unset: \'…\' }` to a panel in ' +
+			'component-tokens/widget.cjs, which lists components/widget/widget.css.' + HINT
+		);
+	} );
+
+	it( 'says so when no data file lists the CSS file of the token', () => {
+		addCss( RED_OUTLINE );
+		rmSync( getDataPath( 'widget' ) );
+
+		expect( getLastLine( () => getChain( '--ck-widget-outline', getContext( 'other' ) ) ) ).toBe(
+			'No panel lists the token yet, and no data file lists components/widget/widget.css. To describe it, add this file to ' +
+			'the `files` of a data file, and `{ name: \'--ck-widget-outline\', unset: \'…\' }` to one of its panels.' + HINT
+		);
+	} );
+
+	it( 'says nothing about data files when the context is collected without them', () => {
+		addCss( RED_OUTLINE );
+
+		const entry = '`{ name: \'--ck-widget-outline\', unset: \'…\' }`.' + HINT;
+
+		expect( getLastLine( () => getChain( '--ck-widget-outline', collectComponentContext( WIDGET, themePath ) ) ) )
+			.toBe( `To describe it, change its entry to ${ entry }` );
+		expect( getLastLine( () => getChain( '--ck-widget-outline', collectComponentContext( OTHER, themePath ) ) ) )
+			.toBe( `Its entry would be ${ entry }` );
+	} );
+
+	it( 'names for a row its own data file, and for a popover the data file whose files and text it uses, when two list the token', () => {
+		addCss( RED_OUTLINE );
+		// This data file comes last in the directory, so the popovers of the other components use it.
+		writeData( 'zebra', {
+			id: 'zebra',
+			files: WIDGET.files,
+			panels: [ { id: 'all', label: 'Zebra', tokens: [ { name: '--ck-widget-outline', state: 'on' } ] } ]
+		} );
+
+		expect( getLastLine( () => renderWidget() ) ).toContain(
+			'To describe it, change its entry in component-tokens/widget.cjs to `{ name: \'--ck-widget-outline\', unset: \'…\' }`.'
+		);
+		expect( getLastLine( () => getChain( '--ck-widget-outline', getContext( 'other' ) ) ) ).toContain(
+			'To describe it, change its entry in component-tokens/zebra.cjs to ' +
+			'`{ name: \'--ck-widget-outline\', state: \'on\', unset: \'…\' }`.'
+		);
+	} );
+
+	it( 'replaces a blank text and escapes quotes in an entry of another data file, which is not validated', () => {
+		addCss( RED_OUTLINE );
+		writeData( 'widget', changeWidget( '--ck-widget-outline', { unset: ' ', state: 'it\'s \\' } ) );
+
+		expect( getLastLine( () => getChain( '--ck-widget-outline', getContext( 'other' ) ) ) ).toContain(
+			'to `{ name: \'--ck-widget-outline\', unset: \'…\', state: "it\'s \\\\" }`.'
+		);
+	} );
+
+	it( 'names the one row whose popover ends with the same text', () => {
+		addCss( `${ RED_OUTLINE } .ck-a { outline: var(--ck-widget-a, var(--ck-widget-outline)); }`,
+			'/** Follows the outline. */\n--ck-widget-a: initial;' );
+		writeData( 'widget', changeWidget( null, null, [ { name: '--ck-widget-a' } ] ) );
+
+		expect( getLastLine( () => renderWidget() ) ).toBe(
+			'To describe it, change its entry in component-tokens/widget.cjs to `{ name: \'--ck-widget-outline\', unset: \'…\' }`.' + HINT +
+			' The popover in the row of --ck-widget-a ends with the same text, so it must be true there too.'
+		);
+	} );
+
+	it( 'does not name a row whose popover follows a further fallback', () => {
+		// The hovered text color reads the text color with the further fallback `inherit`.
+		addCss( '.ck-x { color: var(--ck-widget-text-color, red); }' );
+
+		expect( getLastLine( () => renderWidget() ) ).toBe(
+			'To describe it, change its entry in ' +
+			'component-tokens/widget.cjs to `{ name: \'--ck-widget-text-color\', unset: \'…\' }`.' + HINT
+		);
+	} );
+
+	it( 'does not name a set token that is read with the token as its fallback', () => {
+		addCss( `${ RED_OUTLINE } .ck-a { outline: var(--ck-widget-a, var(--ck-widget-outline)); }`,
+			'/** Set, so its row links no token. */\n--ck-widget-a: 1px;' );
+		writeData( 'widget', changeWidget( null, null, [ { name: '--ck-widget-a' } ] ) );
+
+		expect( getLastLine( () => renderWidget() ) ).toBe(
+			'To describe it, change its entry in component-tokens/widget.cjs to `{ name: \'--ck-widget-outline\', unset: \'…\' }`.' + HINT
+		);
+	} );
+
+	it( 'does not name a token of the theme globals, which has no row in a panel', () => {
+		const globalsPath = path.join( themePath, 'globals', '_tokens.css' );
+
+		addCss( RED_OUTLINE );
+		writeFileSync( globalsPath, `${ readFileSync( globalsPath, 'utf-8' ) }
+			:root {
+				/**
+				 * Deprecated.
+				 * @deprecated --ck-widget-outline
+				 */
+				--ck-global-outline: initial;
+			}` );
+
+		expect( getLastLine( () => renderWidget() ) ).toBe(
+			'To describe it, change its entry in component-tokens/widget.cjs to `{ name: \'--ck-widget-outline\', unset: \'…\' }`.' + HINT
+		);
+	} );
+
+	it( 'names every such row, also of deprecated tokens, and these are the rows whose popovers end with the text once it is added', () => {
+		const added = [ '--ck-widget-a', '--ck-widget-b', '--ck-widget-old-set', '--ck-widget-old-unset', '--ck-widget-broken' ];
+
+		addCss(
+			`${ RED_OUTLINE }
+			.ck-a { outline: var(--ck-widget-a, var(--ck-widget-outline)); }
+			.ck-b { outline: var(--ck-widget-b, var(--ck-widget-a)); }
+			.ck-old { outline: var(--ck-widget-old-unset, none); }
+			.ck-broken { outline: var(--ck-widget-broken, var(--ck-widget-outline)); }
+			.ck-broken-too { outline: var(--ck-widget-broken, blue); }`,
+			`/** Follows the outline. */
+			--ck-widget-a: initial;
+			/** Follows it through another token. */
+			--ck-widget-b: initial;
+			/**
+			 * Deprecated and set.
+			 * @deprecated --ck-widget-outline
+			 */
+			--ck-widget-old-set: 1px;
+			/**
+			 * Deprecated and not set.
+			 * @deprecated --ck-widget-outline
+			 */
+			--ck-widget-old-unset: initial;
+			/** Has several defaults of its own, so its chain throws. */
+			--ck-widget-broken: initial;`
+		);
+		writeData( 'widget', changeWidget( null, null, added.map( name => ( { name } ) ) ) );
+
+		const expected = [ '--ck-widget-a', '--ck-widget-b', '--ck-widget-old-set', '--ck-widget-old-unset' ];
+
+		expect( getLastLine( () => renderWidget() ) ).toContain(
+			'The popovers in the rows of --ck-widget-a, --ck-widget-b, --ck-widget-old-set, and --ck-widget-old-unset end with the ' +
+			'same text, so it must be true there too.'
+		);
+
+		// The same data with both missing texts.
+		const component = changeWidget( '--ck-widget-outline', { unset: 'depends on the part' }, added.map( name => ( {
+			name, ...( name === '--ck-widget-broken' && { unset: 'depends on the state' } )
+		} ) ) );
+		const context = collectComponentContext( component, themePath );
+		const html = component.panels.map( ( { id: panelId } ) => createComponentTokenPanel( {
+			component, panelId, themePath, referenceTokens: REFERENCE_TOKENS, context
+		} ) ).join( '' );
+		const names = component.panels.flatMap( panel => panel.tokens.map( token => token.name ) );
+
+		expect( names.filter( name => getRow( html, name ).includes( '&quot;end&quot;:&quot;depends on the part&quot;' ) ).sort() )
+			.toEqual( expected );
+	} );
+
+	it( 'names a row of another component', () => {
+		const otherCssPath = path.join( themePath, 'components', 'other', 'other.css' );
+
+		addCss( RED_OUTLINE );
+		writeFileSync( otherCssPath, `${ readFileSync( otherCssPath, 'utf-8' ) }
+			:root {
+				/** Follows the outline of the widget. */
+				--ck-other-outline: initial;
+			}
+			.ck-other-x { outline: var(--ck-other-outline, var(--ck-widget-outline)); }` );
+		writeData( 'other', { ...OTHER, panels: [ {
+			...OTHER.panels[ 0 ], tokens: [ ...OTHER.panels[ 0 ].tokens, { name: '--ck-other-outline' } ]
+		} ] } );
+
+		expect( getLastLine( () => renderWidget() ) ).toContain(
+			'The popover in the row of --ck-other-outline ends with the same text, so it must be true there too.'
+		);
+	} );
+
+	it( 'lists a declaration once when it reads the token twice with the same default and different further fallbacks', () => {
+		addCss(
+			`${ RED_OUTLINE }
+			.ck-a { outline: var(--ck-widget-a, var(--ck-widget-outline)) var(--ck-widget-a, var(--ck-widget-outline, red)); }
+			.ck-b { outline: var(--ck-widget-a, blue); }`,
+			'/** Read twice in one declaration. */\n--ck-widget-a: initial;'
+		);
+
+		const { message } = getError( () => getChain( '--ck-widget-a', getContext( 'other' ) ) );
+
+		expect( message ).toMatch( /^\* follows --ck-widget-outline, at components\/widget\/widget\.css:\d+ \(outline\)\.$/m );
+	} );
+
+	it( 'leaves other errors as they are', () => {
+		addCss(
+			'.ck-u { outline: var(--ck-widget-u, var(--ck-widget-undeclared)); }',
+			'/** Reads an undeclared token. */\n--ck-widget-u: initial;'
+		);
+
+		const { message } = getError( () => getChain( '--ck-widget-u', getContext( 'other' ) ) );
+
+		expect( message ).toContain( '--ck-widget-undeclared' );
+		expect( message ).not.toContain( 'unset' );
 	} );
 } );
 
