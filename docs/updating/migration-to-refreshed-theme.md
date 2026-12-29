@@ -968,6 +968,11 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	--ck-button-outline-color: var(--ck-color-base-active);
 }
 
+/* The UI reset reads --ck-font-size-normal first, and this preset sets it, so the label needs its size under that name. */
+.ck.ck-form__header .ck-form__header__label {
+	--ck-font-size-normal: var(--ck-form-header-label-font-size);
+}
+
 .ck.ck-form__header > .ck.ck-button {
 	--ck-size-control-min-height: var(--ck-ui-component-min-height, var(--ck-size-min-height));
 }
@@ -1292,6 +1297,13 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	line-height: 1.25;
 }
 
+/* In the old theme, the titles of the balloon and of the context menus of the AI chat had the size of the regular UI text. */
+.ck-ai-chat-context-controls__url-form,
+.ck.ck-ai-chat-balloon,
+.ck.ck-ai-chat-context-controls__source-balloon-panel {
+	--ck-form-header-label-font-size: 1em;
+}
+
 .ck .ck-ai-chat-history .ck-ai-chat-history__item--edit {
 	& .ck-input {
 		min-height: 0;
@@ -1335,7 +1347,7 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	/* Users. */
 	--ck-user-avatar-size: 40px;
 	--ck-user-avatar-background-color: var(--ck-user-avatar-background, hsl(210 52% 44%));
-	--ck-user-me-avatar-background-color: var(--ck-user-avatar-me-background, hsl(294 93% 35%));
+	--ck-user-me-avatar-background-color: var(--ck-user-avatar-background, hsl(210 52% 44%));
 	--ck-user-avatar-text-color: var(--ck-user-avatar-color, hsl(0 0% 100%));
 	--ck-user-me-border-color: hsl(0 0% 100%);
 	--ck-user-name-font-size: var(--ck-font-size-base);
@@ -1356,6 +1368,14 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	--ck-presence-list-dropdown-list-item-border-radius: 0;
 	--ck-presence-list-dropdown-user-name-font-size: inherit;
 	--ck-presence-list-focus-border-radius: var(--ck-rounded-corners-radius, var(--ck-radius-corners));
+}
+
+/* The old theme marked the avatar of the current user with a ring instead of another color. The old color name is read here
+   first, so an override scoped to a part of the UI, for example to the presence list, also reaches this avatar. */
+.ck.ck-user.ck-user_me {
+	border: 2px solid var(--ck-user-me-border-color);
+	outline: 2px solid var(--ck-user-avatar-background, var(--ck-user-me-avatar-background-color));
+	background-color: var(--ck-user-avatar-background, var(--ck-user-me-avatar-background-color));
 }
 
 /* Presence list. */
@@ -1424,7 +1444,8 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	--ck-comment-remove-background-color: var(--ck-color-comment-remove-background, var(--ck-color-light-red));
 	--ck-comment-separator-color: var(--ck-color-comment-separator, hsl(210 52% 87%));
 	--ck-comment-count-color: var(--ck-color-comment-count, hsl(210 52% 57%));
-	--ck-comment-box-border-color: var(--ck-color-comment-box-border, hsl(55 98% 48%));
+	/* The theme declares this name and `--ck-comment-box-border-color` reads it, so set the value here. */
+	--ck-color-comment-box-border: hsl(55 98% 48%);
 	--ck-comment-marker-color: var(--ck-color-comment-marker, hsl(55 98% 83%));
 	--ck-comment-marker-active-color: var(--ck-color-comment-marker-active, hsl(55 98% 68%));
 	--ck-comment-content-font-family: var(--ck-font-face, var(--ck-font-family));
