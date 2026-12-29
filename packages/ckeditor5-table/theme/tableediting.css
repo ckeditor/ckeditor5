@@ -34,6 +34,7 @@
 
 			&:not(.ck-editor__editable_selected) {
 				&.ck-editor__nested-editable_focused,
+				&.ck-table-cell_active,
 				&:focus {
 					/* A very slight background to highlight the focused cell */
 					background: var(--ck-color-table-focused-cell-background);
@@ -43,6 +44,14 @@
 			}
 		}
 	}
+}
+
+/*
+The same shadow as in focused nested editables, with the same specificity.
+This way the rules that remove the shadow from a focused cell also remove it from the active one.
+*/
+.ck .ck-editor__nested-editable.ck-table-cell_active {
+	box-shadow: var(--ck-inner-shadow, var(--ck-inset-shadow-sm)), 0 0;
 }
 
 /*

@@ -19,6 +19,7 @@ import {
 	type ListDropdownItemDefinition,
 	MenuBarMenuView
 } from '@ckeditor/ckeditor5-ui';
+import type { ViewElement } from '@ckeditor/ckeditor5-engine';
 import { Collection, type ObservableChangeEvent, type Locale } from '@ckeditor/ckeditor5-utils';
 
 import { InsertTableView } from './ui/inserttableview.js';
@@ -61,6 +62,8 @@ export class TableUI extends Plugin {
 		const contentLanguageDirection = editor.locale.contentLanguageDirection;
 		const isContentLtr = contentLanguageDirection === 'ltr';
 		const areTableFootersEnabled = !!editor.config.get( 'table.enableFooters' );
+
+		this._keepCellHighlightedWhileUsingUI();
 
 		editor.ui.componentFactory.add( 'insertTable', locale => {
 			const command: InsertTableCommand = editor.commands.get( 'insertTable' )!;
@@ -271,6 +274,50 @@ export class TableUI extends Plugin {
 			] as Array<ListDropdownItemDefinition>;
 
 			return this._prepareMergeSplitButtonDropdown( t( 'Merge cells' ), IconTableMergeCell, options, locale );
+		} );
+	}
+
+	/**
+	 * Keeps the look of the focused table cell while the focus is in the editor UI, for example in a toolbar button that is
+	 * being pressed or in a form in a balloon. Without it, nothing shows which cell the UI works on.
+	 *
+	 * Cells selected by {@link module:table/tableselection~TableSelection} do not need it, because their highlight does not
+	 * depend on the focus.
+	 */
+	private _keepCellHighlightedWhileUsingUI(): void {
+		const viewDocument = this.editor.editing.view.document;
+		let activeCell: ViewElement | null = null;
+
+		viewDocument.registerPostFixer( writer => {
+			const editable = viewDocument.selection.editableElement;
+			const isCell = !!editable && ( editable.name === 'td' || editable.name === 'th' );
+
+			// The `ck-focused` class stays on the root while the focus is in the editor UI. In a multi-root editor, at most one root
+			// has it: the one from which the focus moved to the UI.
+			const isActive = isCell &&
+				!viewDocument.isFocused &&
+				!editable.isReadOnly &&
+				!editable.hasClass( 'ck-editor__editable_selected' ) &&
+				editable.root.is( 'rootElement' ) &&
+				editable.root.hasClass( 'ck-focused' );
+
+			const newActiveCell = isActive ? editable : null;
+
+			if ( newActiveCell === activeCell ) {
+				return false;
+			}
+
+			if ( activeCell ) {
+				writer.removeClass( 'ck-table-cell_active', activeCell );
+			}
+
+			if ( newActiveCell ) {
+				writer.addClass( 'ck-table-cell_active', newActiveCell );
+			}
+
+			activeCell = newActiveCell;
+
+			return true;
 		} );
 	}
 

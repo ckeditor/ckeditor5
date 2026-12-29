@@ -5,9 +5,13 @@
 
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
+import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
+import { MultiRootEditor } from '@ckeditor/ckeditor5-editor-multi-root';
 import { _clearTranslations, add as addTranslations } from '@ckeditor/ckeditor5-utils';
 
 import { TableEditing } from '../src/tableediting.js';
+import { TableLayoutEditing } from '../src/tablelayout/tablelayoutediting.js';
+import { TableSelection } from '../src/tableselection.js';
 import { TableUI } from '../src/tableui.js';
 import { InsertTableView } from '../src/ui/inserttableview.js';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
@@ -20,6 +24,201 @@ describe( 'TableUI', () => {
 	beforeAll( () => {
 		addTranslations( 'en', {} );
 		addTranslations( 'pl', {} );
+	} );
+
+	describe( 'highlight of the cell with the caret', () => {
+		let cellEditor, cellElement, button, outsideInput;
+
+		beforeEach( async () => {
+			cellElement = document.createElement( 'div' );
+			button = document.createElement( 'button' );
+			outsideInput = document.createElement( 'input' );
+			document.body.append( cellElement, button, outsideInput );
+
+			cellEditor = await ClassicEditor.create( cellElement, {
+				plugins: [ TableEditing, TableLayoutEditing, TableSelection, TableUI, Paragraph ],
+				initialData: '<table class="content-table"><tbody><tr><td>00</td><td>01</td></tr></tbody></table><p>foo</p>'
+			} );
+
+			cellEditor.ui.focusTracker.add( button );
+			setCaret( [ 0, 0, 0, 0 ] );
+			await focusEditingArea();
+		} );
+
+		afterEach( async () => {
+			await cellEditor.destroy();
+			cellElement.remove();
+			button.remove();
+			outsideInput.remove();
+		} );
+
+		it( 'should not be added while the editing area is focused', () => {
+			expect( getActiveCells() ).toEqual( [] );
+		} );
+
+		it( 'should be added as soon as the focus moves to the editor UI', () => {
+			button.focus();
+
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+		} );
+
+		it( 'should be removed when the focus returns to the editing area', async () => {
+			button.focus();
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+
+			await focusEditingArea();
+			expect( getActiveCells() ).toEqual( [] );
+		} );
+
+		it( 'should be removed when the editor loses the focus', async () => {
+			button.focus();
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+
+			outsideInput.focus();
+			await vi.waitFor( () => expect( getActiveCells() ).toEqual( [] ) );
+		} );
+
+		it( 'should follow the caret', () => {
+			button.focus();
+			setCaret( [ 0, 0, 1, 0 ] );
+
+			expect( getActiveCells() ).toEqual( [ '01' ] );
+
+			setCaret( [ 1 ] );
+
+			expect( getActiveCells() ).toEqual( [] );
+			expect( cellEditor.editing.view.getDomRoot().classList.contains( 'ck-table-cell_active' ) ).toBe( false );
+		} );
+
+		it( 'should not be added to a selected cell', () => {
+			button.focus();
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+
+			const cell = cellEditor.model.document.getRoot().getNodeByPath( [ 0, 0, 0 ] );
+
+			cellEditor.plugins.get( TableSelection ).setCellSelection( cell, cell );
+
+			expect( getActiveCells() ).toEqual( [] );
+		} );
+
+		it( 'should not be added in the read-only mode', () => {
+			button.focus();
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+
+			cellEditor.enableReadOnlyMode( 'test' );
+			expect( getActiveCells() ).toEqual( [] );
+
+			cellEditor.disableReadOnlyMode( 'test' );
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+		} );
+
+		it( 'should stay when the cell element is replaced', () => {
+			button.focus();
+			cellEditor.execute( 'setTableRowHeader' );
+
+			expect( getActiveCells( 'th' ) ).toEqual( [ '00' ] );
+		} );
+
+		it( 'should be removed when the table is detached from the editing view', () => {
+			button.focus();
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+
+			const { view } = cellEditor.editing;
+			const viewCell = view.document.selection.editableElement;
+
+			view.change( writer => writer.remove( view.document.getRoot().getChild( 0 ) ) );
+
+			expect( viewCell.hasClass( 'ck-table-cell_active' ) ).toBe( false );
+		} );
+
+		it( 'should not be added to the editor data', () => {
+			button.focus();
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+
+			expect( cellEditor.getData() ).not.toContain( 'ck-table-cell_active' );
+		} );
+
+		it.each( [
+			{ name: 'content table', html: '<table class="content-table"><tbody><tr><td>00</td></tr></tbody></table>', hasShadow: true },
+			{ name: 'layout table', html: '<table class="layout-table"><tbody><tr><td>00</td></tr></tbody></table>', hasShadow: false }
+		] )( 'should look the same as the focus in a $name', async ( { html, hasShadow } ) => {
+			button.focus();
+			cellEditor.setData( html );
+			setCaret( [ 0, 0, 0, 0 ] );
+			await focusEditingArea();
+
+			const focusedLook = getCellLook();
+
+			button.focus();
+
+			expect( getActiveCells() ).toEqual( [ '00' ] );
+			expect( getCellLook() ).toEqual( focusedLook );
+			expect( focusedLook.outlineStyle ).toBe( 'solid' );
+			expect( focusedLook.boxShadow !== 'none' ).toBe( hasShadow );
+		} );
+
+		it( 'should be only in the root that is marked as focused in a multi-root editor', async () => {
+			const multiRootEditor = await MultiRootEditor.create( {
+				roots: {
+					main: { initialData: '<table><tbody><tr><td>00</td></tr></tbody></table>' },
+					other: { initialData: '<p>foo</p>' }
+				},
+				plugins: [ TableEditing, TableUI, Paragraph ]
+			} );
+
+			const { model, editing, ui } = multiRootEditor;
+			const editables = Object.values( ui.view.editables ).map( editable => editable.element );
+			const cellParagraph = model.document.getRoot( 'main' ).getNodeByPath( [ 0, 0, 0, 0 ] );
+			const hasActiveCell = () => editables.some( editable => editable.querySelector( '.ck-table-cell_active' ) );
+
+			document.body.append( ...editables );
+			ui.focusTracker.add( button );
+
+			model.change( writer => writer.setSelection( cellParagraph, 0 ) );
+			editing.view.focus();
+			await vi.waitFor( () => expect( editing.view.document.isFocused ).toBe( true ) );
+
+			button.focus();
+			expect( hasActiveCell() ).toBe( true );
+
+			outsideInput.focus();
+			await vi.waitFor( () => expect( ui.focusTracker.isFocused ).toBe( false ) );
+			expect( hasActiveCell() ).toBe( false );
+
+			// No root is marked as focused when the focus moves to the UI from outside of the editor.
+			button.focus();
+			model.change( writer => writer.insertText( 'x', cellParagraph, 'end' ) );
+			expect( ui.focusTracker.isFocused ).toBe( true );
+			expect( hasActiveCell() ).toBe( false );
+
+			await multiRootEditor.destroy();
+			editables.forEach( editable => editable.remove() );
+		} );
+
+		async function focusEditingArea() {
+			cellEditor.editing.view.focus();
+
+			await vi.waitFor( () => expect( cellEditor.editing.view.document.isFocused ).toBe( true ) );
+		}
+
+		function setCaret( path ) {
+			cellEditor.model.change( writer => {
+				writer.setSelection( cellEditor.model.document.getRoot().getNodeByPath( path ), 0 );
+			} );
+		}
+
+		function getActiveCells( name = '' ) {
+			return Array.from( cellEditor.editing.view.getDomRoot().querySelectorAll( `${ name }.ck-table-cell_active` ) )
+				.map( cell => cell.textContent );
+		}
+
+		function getCellLook() {
+			const { backgroundColor, boxShadow, outlineColor, outlineStyle, outlineWidth } = getComputedStyle(
+				cellEditor.editing.view.getDomRoot().querySelector( 'td' )
+			);
+
+			return { backgroundColor, boxShadow, outlineColor, outlineStyle, outlineWidth };
+		}
 	} );
 
 	describe( 'tableRow dropdown (footers enabled)', () => {
