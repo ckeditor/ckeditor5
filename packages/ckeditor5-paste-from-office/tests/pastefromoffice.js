@@ -9,8 +9,10 @@ import { ClipboardPipeline } from '@ckeditor/ckeditor5-clipboard';
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 import {
 	ViewDocumentFragment,
+	ViewUpcastWriter,
 	_getModelData,
-	_setModelData
+	_setModelData,
+	_stringifyView
 } from '@ckeditor/ckeditor5-engine';
 import { createDataTransfer } from './_utils/utils.js';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
@@ -198,6 +200,52 @@ describe( 'PasteFromOffice', () => {
 				expect( getDataSpy ).toHaveBeenCalled();
 			}
 		} );
+	} );
+
+	// See https://github.com/ckeditor/ckeditor5/issues/20295.
+	describe( 'the `windowtext` color', () => {
+		const content = '<p style="color:windowtext">a</p>';
+		const wordContent = `<meta name=Generator content="Microsoft Word 15">${ content }`;
+
+		it( 'should be replaced with `black` in content pasted from Office', () => {
+			expect( pasteAndGetView( wordContent ) ).toBe( '<p style="color:black">a</p>' );
+		} );
+
+		it( 'should not be replaced in other content', () => {
+			expect( pasteAndGetView( content ) ).toBe( '<p style="color:windowtext">a</p>' );
+		} );
+
+		it( 'should not be replaced in content pasted from Google Docs', () => {
+			expect( pasteAndGetView( '<p id="docs-internal-guid-12345678-1234-1234-1234-1234567890ab" style="color:windowtext">a</p>' ) )
+				.toContain( 'color:windowtext' );
+		} );
+
+		it( 'should be available to custom normalizers with a high priority', () => {
+			pasteFromOffice.registerNormalizer( {
+				isActive: () => true,
+				execute: ( { content } ) => {
+					const paragraph = content.getChild( 0 );
+
+					if ( paragraph.getStyle( 'color' ) === 'windowtext' ) {
+						new ViewUpcastWriter( viewDocument ).setStyle( 'color', 'red', paragraph );
+					}
+				}
+			}, 'high' );
+
+			expect( pasteAndGetView( wordContent ) ).toBe( '<p style="color:red">a</p>' );
+		} );
+
+		function pasteAndGetView( html ) {
+			let view;
+
+			editor.plugins.get( ClipboardPipeline ).on( 'inputTransformation', ( evt, { content } ) => {
+				view = _stringifyView( content );
+			} );
+
+			viewDocument.fire( 'clipboardInput', setUpData( html ) );
+
+			return view;
+		}
 	} );
 
 	describe( 'code block integration', () => {

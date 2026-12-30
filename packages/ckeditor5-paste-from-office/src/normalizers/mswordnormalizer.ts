@@ -16,6 +16,7 @@ import { removeMSAttributes } from '../filters/removemsattributes.js';
 import { transformTables } from '../filters/table.js';
 import { removeInvalidTableWidth } from '../filters/removeinvalidtablewidth.js';
 import { replaceMSFootnotes } from '../filters/replacemsfootnotes.js';
+import { replaceWindowTextColor } from '../filters/replacewindowtextcolor.js';
 import { ViewUpcastWriter, type ViewDocument } from '@ckeditor/ckeditor5-engine';
 import type { PasteFromOfficeNormalizer } from '../normalizer.js';
 
@@ -76,5 +77,6 @@ export class PasteFromOfficeMSWordNormalizer implements PasteFromOfficeNormalize
 		removeInvalidTableWidth( data.content, writer );
 		replaceMSFootnotes( data.content, writer );
 		removeMSAttributes( data.content );
+		replaceWindowTextColor( data.content, writer );
 	}
 }
