@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createIframeDocument, dispatchMouseDown } from '../_utils/iframe.js';
 import { assertBinding } from '@ckeditor/ckeditor5-utils/tests/_utils/utils.js';
 import { FocusTracker, global, keyCodes, Locale, Collection } from '@ckeditor/ckeditor5-utils';
 
@@ -158,6 +159,38 @@ describe( 'utils', () => {
 
 					// Dropdown is still open.
 					expect( dropdownView.isOpen ).toBe( true );
+				} );
+
+				it( 'reacts to DOM events in the iframe the dropdown was moved to', () => {
+					const iframeDocument = createIframeDocument();
+
+					iframeDocument.body.appendChild( dropdownView.element );
+					dropdownView.isOpen = true;
+
+					dispatchMouseDown( dropdownView.element );
+					expect( dropdownView.isOpen ).toBe( true );
+
+					dispatchMouseDown( iframeDocument.body );
+					expect( dropdownView.isOpen ).toBe( false );
+				} );
+
+				it( 'stops reacting to DOM events in the iframe once the dropdown was moved back and opened', () => {
+					const iframeDocument = createIframeDocument();
+
+					iframeDocument.body.appendChild( dropdownView.element );
+					dropdownView.isOpen = true;
+
+					dispatchMouseDown( iframeDocument.body );
+					expect( dropdownView.isOpen ).toBe( false );
+
+					document.body.appendChild( dropdownView.element );
+					dropdownView.isOpen = true;
+
+					dispatchMouseDown( iframeDocument.body );
+					expect( dropdownView.isOpen ).toBe( true );
+
+					dispatchMouseDown( document.body );
+					expect( dropdownView.isOpen ).toBe( false );
 				} );
 
 				it( 'listens to view#isOpen and reacts to DOM events (focus tracker elements)', () => {

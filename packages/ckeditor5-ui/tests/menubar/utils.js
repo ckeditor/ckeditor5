@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createIframeDocument, dispatchMouseDown } from '../_utils/iframe.js';
 import {
 	Locale,
 	keyCodes,
@@ -901,6 +902,21 @@ describe( 'MenuBarView utils', () => {
 				expect( closeSpy ).not.toHaveBeenCalled();
 
 				document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+				expect( closeSpy ).toHaveBeenCalledOnce();
+			} );
+
+			it( 'should close the bar when the user clicked somewhere outside of it in the iframe it was moved to', () => {
+				const closeSpy = vi.spyOn( menuBarView, 'close' );
+				const menuA = getMenuByLabel( menuBarView, 'A' );
+				const iframeDocument = createIframeDocument();
+
+				iframeDocument.body.appendChild( menuBarView.element );
+				menuA.isOpen = true;
+
+				dispatchMouseDown( menuA.element );
+				expect( closeSpy ).not.toHaveBeenCalled();
+
+				dispatchMouseDown( iframeDocument.body );
 				expect( closeSpy ).toHaveBeenCalledOnce();
 			} );
 		} );

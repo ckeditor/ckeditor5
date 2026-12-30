@@ -35,6 +35,7 @@ import {
 	logWarning,
 	getActiveElement,
 	containsNode,
+	getEventRoots,
 	type FocusTracker,
 	type Collection,
 	type Locale,
@@ -530,7 +531,7 @@ function addDefaultBehaviors( dropdownView: DropdownView ) {
  * Adds a behavior to a dropdownView that closes opened dropdown when user clicks outside the dropdown.
  */
 function closeDropdownOnClickOutside( dropdownView: DropdownView ) {
-	clickOutsideHandler( {
+	const refreshClickOutsideHandler = clickOutsideHandler( {
 		emitter: dropdownView,
 		activator: () => dropdownView.isRendered && dropdownView.isOpen,
 		callback: () => {
@@ -543,8 +544,12 @@ function closeDropdownOnClickOutside( dropdownView: DropdownView ) {
 			// not contribute to the logic.
 			...getFocusTrackerTreeElements( dropdownView.focusTracker )
 				.filter( element => !containsNode( dropdownView.element!, element ) )
-		]
+		],
+		getEventRoots: () => getEventRoots( dropdownView.element )
 	} );
+
+	// The dropdown may have been moved to another document since it was created, for example when it was rendered.
+	dropdownView.on<ObservableChangeEvent<boolean>>( 'change:isOpen', refreshClickOutsideHandler );
 }
 
 /**

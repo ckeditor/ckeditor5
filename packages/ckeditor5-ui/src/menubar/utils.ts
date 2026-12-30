@@ -30,6 +30,7 @@ import { type ComponentFactory } from '../componentfactory.js';
 import type { FocusableView } from '../focuscycler.js';
 import {
 	logWarning,
+	getEventRoots,
 	type Locale,
 	type ObservableChangeEvent,
 	type PositioningFunction
@@ -155,12 +156,16 @@ export const MenuBarBehaviors = {
 	 * Closes the bar when the user clicked outside of it (page body, editor root, etc.).
 	 */
 	closeOnClickOutside( menuBarView: MenuBarView ): void {
-		clickOutsideHandler( {
+		const refreshClickOutsideHandler = clickOutsideHandler( {
 			emitter: menuBarView,
 			activator: () => menuBarView.isOpen,
 			callback: () => menuBarView.close(),
-			contextElements: () => menuBarView.children.map( child => child.element! )
+			contextElements: () => menuBarView.children.map( child => child.element! ),
+			getEventRoots: () => getEventRoots( menuBarView.element )
 		} );
+
+		// The menu bar may have been moved to another document since it was created, for example when it was rendered.
+		menuBarView.on<ObservableChangeEvent<boolean>>( 'change:isOpen', refreshClickOutsideHandler );
 	},
 
 	/**

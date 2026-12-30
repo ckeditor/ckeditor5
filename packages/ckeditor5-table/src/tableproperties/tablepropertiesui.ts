@@ -249,7 +249,8 @@ export class TablePropertiesUI extends Plugin {
 			emitter: view,
 			activator: () => this._isViewInBalloon,
 			contextElements: [ this._balloon.view.element! ],
-			callback: () => this._hideView()
+			callback: () => this._hideView(),
+			shadowRootRegistry: this.editor.ui.shadowRootRegistry
 		} );
 
 		const colorErrorText = getLocalizedColorErrorText( t );

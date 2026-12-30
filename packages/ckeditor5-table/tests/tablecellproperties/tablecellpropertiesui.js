@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createEditorUIIframe, dispatchMouseDown } from '@ckeditor/ckeditor5-ui/tests/_utils/iframe.js';
 
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 import { keyCodes } from '@ckeditor/ckeditor5-utils';
@@ -333,6 +334,18 @@ describe( 'table cell properties', () => {
 				expect( contextualBalloon.visibleView ).toEqual( tableCellPropertiesView );
 
 				document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+
+				expect( contextualBalloon.visibleView ).toBeNull();
+			} );
+
+			it( 'should hide if clicked outside the balloon in an iframe that hosts the editor UI', () => {
+				tableCellPropertiesButton.fire( 'execute' );
+
+				expect( contextualBalloon.visibleView ).toEqual( tableCellPropertiesUI.view );
+
+				const iframeDocument = createEditorUIIframe( editor );
+
+				dispatchMouseDown( iframeDocument.body );
 
 				expect( contextualBalloon.visibleView ).toBeNull();
 			} );

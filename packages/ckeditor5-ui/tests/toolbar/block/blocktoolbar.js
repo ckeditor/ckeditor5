@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, afterAll } from 'vitest';
+import { createEditorUIIframe, createIframeDocument, dispatchMouseDown } from '../../_utils/iframe.js';
 
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 import { MultiRootEditor } from '@ckeditor/ckeditor5-editor-multi-root';
@@ -226,6 +227,39 @@ describe( 'BlockToolbar', () => {
 
 				expect( blockToolbar.panelView.isVisible ).toBe( false );
 				expect( spy ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should close the #panelView upon click outside the panel in an iframe that hosts the editor UI', () => {
+				const iframeDocument = createEditorUIIframe( editor );
+
+				blockToolbar.panelView.isVisible = true;
+				dispatchMouseDown( iframeDocument.body );
+
+				expect( blockToolbar.panelView.isVisible ).toBe( false );
+			} );
+
+			it( 'should close the #panelView upon click in an iframe only while the iframe hosts the editor UI', () => {
+				const iframeDocument = createIframeDocument();
+				const element = iframeDocument.createElement( 'div' );
+
+				iframeDocument.body.appendChild( element );
+				editor.ui.shadowRootRegistry.registerNode( element );
+
+				blockToolbar.panelView.isVisible = true;
+				dispatchMouseDown( iframeDocument.body );
+
+				expect( blockToolbar.panelView.isVisible ).toBe( false );
+
+				editor.ui.shadowRootRegistry.unregisterNode( element );
+
+				blockToolbar.panelView.isVisible = true;
+				dispatchMouseDown( iframeDocument.body );
+
+				expect( blockToolbar.panelView.isVisible ).toBe( true );
+
+				dispatchMouseDown( document.body );
+
+				expect( blockToolbar.panelView.isVisible ).toBe( false );
 			} );
 
 			it( 'should not close the #panelView upon click on panel element', () => {

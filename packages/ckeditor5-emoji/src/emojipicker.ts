@@ -263,7 +263,8 @@ export class EmojiPicker extends Plugin {
 				// See: https://github.com/ckeditor/ckeditor5/issues/18253
 				this._hideUI( false );
 			},
-			activator: () => this.balloonPlugin.visibleView === emojiPickerFormView
+			activator: () => this.balloonPlugin.visibleView === emojiPickerFormView,
+			shadowRootRegistry: this.editor.ui.shadowRootRegistry
 		} );
 
 		return emojiPickerFormView;

@@ -144,7 +144,8 @@ export class BlockToolbar extends Plugin {
 			emitter: this.panelView,
 			contextElements: [ this.panelView.element!, this.buttonView.element! ],
 			activator: () => this.panelView.isVisible,
-			callback: () => this._hidePanel()
+			callback: () => this._hidePanel(),
+			shadowRootRegistry: this.editor.ui.shadowRootRegistry
 		} );
 	}
 

@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createEditorUIIframe, dispatchMouseDown } from '@ckeditor/ckeditor5-ui/tests/_utils/iframe.js';
 import { IconBookmarkMedium, IconBookmarkSmall, IconLink } from '@ckeditor/ckeditor5-icons';
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 import { ClassicEditor } from '@ckeditor/ckeditor5-editor-classic';
@@ -1676,6 +1677,16 @@ describe( 'LinkUI', () => {
 
 			linkUIFeature._showUI();
 			document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+
+			expect( spy ).toHaveBeenCalledWith( false );
+		} );
+
+		it( 'should hide the UI upon clicking outside the UI in an iframe that hosts the editor UI', () => {
+			const spy = vi.spyOn( linkUIFeature, '_hideUI' );
+			const iframeDocument = createEditorUIIframe( editor );
+
+			linkUIFeature._showUI();
+			dispatchMouseDown( iframeDocument.body );
 
 			expect( spy ).toHaveBeenCalledWith( false );
 		} );

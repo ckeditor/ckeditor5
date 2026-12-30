@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createEditorUIIframe, dispatchMouseDown } from '@ckeditor/ckeditor5-ui/tests/_utils/iframe.js';
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { keyCodes } from '@ckeditor/ckeditor5-utils';
@@ -270,6 +271,13 @@ describe( 'MediaEmbedCustomResizeUI', () => {
 				document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
 				expect( hideSpy ).toHaveBeenCalled();
 				expect( focusSpy ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should close on click outside the panel in an iframe that hosts the editor UI', () => {
+				const iframeDocument = createEditorUIIframe( editor );
+
+				dispatchMouseDown( iframeDocument.body );
+				expect( hideSpy ).toHaveBeenCalledExactlyOnceWith();
 			} );
 
 			it( 'should not close on click inside the panel', () => {

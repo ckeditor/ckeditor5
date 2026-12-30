@@ -154,7 +154,8 @@ export class ImageTextAlternativeUI extends Plugin {
 			emitter: this._form,
 			activator: () => this._isVisible,
 			contextElements: () => [ this._balloon!.view.element! ],
-			callback: () => this._hideForm()
+			callback: () => this._hideForm(),
+			shadowRootRegistry: this.editor.ui.shadowRootRegistry
 		} );
 	}
 

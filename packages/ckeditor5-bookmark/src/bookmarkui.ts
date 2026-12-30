@@ -439,7 +439,8 @@ export class BookmarkUI extends Plugin {
 				// focusing on it during this action.
 				// See: https://github.com/ckeditor/ckeditor5/issues/18253
 				this._hideFormView( false );
-			}
+			},
+			shadowRootRegistry: this.editor.ui.shadowRootRegistry
 		} );
 	}
 

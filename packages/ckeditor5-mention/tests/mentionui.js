@@ -4,8 +4,10 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
+import { createEditorUIIframe, dispatchMouseDown } from '@ckeditor/ckeditor5-ui/tests/_utils/iframe.js';
 
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
+import { VirtualTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/virtualtesteditor.js';
 import { Plugin } from '@ckeditor/ckeditor5-core';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { keyCodes, global, EventInfo, env } from '@ckeditor/ckeditor5-utils';
@@ -89,6 +91,17 @@ describe( 'MentionUI', () => {
 					return tempEditor.destroy();
 				} )
 			).resolves.toBeUndefined();
+		} );
+
+		it( 'should not throw in an editor without the UI', async () => {
+			const tempEditor = await VirtualTestEditor.create( {
+				plugins: [ Paragraph, MentionEditing, MentionUI ],
+				mention: staticConfig
+			} );
+
+			expect( tempEditor.ui ).toBeUndefined();
+
+			await tempEditor.destroy();
 		} );
 	} );
 
@@ -1778,6 +1791,28 @@ describe( 'MentionUI', () => {
 					expect( editor.model.markers.has( 'mention' ) ).toBe( true );
 
 					document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
+
+					expect( panelView.isVisible ).toBe( false );
+					expect( editor.model.markers.has( 'mention' ) ).toBe( false );
+				} );
+		} );
+
+		it( 'should close the opened panel when click outside the panel in an iframe that hosts the editor UI', () => {
+			return createClassicTestEditor( staticConfig )
+				.then( () => {
+					_setModelData( model, '<paragraph>foo []</paragraph>' );
+
+					model.change( writer => {
+						writer.insertText( '@', doc.selection.getFirstPosition() );
+					} );
+				} )
+				.then( waitForDebounce )
+				.then( () => {
+					const iframeDocument = createEditorUIIframe( editor );
+
+					expect( panelView.isVisible ).toBe( true );
+
+					dispatchMouseDown( iframeDocument.body );
 
 					expect( panelView.isVisible ).toBe( false );
 					expect( editor.model.markers.has( 'mention' ) ).toBe( false );

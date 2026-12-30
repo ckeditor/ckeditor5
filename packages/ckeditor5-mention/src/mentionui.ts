@@ -164,7 +164,9 @@ export class MentionUI extends Plugin {
 			emitter: this._mentionsView,
 			activator: () => this._isUIVisible,
 			contextElements: () => [ this._balloon!.view.element! ],
-			callback: () => this._hideUIAndRemoveMarker()
+			callback: () => this._hideUIAndRemoveMarker(),
+			// Editors without the UI, for example, in tests, have no shadow root registry.
+			shadowRootRegistry: editor.ui?.shadowRootRegistry
 		} );
 
 		const feeds = editor.config.get( 'mention.feeds' )!;

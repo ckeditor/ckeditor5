@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createEditorUIIframe, dispatchMouseDown } from '@ckeditor/ckeditor5-ui/tests/_utils/iframe.js';
 import { ContextualBalloon, Dialog, ButtonView, MenuBarMenuListItemButtonView } from '@ckeditor/ckeditor5-ui';
 import { _getModelData, _setModelData, _getViewData } from '@ckeditor/ckeditor5-engine';
 import { Typing } from '@ckeditor/ckeditor5-typing';
@@ -407,6 +408,16 @@ describe( 'EmojiPicker', () => {
 
 			expect( balloonPlugin.visibleView ).toBe( null );
 			expect( focusSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should close the picker when clicking outside of it in an iframe that hosts the editor UI', () => {
+			emojiPicker.showUI();
+
+			const iframeDocument = createEditorUIIframe( editor );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( balloonPlugin.visibleView ).toBe( null );
 		} );
 
 		it( 'should close the picker when focus is on the picker and escape is clicked', () => {

@@ -4,6 +4,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { createEditorUIIframe, dispatchMouseDown } from '@ckeditor/ckeditor5-ui/tests/_utils/iframe.js';
 import { ClassicTestEditor } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
 import { Image } from '../../src/image.js';
 import { ImageTextAlternativeEditing } from '../../src/imagetextalternative/imagetextalternativeediting.js';
@@ -359,6 +360,17 @@ describe( 'ImageTextAlternativeUI', () => {
 					global.document.body.dispatchEvent( new Event( 'mousedown', { bubbles: true } ) );
 					expect( hideSpy ).toHaveBeenCalled();
 					expect( focusSpy ).not.toHaveBeenCalled();
+				} );
+
+				it( 'should close on click outside the panel in an iframe that hosts the editor UI', () => {
+					const hideSpy = vi.spyOn( plugin, '_hideForm' );
+					const iframeDocument = createEditorUIIframe( editor );
+
+					_setModelData( model, '[<imageBlock src=""></imageBlock>]' );
+					button.fire( 'execute' );
+
+					dispatchMouseDown( iframeDocument.body );
+					expect( hideSpy ).toHaveBeenCalledExactlyOnceWith();
 				} );
 
 				it( 'should not close on click inside the panel', () => {

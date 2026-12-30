@@ -5,8 +5,9 @@
 
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { clickOutsideHandler } from '../../src/bindings/clickoutsidehandler.js';
+import { createIframeDocument, dispatchMouseDown } from '../_utils/iframe.js';
 
-import { DomEmitterMixin } from '@ckeditor/ckeditor5-utils';
+import { DomEmitterMixin, ShadowRootRegistry } from '@ckeditor/ckeditor5-utils';
 
 describe( 'clickOutsideHandler', () => {
 	let activator, actionSpy, contextElement1, contextElement2, contextElementsCallback;
@@ -655,5 +656,469 @@ describe( 'clickOutsideHandler', () => {
 			expect( activator ).toHaveBeenCalledTimes( 3 );
 			expect( actionSpy ).toHaveBeenCalledOnce();
 		} );
+	} );
+
+	describe( 'getEventRoots option', () => {
+		let emitter;
+
+		beforeEach( () => {
+			emitter = new ( DomEmitterMixin() )();
+			activator.mockReturnValue( true );
+		} );
+
+		afterEach( () => {
+			emitter.stopListening();
+		} );
+
+		it( 'should return a function that changes nothing when the option is not passed', () => {
+			const listenToSpy = vi.spyOn( emitter, 'listenTo' );
+			const stopListeningSpy = vi.spyOn( emitter, 'stopListening' );
+
+			const refresh = clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy
+			} );
+
+			listenToSpy.mockClear();
+			refresh();
+
+			expect( refresh ).toBeTypeOf( 'function' );
+			expect( listenToSpy ).not.toHaveBeenCalled();
+			expect( stopListeningSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should listen to the global document only when the option is not passed', () => {
+			const iframeDocument = createIframeDocument();
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			dispatchMouseDown( document.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should execute upon #mousedown in the document of a returned root outside the context elements', () => {
+			const iframeDocument = createIframeDocument();
+			const iframeContextElement = iframeDocument.createElement( 'div' );
+
+			iframeDocument.body.appendChild( iframeContextElement );
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ iframeContextElement ],
+				callback: actionSpy,
+				getEventRoots: () => [ iframeDocument ]
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should not execute upon #mousedown on a context element in the document of a returned root', () => {
+			const iframeDocument = createIframeDocument();
+			const iframeContextElement = iframeDocument.createElement( 'div' );
+			const iframeContextChild = iframeDocument.createElement( 'span' );
+
+			iframeContextElement.appendChild( iframeContextChild );
+			iframeDocument.body.appendChild( iframeContextElement );
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: () => [ iframeContextElement ],
+				callback: actionSpy,
+				getEventRoots: () => [ iframeDocument ]
+			} );
+
+			dispatchMouseDown( iframeContextElement );
+			dispatchMouseDown( iframeContextChild );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should not execute upon #mousedown in the document of a returned root when the activator is inactive', () => {
+			const iframeDocument = createIframeDocument();
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => [ iframeDocument ]
+			} );
+
+			activator.mockReturnValue( false );
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			activator.mockReturnValue( true );
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should execute upon #mousedown in the document of a returned root when the context element is in the global document', () => {
+			const iframeDocument = createIframeDocument();
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => [ iframeDocument ]
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should keep listening to the global document when the returned roots do not include it', () => {
+			const iframeDocument = createIframeDocument();
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => [ iframeDocument ]
+			} );
+
+			dispatchMouseDown( contextElement1 );
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			dispatchMouseDown( document.body );
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should execute once per #mousedown in the global document when the returned roots include it', () => {
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => [ document, shadowRootContainer.shadowRoot ]
+			} );
+
+			dispatchMouseDown( shadowContextElement1 );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		for ( const mode of [ 'open', 'closed' ] ) {
+			describe( `a returned ${ mode } shadow root in an iframe`, () => {
+				let iframeDocument, iframeHost, iframeShadowRoot, iframeShadowContextElement, iframeShadowOtherElement;
+
+				beforeEach( () => {
+					iframeDocument = createIframeDocument();
+					iframeHost = iframeDocument.createElement( 'div' );
+					iframeShadowRoot = iframeHost.attachShadow( { mode } );
+					iframeShadowContextElement = iframeDocument.createElement( 'div' );
+					iframeShadowOtherElement = iframeDocument.createElement( 'div' );
+
+					iframeShadowRoot.appendChild( iframeShadowContextElement );
+					iframeShadowRoot.appendChild( iframeShadowOtherElement );
+					iframeDocument.body.appendChild( iframeHost );
+
+					clickOutsideHandler( {
+						emitter,
+						activator,
+						contextElements: [ iframeShadowContextElement ],
+						callback: actionSpy,
+						getEventRoots: () => [ iframeShadowRoot ]
+					} );
+				} );
+
+				it( `should execute once upon #mousedown in the ${ mode } shadow root outside the context elements`, () => {
+					dispatchMouseDown( iframeShadowOtherElement );
+
+					expect( actionSpy ).toHaveBeenCalledOnce();
+				} );
+
+				it( `should not execute upon #mousedown on a context element in the ${ mode } shadow root`, () => {
+					dispatchMouseDown( iframeShadowContextElement );
+
+					expect( actionSpy ).not.toHaveBeenCalled();
+
+					dispatchMouseDown( iframeShadowOtherElement );
+
+					expect( actionSpy ).toHaveBeenCalledOnce();
+				} );
+
+				it( `should execute upon #mousedown in the iframe document outside the ${ mode } shadow root`, () => {
+					dispatchMouseDown( iframeDocument.body );
+
+					expect( actionSpy ).toHaveBeenCalledOnce();
+				} );
+			} );
+		}
+
+		for ( const mode of [ 'open', 'closed' ] ) {
+			it( `should not execute upon #mousedown on a context element in a shadow root returned later (${ mode } mode)`, () => {
+				const iframeDocument = createIframeDocument();
+				const iframeHost = iframeDocument.createElement( 'div' );
+				const iframeShadowRoot = iframeHost.attachShadow( { mode } );
+				const iframeShadowContextElement = iframeDocument.createElement( 'div' );
+				const roots = [];
+
+				iframeShadowRoot.appendChild( iframeShadowContextElement );
+				iframeDocument.body.appendChild( iframeHost );
+
+				const refresh = clickOutsideHandler( {
+					emitter,
+					activator,
+					contextElements: [ iframeShadowContextElement ],
+					callback: actionSpy,
+					getEventRoots: () => roots
+				} );
+
+				roots.push( iframeShadowRoot );
+				refresh();
+
+				dispatchMouseDown( iframeShadowContextElement );
+
+				expect( actionSpy ).not.toHaveBeenCalled();
+
+				dispatchMouseDown( iframeDocument.body );
+
+				expect( actionSpy ).toHaveBeenCalledOnce();
+			} );
+		}
+
+		it( 'should not listen to a document returned later until the returned function is called', () => {
+			const iframeDocument = createIframeDocument();
+			const roots = [];
+
+			const refresh = clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => roots
+			} );
+
+			roots.push( iframeDocument );
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			refresh();
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should stop listening to a document no longer returned once the returned function is called', () => {
+			const iframeDocument = createIframeDocument();
+			const roots = [ iframeDocument ];
+
+			const refresh = clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => roots
+			} );
+
+			roots.length = 0;
+			refresh();
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			dispatchMouseDown( document.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should stop listening to every document when the emitter stops listening', () => {
+			const iframeDocument = createIframeDocument();
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				getEventRoots: () => [ iframeDocument ]
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+
+			emitter.stopListening();
+
+			dispatchMouseDown( iframeDocument.body );
+			dispatchMouseDown( document.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+	} );
+
+	describe( 'shadowRootRegistry option', () => {
+		let emitter, registry, iframeDocument, iframeElement;
+
+		beforeEach( () => {
+			emitter = new ( DomEmitterMixin() )();
+			registry = new ShadowRootRegistry();
+			iframeDocument = createIframeDocument();
+			iframeElement = iframeDocument.createElement( 'div' );
+			iframeDocument.body.appendChild( iframeElement );
+			activator.mockReturnValue( true );
+		} );
+
+		afterEach( () => {
+			emitter.stopListening();
+		} );
+
+		it( 'should execute upon #mousedown outside the context elements in a document hosting a node registered beforehand', () => {
+			registry.registerNode( iframeElement );
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ iframeElement ],
+				callback: actionSpy,
+				shadowRootRegistry: registry
+			} );
+
+			dispatchMouseDown( iframeElement );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should start listening to a document once a node in it is registered', () => {
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				shadowRootRegistry: registry
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+
+			registry.registerNode( iframeElement );
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+		} );
+
+		it( 'should stop listening to a document once its last registered node is unregistered', () => {
+			registry.registerNode( iframeElement );
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				shadowRootRegistry: registry
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+
+			registry.unregisterNode( iframeElement );
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+
+			dispatchMouseDown( document.body );
+
+			expect( actionSpy ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		it( 'should listen to the documents of both the registry and options.getEventRoots when both are passed', () => {
+			const otherIframeDocument = createIframeDocument();
+
+			registry.registerNode( iframeElement );
+
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				shadowRootRegistry: registry,
+				getEventRoots: () => [ otherIframeDocument ]
+			} );
+
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledOnce();
+
+			dispatchMouseDown( otherIframeDocument.body );
+
+			expect( actionSpy ).toHaveBeenCalledTimes( 2 );
+		} );
+
+		it( 'should stop following the registry when the emitter stops listening', () => {
+			clickOutsideHandler( {
+				emitter,
+				activator,
+				contextElements: [ contextElement1 ],
+				callback: actionSpy,
+				shadowRootRegistry: registry
+			} );
+
+			emitter.stopListening();
+			registry.registerNode( iframeElement );
+			dispatchMouseDown( iframeDocument.body );
+
+			expect( actionSpy ).not.toHaveBeenCalled();
+		} );
+
+		for ( const mode of [ 'open', 'closed' ] ) {
+			it( `should execute once upon #mousedown in a shadow root in an iframe hosting a registered node (${ mode } mode)`, () => {
+				const host = iframeDocument.createElement( 'div' );
+				const shadowRoot = host.attachShadow( { mode } );
+				const shadowElement = iframeDocument.createElement( 'div' );
+				const shadowContextElement = iframeDocument.createElement( 'div' );
+
+				shadowRoot.append( shadowElement, shadowContextElement );
+				iframeDocument.body.appendChild( host );
+				registry.registerNode( shadowElement );
+
+				clickOutsideHandler( {
+					emitter,
+					activator,
+					contextElements: [ shadowContextElement ],
+					callback: actionSpy,
+					shadowRootRegistry: registry
+				} );
+
+				dispatchMouseDown( shadowContextElement );
+
+				expect( actionSpy ).not.toHaveBeenCalled();
+
+				dispatchMouseDown( shadowElement );
+
+				expect( actionSpy ).toHaveBeenCalledOnce();
+			} );
+		}
 	} );
 } );
