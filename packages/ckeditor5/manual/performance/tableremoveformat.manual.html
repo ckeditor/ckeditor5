@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Table: Remove Format on many cells</title>
+		<script type="module" src="./tableremoveformat.ts"></script>
+	</head>
+	<body>
+		<ck-manual-header>
+			<h1>Performance: Remove Format on many table cells</h1>
+			<p>
+				Checks that the <code>TableColumnResize</code> plugin does not slow down changes to many
+				cells at once. See
+				<a href="https://github.com/ckeditor/ckeditor5/issues/20299">ckeditor/ckeditor5#20299</a>.
+			</p>
+			<ol>
+				<li>Choose the content. The whole table is selected after it loads.</li>
+				<li>Click <b>Remove Format</b> in the toolbar.</li>
+				<li>Check the time next to the content buttons.</li>
+			</ol>
+			<p><b>Expected:</b></p>
+			<ul>
+				<li>The editor does not freeze. The time is much below one second.</li>
+				<li>The cell formatting is removed and the text in the cells stays.</li>
+				<li>
+					Custom column widths, also in the nested tables, are reset to equal ones, because Remove
+					Format treats them as formatting.
+				</li>
+			</ul>
+			<p>
+				Use the content buttons to start again. Undo is slow for the large tables and is not a part
+				of this test.
+			</p>
+		</ck-manual-header>
+
+		<div id="test-controls">
+			Content:
+			<button data-content="plain" disabled>213 x 9 cells</button>
+			<button data-content="widths" disabled>213 x 9 cells, column widths</button>
+			<button data-content="nested" disabled>20 x 9 cells, nested tables, column widths</button>
+			<br /><br />
+			Last Remove Format: <b id="remove-format-time">not run yet</b>
+		</div>
+
+		<hr />
+
+		<div id="editor"></div>
+	</body>
+</html>
