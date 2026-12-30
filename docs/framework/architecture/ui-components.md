@@ -114,7 +114,7 @@ document.getElementById( 'button-action' ).append( actionButton.element );
 
 ### Save and cancel
 
-To get a button that confirms or cancels a form, add the `ck-button-save` or `ck-button-cancel` class. These classes color the label and the icon.
+To get a button that confirms or cancels a form, add the `ck-button-save` or `ck-button-cancel` class. These classes color the label and the icon. On a toggled-on {@link framework/architecture/ui-components#surface surface button}, they also color the border.
 
 <code-switcher>
 ```js
@@ -173,7 +173,7 @@ document.getElementById( 'button-outline' ).append( outlineButton.element );
 
 ### Surface
 
-To get a button that takes the canvas color when hovered, focused, pressed, or toggled on, add the `ck-button_surface` class. Use it on a tinted background. A toggled-on surface button also gets an accent border.
+To get a button that takes the canvas color when hovered, focused, pressed, or toggled on, add the `ck-button_surface` class. Use it on a tinted background. A toggled-on surface button also gets an accent border, which is half transparent at rest and takes its full color on hover. With the `ck-button-save` or `ck-button-cancel` class, the border takes the color of the label and the icon instead.
 
 <code-switcher>
 ```js

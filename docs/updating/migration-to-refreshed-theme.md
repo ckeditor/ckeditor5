@@ -985,6 +985,10 @@ If you do not have the file yet, copy it from the blocks below. The preset is sp
 	--ck-button-surface-border-color: var(--ck-color-border-accent);
 }
 
+:is(.ck.ck-button, :where(a).ck.ck-button).ck-button_surface.ck-on:not(:focus) {
+	border-color: var(--ck-button-surface-border-color);
+}
+
 .ck.ck-accessibility-help-dialog .ck-accessibility-help-dialog__content {
 	margin: 0;
 	border: 1px solid transparent;

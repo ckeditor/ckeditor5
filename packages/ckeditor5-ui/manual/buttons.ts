@@ -26,8 +26,8 @@ interface ButtonVariant {
 	label: string;
 	className: string;
 
-	// Save/Cancel are one-shot action buttons that never toggle on, so the active (.ck-on) columns
-	// do not apply. Defaults to true.
+	// Save/Cancel without the surface background are one-shot action buttons, so the test skips their
+	// active (.ck-on) columns. Defaults to true.
 	supportsOnState?: boolean;
 }
 
@@ -49,9 +49,9 @@ const buttonVariants: Array<ButtonVariant> = [
 	{ label: 'Action', className: 'ck-button-action' },
 	{ label: 'Action small', className: 'ck-button-action ck-button_small' },
 	{ label: 'Save', className: 'ck-button-save', supportsOnState: false },
-	{ label: 'Save + surface', className: 'ck-button-save ck-button_surface', supportsOnState: false },
+	{ label: 'Save + surface', className: 'ck-button-save ck-button_surface' },
 	{ label: 'Cancel', className: 'ck-button-cancel', supportsOnState: false },
-	{ label: 'Cancel + surface', className: 'ck-button-cancel ck-button_surface', supportsOnState: false },
+	{ label: 'Cancel + surface', className: 'ck-button-cancel ck-button_surface' },
 	{ label: 'Surface', className: 'ck-button_surface' },
 	{ label: 'Outline', className: 'ck-button_outline' },
 	{ label: 'Outline small', className: 'ck-button_outline ck-button_small' },
@@ -64,10 +64,14 @@ const locale = new Locale();
 // The manual harness has no real pointer, so fake :hover with a .ck-force-hover class that mirrors
 // the button's live hover background. The background resolves per variant and on-state through the
 // same --ck-button-hover-background token, so this one rule covers every "Hover"/"Active hover" cell.
+// The second rule mirrors the hover border of toggled-on surface buttons, which save and cancel buttons do not have.
 const forceHoverStyle = document.createElement( 'style' );
 
 forceHoverStyle.textContent =
-	'.ck.ck-button.ck-force-hover:not(.ck-disabled){background:var(--ck-button-hover-background)}';
+	'.ck.ck-button.ck-force-hover:not(.ck-disabled){background:var(--ck-button-hover-background)}' +
+	'.ck.ck-button.ck-force-hover:not(.ck-disabled).ck-button_surface.ck-on' +
+		':not(:focus,.ck-button-save,.ck-button-cancel){' +
+		'border-color:var(--ck-button-surface-border-color)}';
 
 document.head.appendChild( forceHoverStyle );
 

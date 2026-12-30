@@ -52,7 +52,7 @@ module.exports = {
 			label: '.ck-button-action',
 			tokens: [
 				{ name: '--ck-button-action-background-color' },
-				{ name: '--ck-button-action-hover-background-color', state: 'hover' },
+				{ name: '--ck-button-action-hover-background-color', state: [ 'hover', 'on' ] },
 				{ name: '--ck-button-action-active-background-color', state: 'active' },
 				{ name: '--ck-button-action-disabled-background-color', state: 'disabled' },
 				{ name: '--ck-button-action-text-color' },

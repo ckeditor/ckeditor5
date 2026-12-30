@@ -93,7 +93,7 @@
 	--ck-color-interactive-primary-surface: var(--ck-color-base-action);
 
 	/**
-	 * Fill of action buttons while they are hovered or pressed, and of a hovered switch button that is on.
+	 * Fill of action buttons while they are hovered, pressed, or toggled on, and of a hovered switch button that is on.
 	 * @pair --ck-color-interactive-primary-text
 	 * @pair --ck-color-surface-canvas
 	 */

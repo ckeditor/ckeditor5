@@ -173,7 +173,7 @@ The editing area of the inline, balloon, decoupled, and multi-root editors has a
 
 Two semantic roles carry the brand color, and you can set them separately:
 
-* `--ck-color-interactive-primary-surface` is a **fill**: the background of action buttons and of the selected item in lists, with `--ck-color-interactive-primary-text` on top.
+* `--ck-color-interactive-primary-surface` is a **fill**: the background of action buttons and of the selected item in lists, with `--ck-color-interactive-primary-text` on top. Set `--ck-color-interactive-primary-surface-hover` with it: action buttons use it when hovered, pressed, or toggled on.
 * `--ck-color-text-accent` is **accent text** drawn on the canvas: the label and border of outline buttons, the active tab icon and indicator bar, and selected labels (`--ck-color-interactive-selected-text` follows it). Its border counterpart, `--ck-color-border-accent`, colors accent borders and thin lines, for example the border of a toggled-on surface button, of the selected style in the style grid, and the hovered table column resizer. It follows `--ck-color-text-accent` unless you set it.
 
 Both roles resolve to the same color in the default theme. In a dark theme, keep the fill saturated so white text stays readable on it, and make the accent text lighter so it reads on the dark canvas:
@@ -181,6 +181,7 @@ Both roles resolve to the same color in the default theme. In a dark theme, keep
 ```css
 :root {
 	--ck-color-interactive-primary-surface: hsl(168, 76%, 42%);
+	--ck-color-interactive-primary-surface-hover: hsl(168, 76%, 38%);
 	--ck-color-text-accent: hsl(205, 100%, 74%);
 }
 ```
