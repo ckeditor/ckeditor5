@@ -30,6 +30,10 @@ import {
 export function getChangedResizedTables( model: Model ): Set<ModelElement> {
 	const affectedTables: Set<ModelElement> = new Set();
 
+	// Do not traverse the same table more than once - many changes may refer to the same table, for example when an attribute
+	// is changed on all its cells. This includes tables without a column group, which are never added to `affectedTables`.
+	const traversedTables: Set<ModelElement> = new Set();
+
 	for ( const change of model.document.differ.getChanges() ) {
 		let referencePosition = null;
 
@@ -72,11 +76,18 @@ export function getChangedResizedTables( model: Model ): Set<ModelElement> {
 		const tableNode = ( referencePosition.nodeAfter && referencePosition.nodeAfter.is( 'element', 'table' ) ) ?
 			referencePosition.nodeAfter : referencePosition.findAncestor( 'table' )!;
 
+		if ( traversedTables.has( tableNode ) ) {
+			continue;
+		}
+
 		// We iterate over the whole table looking for the nested tables that are also affected.
 		for ( const node of model.createRangeOn( tableNode ).getItems() ) {
 			if ( !node.is( 'element', 'table' ) ) {
 				continue;
 			}
+
+			// The content of a nested table is covered by this traversal too, so it does not need its own one.
+			traversedTables.add( node );
 
 			if ( !getColumnGroupElement( node ) ) {
 				continue;

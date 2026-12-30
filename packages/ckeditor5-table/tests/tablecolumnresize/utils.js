@@ -314,6 +314,101 @@ describe( 'TableColumnResize utils', () => {
 			} );
 		} );
 
+		it( 'should find affected tables - attribute change on a cell of a nested table and then on a cell of the outer table', () => {
+			const outerTable = root.getChild( 0 );
+			const nestedTable = createTable( 2, 2 );
+
+			model.change( writer => {
+				writer.insert( nestedTable, outerTable.getChild( 0 ).getChild( 0 ) );
+			} );
+
+			model.change( writer => {
+				// The nested table is in the first cell, so its change comes first in the differ.
+				writer.setAttribute( 'attrName', 'attrVal', nestedTable.getChild( 0 ).getChild( 0 ) );
+				writer.setAttribute( 'attrName', 'attrVal', outerTable.getChild( 1 ).getChild( 0 ) );
+
+				const affectedTables = getChangedResizedTables( model );
+
+				expect( Array.from( affectedTables ) ).toEqual( [ nestedTable, outerTable ] );
+			} );
+		} );
+
+		it( 'should not include the outer table if only a cell of a nested table changed', () => {
+			const outerTable = root.getChild( 0 );
+			const nestedTable = createTable( 2, 2 );
+
+			model.change( writer => {
+				writer.insert( nestedTable, outerTable.getChild( 0 ).getChild( 0 ) );
+			} );
+
+			model.change( writer => {
+				writer.setAttribute( 'attrName', 'attrVal', nestedTable.getChild( 0 ).getChild( 0 ) );
+
+				const affectedTables = getChangedResizedTables( model );
+
+				expect( Array.from( affectedTables ) ).toEqual( [ nestedTable ] );
+			} );
+		} );
+
+		it( 'should find a nested table with a column group if only a cell of the outer table without a column group changed', () => {
+			const outerTable = new ModelElement( 'table', {}, createTableRows( 2, 3 ) );
+			const nestedTable = createTable( 2, 2 );
+
+			model.change( writer => {
+				writer.insert( outerTable, root );
+				writer.insert( nestedTable, outerTable.getChild( 0 ).getChild( 0 ) );
+			} );
+
+			model.change( writer => {
+				writer.setAttribute( 'attrName', 'attrVal', outerTable.getChild( 1 ).getChild( 0 ) );
+
+				const affectedTables = getChangedResizedTables( model );
+
+				expect( affectedTables.size ).toEqual( 1 );
+				expect( affectedTables.has( nestedTable ) ).toBe( true );
+			} );
+		} );
+
+		// See https://github.com/ckeditor/ckeditor5/issues/20299.
+		it( 'should traverse a table without a column group only once when many of its cells changed', () => {
+			const table = new ModelElement( 'table', {}, createTableRows( 3, 3 ) );
+
+			model.change( writer => {
+				writer.insert( table, root );
+			} );
+
+			model.change( writer => {
+				setAttributeOnAllCells( writer, table );
+
+				const createRangeOnSpy = vi.spyOn( model, 'createRangeOn' );
+				const affectedTables = getChangedResizedTables( model );
+
+				expect( affectedTables.size ).toEqual( 0 );
+				expect( createRangeOnSpy ).toHaveBeenCalledExactlyOnceWith( table );
+			} );
+		} );
+
+		// See https://github.com/ckeditor/ckeditor5/issues/20299.
+		it( 'should traverse the outer table only once when many cells of the outer and the nested tables changed', () => {
+			const outerTable = root.getChild( 0 );
+			const nestedTable = createTable( 2, 2 );
+
+			model.change( writer => {
+				writer.insert( nestedTable, outerTable.getChild( 1 ).getChild( 1 ) );
+			} );
+
+			model.change( writer => {
+				setAttributeOnAllCells( writer, outerTable );
+				setAttributeOnAllCells( writer, nestedTable );
+
+				const createRangeOnSpy = vi.spyOn( model, 'createRangeOn' );
+				const affectedTables = getChangedResizedTables( model );
+
+				expect( Array.from( affectedTables ) ).toEqual( [ outerTable, nestedTable ] );
+				expect( createRangeOnSpy ).toHaveBeenCalledExactlyOnceWith( outerTable );
+			} );
+		} );
+
 		it( 'should not find affected table - table removal', () => {
 			model.change( writer => {
 				writer.remove( root.getChild( 0 ) );
@@ -814,4 +909,14 @@ function createTableRows( rows, cols ) {
 
 function createTableCells( cols ) {
 	return [ ...Array( cols ) ].map( () => new ModelElement( 'tableCell' ) );
+}
+
+function setAttributeOnAllCells( writer, table ) {
+	for ( const row of table.getChildren() ) {
+		if ( row.is( 'element', 'tableRow' ) ) {
+			for ( const cell of row.getChildren() ) {
+				writer.setAttribute( 'attrName', 'attrVal', cell );
+			}
+		}
+	}
 }
