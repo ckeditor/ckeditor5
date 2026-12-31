@@ -28,16 +28,19 @@ import {
 	FocusTracker,
 	ShadowRootRegistry,
 	getVisualViewportOffset,
+	getWindow,
+	isHtmlElement,
 	type EventInfo,
 	type CollectionAddEvent,
 	type CollectionRemoveEvent,
 	type ObservableSetEvent,
 	type ShadowRootRegistryAddEvent,
+	type ShadowRootRegistryChangeEventRootsEvent,
 	type DomEmitter,
 	type ObservableMixinConstructor
 } from '@ckeditor/ckeditor5-utils';
 
-import type { Editor, ViewportOffsetConfig } from '@ckeditor/ckeditor5-core';
+import type { Editor, ElementApi, ViewportOffsetConfig } from '@ckeditor/ckeditor5-core';
 import type { ViewDocumentLayoutChangedEvent, ViewScrollToTheSelectionEvent } from '@ckeditor/ckeditor5-engine';
 import type {
 	MenuBarView,
@@ -182,6 +185,12 @@ export abstract class EditorUI extends EditorUIBase {
 	private _domEmitter?: DomEmitter;
 
 	/**
+	 * The window of the first element the editor was created on, returned by {@link #domWindow}. `undefined` when
+	 * the editor was created without an element.
+	 */
+	private declare readonly _domWindow: ( Window & typeof globalThis ) | undefined;
+
+	/**
 	 * Creates an instance of the editor UI class.
 	 *
 	 * @param editor The editor instance.
@@ -192,6 +201,11 @@ export abstract class EditorUI extends EditorUIBase {
 		const editingView = editor.editing.view;
 
 		this.editor = editor;
+
+		// Not enumerable, like `Rect#_source`: code that walks the properties of an object, for example a deep equality
+		// check in tests, must not reach a whole window object through `editor.ui`.
+		Object.defineProperty( this, '_domWindow', { value: getEditorWindow( editor ), enumerable: false } );
+
 		this.componentFactory = new ComponentFactory( editor );
 		this.focusTracker = new FocusTracker();
 
@@ -203,6 +217,7 @@ export abstract class EditorUI extends EditorUIBase {
 		this._initViewportOffset( this._readViewportOffsetFromConfig() );
 
 		warnIfShadowRootUsedWithoutOverlayContainer( this );
+		warnIfEditableInAnotherWindow( this );
 
 		this.once<EditorUIReadyEvent>( 'ready', () => {
 			warnIfConfiguredOverlayContainerDetached( editor );
@@ -247,6 +262,41 @@ export abstract class EditorUI extends EditorUIBase {
 	 */
 	public get element(): HTMLElement | null {
 		return null;
+	}
+
+	/**
+	 * The window the editor UI and its editing roots are rendered in. It is not the global `window` when the editor is
+	 * rendered in an iframe or in another window, while the editor code runs in the main window.
+	 *
+	 * Use it instead of the global `window` to read the viewport of the editor, to scroll it, or to listen to
+	 * its `resize` events.
+	 *
+	 * It is the window of the first element the editor was created on: its
+	 * {@link module:core/editor/utils/elementapimixin~ElementApi#sourceElement source element} (for example, the
+	 * {@link module:core/editor/editorconfig~EditorConfig#attachTo `config.attachTo`} element), or else the first DOM
+	 * element in {@link module:core/editor/editorconfig~EditorConfig#roots `config.roots`}. When the editor was created
+	 * without an element, it is the global `window`.
+	 *
+	 * The window is resolved once, when the editor UI is created, and it does not change, even after the iframe is
+	 * removed or the window is closed. So, to render an editor in another window, create it on an element that is
+	 * already in that window. An editor created from data, whose UI is inserted into another window afterwards, still
+	 * uses the global `window`, and it logs the `ui-editable-in-another-window` warning.
+	 *
+	 * An editor created without an element, but rendered in another window, overrides this getter in its editor UI
+	 * class. The `EditorUI` constructor reads it already, before the fields of the subclass are set, so the override
+	 * must resolve the window through {@link #editor}, for example from an element in the editor configuration.
+	 * The configuration keeps DOM elements by reference, but not a window object.
+	 *
+	 * ```ts
+	 * class MyEditorUI extends EditorUI {
+	 * 	public override get domWindow(): Window & typeof globalThis {
+	 * 		return getWindow( this.editor.config.get( 'myEditor.container' ) as HTMLElement );
+	 * 	}
+	 * }
+	 * ```
+	 */
+	public get domWindow(): Window & typeof globalThis {
+		return this._domWindow || global.window;
 	}
 
 	/**
@@ -811,10 +861,12 @@ export abstract class EditorUI extends EditorUIBase {
 
 	/**
 	 * Listen to visual viewport changes and update the viewportOffset with the visualTop property
-	 * according to the visible part of it (visual viewport).
+	 * according to the visible part of it (visual viewport) of the {@link #domWindow window of the editor}.
 	 */
 	private _initVisualViewportSupport() {
-		if ( !global.window.visualViewport ) {
+		const visualViewport = this.domWindow.visualViewport;
+
+		if ( !visualViewport ) {
 			return;
 		}
 
@@ -830,15 +882,15 @@ export abstract class EditorUI extends EditorUIBase {
 
 		// Listen to the changes in the visual viewport to adjust the visualTop of viewport offset.
 		this._domEmitter = new ( DomEmitterMixin() )();
-		this._domEmitter.listenTo( global.window.visualViewport, 'scroll', updateViewport );
-		this._domEmitter.listenTo( global.window.visualViewport, 'resize', updateViewport );
+		this._domEmitter.listenTo( visualViewport, 'scroll', updateViewport );
+		this._domEmitter.listenTo( visualViewport, 'resize', updateViewport );
 	}
 
 	/**
 	 * Calculate the viewport top offset according to the visible part of it (visual viewport).
 	 */
 	private _getVisualViewportTopOffset( viewportOffset: { top?: number } ): number {
-		const visualViewportOffsetTop = getVisualViewportOffset().top;
+		const visualViewportOffsetTop = getVisualViewportOffset( this.domWindow ).top;
 		const viewportTopOffset = viewportOffset.top || 0;
 
 		return visualViewportOffsetTop > viewportTopOffset ? 0 : viewportTopOffset - visualViewportOffsetTop;
@@ -974,6 +1026,66 @@ function warnIfConfiguredOverlayContainerDetached( editor: Editor ): void {
 		 */
 		logWarning( 'ui-overlay-container-not-connected', { overlayContainer: configuredContainer } );
 	}
+}
+
+/**
+ * Returns the window of the first element the editor was created on (see {@link ~EditorUI#domWindow}): its source
+ * element, or else the first DOM element in `config.roots`, in the configuration order. `undefined` when the editor
+ * was created without an element.
+ *
+ * @param editor The editor to read the elements from.
+ */
+function getEditorWindow( editor: Editor ): ( Window & typeof globalThis ) | undefined {
+	const rootElements = Object.values( editor.config.get( 'roots' ) || {} ).map( rootConfig => rootConfig.element );
+	const element = [ ( editor as Partial<ElementApi> ).sourceElement, ...rootElements ].find( isHtmlElement );
+
+	return element && getWindow( element );
+}
+
+/**
+ * Warns once when an editable element of the editor gets rendered in a different window than
+ * {@link ~EditorUI#domWindow}. The editable elements are checked each time the documents and the shadow roots that
+ * the editor UI lives in change, for example when an editable element is inserted into an iframe and the editor
+ * renders.
+ *
+ * @param ui The editor UI whose editable elements should be checked.
+ */
+function warnIfEditableInAnotherWindow( ui: EditorUI ): void {
+	const checkEditables = () => {
+		const elements = Array.from( ui.getEditableElementsNames(), rootName => ui.getEditableElement( rootName )! )
+			.filter( element => {
+				// A detached element still belongs to the document that created it, and a document of a removed iframe
+				// has no window, so both are skipped. The `getWindow()` helper would return the global window for the latter.
+				const elementWindow = element.isConnected && element.ownerDocument.defaultView;
+
+				return elementWindow && elementWindow !== ui.domWindow;
+			} );
+
+		if ( elements.length ) {
+			/**
+			 * An editable element of the editor is rendered in a different window than the editor UI, for example
+			 * in an iframe or in a window opened with `window.open()`, while the editor uses the window of the
+			 * element it was created on (see {@link module:ui/editorui/editorui~EditorUI#domWindow `EditorUI#domWindow`}).
+			 * This window is resolved once, when the editor is created, so the editable elements in other windows
+			 * will not work correctly.
+			 *
+			 * Create the editor on an element that is already in the target window, for example with
+			 * {@link module:core/editor/editorconfig~RootConfig#element `config.root.element`}, instead of moving
+			 * the editable element of an editor created from data. For the
+			 * {@link module:editor-multi-root/multirooteditor~MultiRootEditor multi-root editor}, also pass such
+			 * an element when creating an editable for a root added later. All editable elements of an editor must be
+			 * in the same window.
+			 *
+			 * @error ui-editable-in-another-window
+			 * @param {Array.<HTMLElement>} elements The editable elements rendered in another window.
+			 */
+			logWarning( 'ui-editable-in-another-window', { elements } );
+
+			ui.stopListening( ui.shadowRootRegistry, 'changeEventRoots', checkEditables );
+		}
+	};
+
+	ui.listenTo<ShadowRootRegistryChangeEventRootsEvent>( ui.shadowRootRegistry, 'changeEventRoots', checkEditables );
 }
 
 /**

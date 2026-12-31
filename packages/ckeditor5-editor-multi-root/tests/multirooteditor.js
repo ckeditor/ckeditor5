@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi, onTestFinished } from 'vitest';
 import { MultiRootEditor } from '../src/multirooteditor.js';
 import { MultiRootEditorUI } from '../src/multirooteditorui.js';
 import { MultiRootEditorUIView } from '../src/multirooteditoruiview.js';
@@ -19,6 +19,7 @@ import { ClipboardPipeline } from '@ckeditor/ckeditor5-clipboard';
 import { CKEditorError } from '@ckeditor/ckeditor5-utils';
 
 import { assertCKEditorError } from '@ckeditor/ckeditor5-utils/tests/_utils/utils.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 const editorData = { foo: '<p>Foo</p>', bar: '<p>Bar</p>' };
 
@@ -1462,6 +1463,65 @@ describe( 'MultiRootEditor', () => {
 				} );
 			} );
 		}
+	} );
+
+	describe( 'roots in an iframe', () => {
+		let domWindow, domDocument;
+
+		beforeEach( async () => {
+			let destroy;
+
+			( { domWindow, domDocument, destroy } = await createIframe() );
+
+			onTestFinished( destroy );
+		} );
+
+		function createElement( domDocument ) {
+			const element = domDocument.createElement( 'div' );
+
+			domDocument.body.appendChild( element );
+
+			return element;
+		}
+
+		it( 'should use the window of the root elements as EditorUI#domWindow', async () => {
+			const editor = await MultiRootEditor.create( {
+				roots: {
+					foo: { element: createElement( domDocument ) },
+					bar: { element: createElement( domDocument ) }
+				},
+				plugins: [ Paragraph ]
+			} );
+
+			onTestFinished( () => editor.destroy() );
+
+			expect( editor.ui.domWindow ).toBe( domWindow );
+			expect( console.warn ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should warn and use the window of the first root element when the root elements are in two windows', async () => {
+			const editor = await MultiRootEditor.create( {
+				roots: {
+					foo: { element: createElement( domDocument ) },
+					bar: { element: createElement( document ) }
+				},
+				plugins: [ Paragraph ]
+			} );
+
+			onTestFinished( () => {
+				editor.sourceElements.bar.remove();
+
+				return editor.destroy();
+			} );
+
+			expect( editor.ui.domWindow ).toBe( domWindow );
+			expect( console.warn ).toHaveBeenCalledOnce();
+			expect( console.warn ).toHaveBeenCalledWith(
+				expect.stringMatching( /^ui-editable-in-another-window/ ),
+				{ elements: [ editor.sourceElements.bar ] },
+				expect.any( String )
+			);
+		} );
 	} );
 
 	describe( 'addRoot()', () => {

@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { DecoupledEditor } from '../src/decouplededitor.js';
 import { DecoupledEditorUI } from '../src/decouplededitorui.js';
 import { DecoupledEditorUIView } from '../src/decouplededitoruiview.js';
@@ -16,6 +16,7 @@ import { Bold } from '@ckeditor/ckeditor5-basic-styles';
 import { CKEditorError } from '@ckeditor/ckeditor5-utils';
 
 import { assertCKEditorError } from '@ckeditor/ckeditor5-utils/tests/_utils/utils.js';
+import { createIframe, createIframeEditor } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 const editorData = '<p><strong>foo</strong> bar</p>';
 
@@ -1163,6 +1164,41 @@ describe( 'DecoupledEditor', () => {
 				} );
 			} );
 		}
+	} );
+
+	describe( 'in an iframe', () => {
+		it( 'should use the window of the `config.root.element` element as EditorUI#domWindow', async () => {
+			const { editor, domWindow, destroy } = await createIframeEditor(
+				element => DecoupledEditor.create( { root: { element }, plugins: [ Paragraph ] } )
+			);
+
+			onTestFinished( destroy );
+
+			expect( editor.ui.domWindow ).toBe( domWindow );
+			expect( console.warn ).not.toHaveBeenCalled();
+		} );
+
+		it( 'should warn when the editable element of an editor created from data is moved into an iframe', async () => {
+			const { domDocument, destroy } = await createIframe();
+
+			onTestFinished( destroy );
+
+			const editor = await DecoupledEditor.create( { root: { initialData: '<p>foo</p>' }, plugins: [ Paragraph ] } );
+			const editableElement = editor.ui.view.editable.element;
+
+			onTestFinished( () => editor.destroy() );
+
+			domDocument.body.appendChild( editableElement );
+			editor.ui.update();
+
+			expect( editor.ui.domWindow ).toBe( window );
+			expect( console.warn ).toHaveBeenCalledOnce();
+			expect( console.warn ).toHaveBeenCalledWith(
+				expect.stringMatching( /^ui-editable-in-another-window/ ),
+				{ elements: [ editableElement ] },
+				expect.any( String )
+			);
+		} );
 	} );
 
 	describe( 'destroy', () => {

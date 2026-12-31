@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi, onTestFinished } from 'vitest';
 import { ClassicEditor } from '../src/classiceditor.js';
 import { ClassicEditorUI } from '../src/classiceditorui.js';
 import { ClassicEditorUIView } from '../src/classiceditoruiview.js';
@@ -14,6 +14,8 @@ import { Context, Plugin } from '@ckeditor/ckeditor5-core';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { Bold } from '@ckeditor/ckeditor5-basic-styles';
 import { CKEditorError } from '@ckeditor/ckeditor5-utils';
+
+import { createIframeEditor } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'ClassicEditor', () => {
 	let editor, editorElement;
@@ -985,6 +987,21 @@ describe( 'ClassicEditor', () => {
 					);
 				} );
 			} );
+		} );
+	} );
+
+	describe( 'in an iframe', () => {
+		it( 'should use the window of the `config.attachTo` element as EditorUI#domWindow', async () => {
+			const { editor, domWindow, destroy } = await createIframeEditor(
+				element => ClassicEditor.create( { attachTo: element, plugins: [ Paragraph ] } )
+			);
+
+			onTestFinished( destroy );
+
+			// The main root of the classic editor is not created on a DOM element.
+			expect( editor.config.get( 'roots' ).main.element ).toBeUndefined();
+			expect( editor.ui.domWindow ).toBe( domWindow );
+			expect( console.warn ).not.toHaveBeenCalled();
 		} );
 	} );
 

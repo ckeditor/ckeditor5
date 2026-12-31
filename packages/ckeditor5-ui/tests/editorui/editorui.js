@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
 
 import { EditorUI } from '../../src/editorui/editorui.js';
 import { BodyCollection } from '../../src/editorui/bodycollection.js';
@@ -19,6 +19,7 @@ import { EditorUIView, InlineEditableUIView, MenuBarView, View } from '../../src
 import { FocusTracker, keyCodes, env } from '@ckeditor/ckeditor5-utils';
 import { Editor } from '@ckeditor/ckeditor5-core';
 import { ClassicTestEditor, ClassicTestEditorUI } from '@ckeditor/ckeditor5-core/tests/_utils/classictesteditor.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 class MyEditorUI extends EditorUI {
 	constructor( editor ) {
@@ -407,6 +408,205 @@ describe( 'EditorUI', () => {
 		} );
 	} );
 
+	describe( 'domWindow', () => {
+		let domWindow, domDocument;
+
+		beforeEach( async () => {
+			let destroy;
+
+			( { domWindow, domDocument, destroy } = await createIframe() );
+
+			onTestFinished( destroy );
+		} );
+
+		function createIframeElement() {
+			const element = domDocument.createElement( 'div' );
+
+			domDocument.body.appendChild( element );
+
+			return element;
+		}
+
+		function createUI( { sourceElement, roots } ) {
+			editor.sourceElement = sourceElement;
+			editor.config.set( 'roots', roots );
+
+			const ui = new MyEditorUI( editor );
+
+			onTestFinished( () => ui.destroy() );
+
+			return ui;
+		}
+
+		it( 'should be the global window for an editor created without an element', () => {
+			expect( ui.domWindow ).toBe( window );
+		} );
+
+		it( 'should be the window of the source element in an iframe', () => {
+			expect( createUI( { sourceElement: createIframeElement() } ).domWindow ).toBe( domWindow );
+		} );
+
+		it( 'should be the window of a `config.roots` element in an iframe', () => {
+			expect( createUI( { roots: { main: { element: createIframeElement() } } } ).domWindow ).toBe( domWindow );
+		} );
+
+		it( 'should skip the `config.roots` elements that are not DOM elements', () => {
+			const ui = createUI( {
+				roots: {
+					header: { element: { name: 'h1' } },
+					footer: { element: 'footer' },
+					main: { element: createIframeElement() }
+				}
+			} );
+
+			expect( ui.domWindow ).toBe( domWindow );
+		} );
+
+		it( 'should be the global window when no `config.roots` element is a DOM element', () => {
+			expect( createUI( { roots: { main: { element: { name: 'div' } } } } ).domWindow ).toBe( window );
+		} );
+
+		it( 'should be the window of the source element when the `config.roots` elements are in another window', () => {
+			const ui = createUI( { sourceElement: createIframeElement(), roots: { main: { element: document.createElement( 'div' ) } } } );
+
+			expect( ui.domWindow ).toBe( domWindow );
+		} );
+
+		it( 'should be the window of the first `config.roots` element when the other ones are in another window', () => {
+			const ui = createUI( {
+				roots: {
+					header: { element: createIframeElement() },
+					main: { element: document.createElement( 'div' ) }
+				}
+			} );
+
+			expect( ui.domWindow ).toBe( domWindow );
+		} );
+
+		it( 'should not keep the window in an enumerable property of the editor UI', () => {
+			// Code that walks the properties of an object, for example a deep equality check, must not reach the window.
+			const ui = createUI( { sourceElement: createIframeElement() } );
+
+			expect( Object.values( ui ) ).not.toContain( domWindow );
+		} );
+
+		it( 'should stay the window of the iframe after the iframe was removed', () => {
+			const ui = createUI( { sourceElement: createIframeElement() } );
+
+			domWindow.frameElement.remove();
+
+			expect( ui.domWindow ).toBe( domWindow );
+		} );
+
+		describe( 'warning about an editable element in another window', () => {
+			let consoleStub;
+
+			beforeEach( () => {
+				consoleStub = vi.spyOn( console, 'warn' ).mockImplementation( () => {} );
+			} );
+
+			function expectWarning( elements ) {
+				expect( consoleStub ).toHaveBeenCalledOnce();
+				expect( consoleStub ).toHaveBeenCalledWith(
+					expect.stringMatching( /^ui-editable-in-another-window/ ),
+					{ elements },
+					expect.any( String )
+				);
+			}
+
+			it( 'should not warn about an editable element in the window of the editor', () => {
+				const ui = createUI( { sourceElement: createIframeElement() } );
+
+				ui.setEditableElement( 'main', createIframeElement() );
+
+				expect( consoleStub ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should warn about an editable element connected in another window when it is set', () => {
+				const ui = createUI( { sourceElement: createIframeElement() } );
+				const element = document.createElement( 'div' );
+
+				document.body.appendChild( element );
+				onTestFinished( () => element.remove() );
+
+				ui.setEditableElement( 'main', element );
+
+				expectWarning( [ element ] );
+			} );
+
+			it( 'should warn about an editable element inserted into another window once the editor UI updates', () => {
+				const ui = createUI( {} );
+				const element = document.createElement( 'div' );
+
+				ui.setEditableElement( 'main', element );
+				ui.fire( 'ready' );
+
+				expect( consoleStub ).not.toHaveBeenCalled();
+
+				domDocument.body.appendChild( element );
+				ui.update();
+
+				expectWarning( [ element ] );
+			} );
+
+			it( 'should warn only once', () => {
+				const ui = createUI( {} );
+				const element = createIframeElement();
+				const otherElement = document.createElement( 'div' );
+
+				ui.setEditableElement( 'main', element );
+				ui.setEditableElement( 'other', otherElement );
+				ui.fire( 'ready' );
+
+				domDocument.body.appendChild( otherElement );
+				ui.shadowRootRegistry.registerNode( document.body );
+
+				expectWarning( [ element ] );
+			} );
+
+			it( 'should not warn about a detached editable element created by another window', () => {
+				const ui = createUI( { sourceElement: createIframeElement() } );
+
+				ui.setEditableElement( 'main', document.createElement( 'div' ) );
+
+				// Adds the global document to the event roots, so the editable elements are checked again.
+				ui.shadowRootRegistry.registerNode( document.body );
+
+				expect( consoleStub ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should not warn about an editable element whose document has no window', () => {
+				const ui = createUI( { sourceElement: createIframeElement() } );
+
+				ui.setEditableElement( 'main', createIframeElement() );
+				domWindow.frameElement.remove();
+
+				// Adds the global document to the event roots, so the editable elements are checked again.
+				ui.shadowRootRegistry.registerNode( document.body );
+
+				expect( consoleStub ).not.toHaveBeenCalled();
+			} );
+
+			it( 'should compare with the window returned by a #domWindow override of a subclass', () => {
+				class IframeEditorUI extends MyEditorUI {
+					get domWindow() {
+						return this.editor.config.get( 'testContainer' ).ownerDocument.defaultView;
+					}
+				}
+
+				editor.config.set( 'testContainer', createIframeElement() );
+
+				const ui = new IframeEditorUI( editor );
+
+				onTestFinished( () => ui.destroy() );
+
+				ui.setEditableElement( 'main', createIframeElement() );
+
+				expect( consoleStub ).not.toHaveBeenCalled();
+			} );
+		} );
+	} );
+
 	describe( 'viewportOffset', () => {
 		it( 'should return offset object', () => {
 			const originalGet = editor.config.get.bind( editor.config );
@@ -516,6 +716,132 @@ describe( 'EditorUI', () => {
 				window.visualViewport.dispatchEvent( new window.Event( 'resize' ) );
 
 				expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 0 } );
+			} );
+
+			describe( 'with the editor rendered in an iframe', () => {
+				let domWindow, element;
+
+				beforeEach( async () => {
+					let domDocument, destroy;
+
+					( { domWindow, domDocument, destroy } = await createIframe() );
+
+					onTestFinished( destroy );
+
+					element = domDocument.createElement( 'div' );
+					domDocument.body.appendChild( element );
+
+					vi.spyOn( window.visualViewport, 'offsetTop', 'get' ).mockReturnValue( 50 );
+				} );
+
+				function createIframeUI() {
+					editor.sourceElement = element;
+
+					const ui = new MyEditorUI( editor );
+
+					onTestFinished( () => ui.destroy() );
+
+					ui.viewportOffset = { top: 100 };
+
+					return ui;
+				}
+
+				function mockIframeOffsetTop() {
+					const offsetTop = { value: 0 };
+
+					vi.spyOn( domWindow.visualViewport, 'offsetTop', 'get' ).mockImplementation( () => offsetTop.value );
+
+					return offsetTop;
+				}
+
+				it( 'should update viewportOffset.visualTop when the visual viewport of the iframe is scrolled', () => {
+					const offsetTop = mockIframeOffsetTop();
+					const ui = createIframeUI();
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 100 } );
+
+					offsetTop.value = 30;
+					domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'scroll' ) );
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 70 } );
+				} );
+
+				it( 'should update viewportOffset.visualTop when the visual viewport of the iframe is resized', () => {
+					const offsetTop = mockIframeOffsetTop();
+					const ui = createIframeUI();
+
+					offsetTop.value = 30;
+					domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'resize' ) );
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 70 } );
+				} );
+
+				it( 'should not update viewportOffset.visualTop when the visual viewport of the global window changes', () => {
+					const offsetTop = mockIframeOffsetTop();
+					const ui = createIframeUI();
+
+					offsetTop.value = 30;
+					window.visualViewport.dispatchEvent( new window.Event( 'scroll' ) );
+					window.visualViewport.dispatchEvent( new window.Event( 'resize' ) );
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 100 } );
+				} );
+
+				it( 'should listen to the visual viewport of the iframe when the global window has none', () => {
+					vi.spyOn( window, 'visualViewport', 'get' ).mockReturnValue( null );
+
+					const offsetTop = mockIframeOffsetTop();
+					const ui = createIframeUI();
+
+					offsetTop.value = 30;
+					domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'scroll' ) );
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 70 } );
+				} );
+
+				it( 'should not create domEmitter when the iframe has no visual viewport, even if the global window has one', () => {
+					vi.spyOn( domWindow, 'visualViewport', 'get' ).mockReturnValue( null );
+
+					const ui = createIframeUI();
+
+					expect( ui._domEmitter ).toBeUndefined();
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 100 } );
+				} );
+
+				it( 'should stop listening to the visual viewport of the iframe on destroy', () => {
+					const offsetTop = mockIframeOffsetTop();
+					const ui = createIframeUI();
+
+					ui.destroy();
+
+					offsetTop.value = 30;
+					domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'scroll' ) );
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 100 } );
+				} );
+
+				it( 'should use the window returned by a #domWindow override of a subclass', () => {
+					// An editor created without an element resolves its window through the editor, as the fields of
+					// the subclass are not set yet when the EditorUI constructor reads #domWindow.
+					class IframeEditorUI extends MyEditorUI {
+						get domWindow() {
+							return this.editor.config.get( 'testContainer' ).ownerDocument.defaultView;
+						}
+					}
+
+					editor.config.set( 'testContainer', element );
+
+					const offsetTop = mockIframeOffsetTop();
+					const ui = new IframeEditorUI( editor );
+
+					onTestFinished( () => ui.destroy() );
+
+					ui.viewportOffset = { top: 100 };
+					offsetTop.value = 30;
+					domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'scroll' ) );
+
+					expect( ui.viewportOffset ).toEqual( { top: 100, visualTop: 70 } );
+				} );
 			} );
 		} );
 

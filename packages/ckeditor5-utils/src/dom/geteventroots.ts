@@ -15,7 +15,8 @@ import { getShadowRoots } from './getshadowroots.js';
  *
  * For code that listens to the DOM events of a node, which a listener on `document` alone may miss: events that
  * are not `composed`, such as `scroll`, never leave the shadow root they started in, and the events that do are
- * retargeted to the shadow host. Works for open and closed roots alike.
+ * retargeted to the shadow host. Works for open and closed roots alike. A listener on the global `document` also misses
+ * the events of a node in an iframe or in another window, as events do not leave the document they started in.
  *
  * Like {@link module:utils/dom/getshadowroots~getShadowRoots}, it reports the shadow roots of a detached node too.
  * The document is only included while the node is connected to it. Empty for `null`.

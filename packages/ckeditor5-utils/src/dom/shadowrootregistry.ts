@@ -22,7 +22,8 @@ const ShadowRootRegistryBase: EmitterMixinConstructor = /* #__PURE__ */ EmitterM
  * into every shadow root those nodes currently live in.
  *
  * It also keeps track of the wider set of the {@link #getEventRoots event roots} of those nodes – the shadow roots
- * plus the documents the nodes are connected to – for consumers that listen to DOM events of those nodes.
+ * plus the documents the nodes are connected to – for consumers that listen to DOM events of those nodes, also when
+ * they live in an iframe or in another window.
  */
 export class ShadowRootRegistry extends ShadowRootRegistryBase {
 	/**
@@ -50,7 +51,8 @@ export class ShadowRootRegistry extends ShadowRootRegistryBase {
 
 	/**
 	 * Returns the event roots of the currently registered nodes: every shadow root hosting at least one of them,
-	 * as in {@link #getShadowRoots}, and every document at least one of them is connected to.
+	 * as in {@link #getShadowRoots}, and every document at least one of them is connected to. A document is included
+	 * for a node in the light DOM too, so a node in an iframe or in another window contributes its own document.
 	 *
 	 * See {@link module:utils/dom/geteventroots~getEventRoots} for what an event root is.
 	 */
@@ -211,7 +213,8 @@ export function listenToShadowRoots<TEvent extends keyof DomEventMap>(
  * tracked by `registry`, and keeps that up to date – attaching to roots that appear later, detaching from roots that
  * disappear – for as long as the returned function is not called.
  *
- * It replaces a pair of a `document` listener and {@link ~listenToShadowRoots}:
+ * It replaces a pair of a `document` listener and {@link ~listenToShadowRoots}, and also covers the nodes in an iframe
+ * or in another window, whose events never reach the global `document`:
  *
  * ```ts
  * const stopListening = listenToEventRoots( editor.ui.shadowRootRegistry, {
