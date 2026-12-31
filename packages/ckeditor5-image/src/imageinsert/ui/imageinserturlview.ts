@@ -121,6 +121,31 @@ export class ImageInsertUrlView extends View {
 	}
 
 	/**
+	 * Validates the form and returns `false` when the URL is empty.
+	 */
+	public isValid(): boolean {
+		this.resetFormStatus();
+
+		if ( !this.imageURLInputValue ) {
+			this.urlInputView.errorText = this.locale!.t( 'The value must not be empty.' );
+
+			return false;
+		}
+
+		return true;
+	}
+
+	/**
+	 * Cleans up the error text of the {@link #urlInputView}, bringing it back to the state
+	 * when the form has been displayed for the first time.
+	 *
+	 * See {@link #isValid}.
+	 */
+	public resetFormStatus(): void {
+		this.urlInputView.errorText = null;
+	}
+
+	/**
 	 * Creates the {@link #urlInputView}.
 	 */
 	private _createUrlInputView() {

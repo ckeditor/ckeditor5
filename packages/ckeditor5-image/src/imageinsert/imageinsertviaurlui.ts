@@ -180,6 +180,7 @@ export class ImageInsertViaUrlUI extends Plugin {
 
 		const replaceImageSourceCommand = editor.commands.get( 'replaceImageSource' )!;
 		this._formView.imageURLInputValue = replaceImageSourceCommand.value || '';
+		this._formView.resetFormStatus();
 
 		dialog.show( {
 			id: 'insertImageViaUrl',
@@ -203,9 +204,13 @@ export class ImageInsertViaUrlUI extends Plugin {
 	}
 
 	/**
-	 * Executes appropriate command depending on selection and form value.
+	 * Executes appropriate command depending on selection and form value. If the form is not valid, the dialog stays open.
 	 */
 	private _handleSave() {
+		if ( !this._formView!.isValid() ) {
+			return;
+		}
+
 		const replaceImageSourceCommand = this.editor.commands.get( 'replaceImageSource' )!;
 
 		// If an image element is currently selected, we want to replace its source attribute (instead of inserting a new image).

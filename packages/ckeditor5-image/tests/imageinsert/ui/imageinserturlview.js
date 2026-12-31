@@ -84,6 +84,39 @@ describe( 'ImageInsertUrlView', () => {
 		} );
 	} );
 
+	describe( 'isValid()', () => {
+		it( 'should return true and clear the error if the URL is not empty', () => {
+			view.urlInputView.errorText = 'foo';
+			view.imageURLInputValue = 'abc';
+
+			expect( view.isValid() ).toBe( true );
+			expect( view.urlInputView.errorText ).toBeNull();
+		} );
+
+		it( 'should return false and set the error if the URL is empty', () => {
+			expect( view.isValid() ).toBe( false );
+			expect( view.urlInputView.errorText ).toBe( 'The value must not be empty.' );
+		} );
+
+		it( 'should return false and set the error if the URL contains only whitespace', () => {
+			view.urlInputView.fieldView.element.value = '   ';
+			view.urlInputView.fieldView.fire( 'input' );
+
+			expect( view.isValid() ).toBe( false );
+			expect( view.urlInputView.errorText ).toBe( 'The value must not be empty.' );
+		} );
+	} );
+
+	describe( 'resetFormStatus()', () => {
+		it( 'should clear the error', () => {
+			view.urlInputView.errorText = 'foo';
+
+			view.resetFormStatus();
+
+			expect( view.urlInputView.errorText ).toBeNull();
+		} );
+	} );
+
 	describe( '#urlInputView', () => {
 		it( 'should be an instance of the LabeledFieldView', () => {
 			expect( view.urlInputView ).toBeInstanceOf( LabeledFieldView );

@@ -197,6 +197,16 @@ describe( 'ImageInsertViaUrlUI', () => {
 			expect( urlView.imageURLInputValue ).toBe( '' );
 		} );
 
+		it( 'should reset the error on dialog reopen', () => {
+			urlView.imageURLInputValue = '';
+			acceptButton.fire( 'execute' );
+			expect( urlView.urlInputView.errorText ).toBe( 'The value must not be empty.' );
+
+			dialog.hide();
+			openDialog();
+			expect( urlView.urlInputView.errorText ).toBeNull();
+		} );
+
 		testSubmit( 'accept button', () => acceptButton.fire( 'execute' ) );
 
 		// Browsers handle pressing Enter on forms natively by submitting it. We fire a form submit event to simulate that behavior.
@@ -240,6 +250,19 @@ describe( 'ImageInsertViaUrlUI', () => {
 					expect( stubExecute.mock.calls[ 0 ][ 1 ] ).toEqual( { source: 'foo' } );
 					expect( stubFocus ).toHaveBeenCalledOnce();
 					expect( dialog.id ).toBeNull();
+				} );
+
+				// https://github.com/ckeditor/ckeditor5/issues/18921
+				it( 'should show an error and keep the dialog open if the URL is empty', () => {
+					const stubExecute = vi.spyOn( editor, 'execute' ).mockImplementation( () => {} );
+
+					urlView.imageURLInputValue = '';
+
+					action();
+
+					expect( stubExecute ).not.toHaveBeenCalled();
+					expect( urlView.urlInputView.errorText ).toBe( 'The value must not be empty.' );
+					expect( dialog.id ).toBe( 'insertImageViaUrl' );
 				} );
 			} );
 		}
