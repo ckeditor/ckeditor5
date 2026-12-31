@@ -3,8 +3,9 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, onTestFinished } from 'vitest';
 import { collectStylesheets } from '../src/collectstylesheets.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'collectStylesheets', () => {
 	let styleSheetsMock;
@@ -114,5 +115,21 @@ describe( 'collectStylesheets', () => {
 		const styles = await collectStylesheets( [ './first.css', './second.css' ] );
 
 		expect( styles ).toBe( '.first { color: green; } .second { color: red; }' );
+	} );
+
+	it( 'should get the editor styles from the stylesheets of the given document', async () => {
+		const { domDocument, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		const styleElement = domDocument.createElement( 'style' );
+
+		styleElement.setAttribute( 'data-cke', 'true' );
+		styleElement.textContent = '.ck-content { color: purple; }';
+		domDocument.head.appendChild( styleElement );
+
+		const styles = await collectStylesheets( [ 'EDITOR_STYLES' ], domDocument );
+
+		expect( styles ).toBe( '.ck-content { color: purple; }' );
 	} );
 } );

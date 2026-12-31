@@ -7,6 +7,8 @@
  * @module core/errorattribution/getsubnodes
  */
 
+import { isDomEventTarget } from '@ckeditor/ckeditor5-utils';
+
 /**
  * @internal
  */
@@ -79,8 +81,18 @@ function shouldNodeBeIncluded( node: unknown ): node is Record<string, unknown> 
 		// More in https://github.com/ckeditor/ckeditor5/issues/12292.
 		( node as any )._watchdogExcluded ||
 
-		// Skip native DOM objects, e.g. Window, nodes, events, etc.
-		node instanceof EventTarget ||
-		node instanceof Event
+		// Skip native DOM objects, e.g. Window, nodes, events, etc., also those from an iframe or another window.
+		isDomEventTarget( node ) ||
+		isDomEvent( node )
 	);
+}
+
+/**
+ * Checks whether the given object is a DOM event. Checked by its methods, as `instanceof Event` is `false` for an event
+ * from an iframe or another window.
+ */
+function isDomEvent( obj: any ): obj is Event {
+	return typeof obj.composedPath == 'function' &&
+		typeof obj.preventDefault == 'function' &&
+		typeof obj.stopPropagation == 'function';
 }

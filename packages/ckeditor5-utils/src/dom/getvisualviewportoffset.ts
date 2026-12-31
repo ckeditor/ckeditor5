@@ -12,9 +12,12 @@ import { env } from '../env.js';
 
 /**
  * Returns the visual viewport offsets to adjust elements with `position: fixed` style.
+ *
+ * @param domWindow The window whose visual viewport is used. Pass the window of the element being adjusted when it may
+ * be rendered in an iframe or in another window.
  */
-export function getVisualViewportOffset(): { left: number; top: number } {
-	const visualViewport = global.window.visualViewport;
+export function getVisualViewportOffset( domWindow: Window = global.window ): { left: number; top: number } {
+	const visualViewport = domWindow.visualViewport;
 
 	if ( !visualViewport || !( env.isiOS || env.isSafari ) ) {
 		return { left: 0, top: 0 };

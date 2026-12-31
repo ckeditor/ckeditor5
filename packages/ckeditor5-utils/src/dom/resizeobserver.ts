@@ -7,7 +7,7 @@
  * @module utils/dom/resizeobserver
  */
 
-import { global } from './global.js';
+import { getWindow } from './getwindow.js';
 
 /**
  * A helper class which instances allow performing custom actions when native DOM elements are resized.
@@ -23,7 +23,10 @@ import { global } from './global.js';
  * ```
  *
  * It uses the [native DOM resize observer](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserver)
- * under the hood.
+ * under the hood, created in the window of the observed element. A native observer does not get notifications reliably
+ * for an element in another window, so an element in an iframe or in another window is observed from its own window.
+ * An element observed before it is added to the document of its target window stays observed from the window of
+ * the document it was created in.
  */
 export class ResizeObserver {
 	/**
@@ -37,37 +40,38 @@ export class ResizeObserver {
 	private readonly _callback: ( entry: ResizeObserverEntry ) => void;
 
 	/**
-	 * The single native observer instance shared across all {@link module:utils/dom/resizeobserver~ResizeObserver} instances.
+	 * The native observers shared across all {@link module:utils/dom/resizeobserver~ResizeObserver} instances, one for each
+	 * document with an observed element.
+	 *
+	 * They are keyed by the document rather than by the window: an iframe keeps its window when it loads a new document,
+	 * but an observer created for the old document gets no notifications for the elements of the new one.
 	 */
-	private static _observerInstance: InstanceType<typeof global.window.ResizeObserver> | null = null;
+	private static _observerInstances: Map<Document, NativeResizeObserver> | null = null;
 
 	/**
-	 * A mapping of native DOM elements and their callbacks shared across all
-	 * {@link module:utils/dom/resizeobserver~ResizeObserver} instances.
+	 * The native DOM elements observed by all {@link module:utils/dom/resizeobserver~ResizeObserver} instances, each with
+	 * its callbacks and the document whose native observer observes it.
+	 *
+	 * The document is remembered rather than read again when the element is no longer observed, because by then
+	 * the element may have been moved to another document, or the window of its document may have been closed.
 	 */
-	private static _elementCallbacks: Map<Element, Set<( entry: ResizeObserverEntry ) => void>> | null = null;
+	private static _observedElements: Map<Element, ObservedElementDetails> | null = null;
 
 	/**
 	 * Creates an instance of the `ResizeObserver` class.
 	 *
 	 * @param element A DOM element that is to be observed for resizing. Note that
-	 * the element must be visible (i.e. not detached from DOM) for the observer to work.
+	 * the element must be visible (i.e. not detached from DOM) for the observer to work. It must also be in
+	 * the document of its target window, as it is observed from the window of its document.
 	 * @param callback A function called when the observed element was resized. It passes
 	 * the [`ResizeObserverEntry`](https://developer.mozilla.org/en-US/docs/Web/API/ResizeObserverEntry)
 	 * object with information about the resize event.
 	 */
 	constructor( element: Element, callback: ( entry: ResizeObserverEntry ) => void ) {
-		// **Note**: For the maximum performance, this class ensures only a single instance of the native
-		// observer is used no matter how many instances of this class were created.
-		if ( !ResizeObserver._observerInstance ) {
-			ResizeObserver._createObserver();
-		}
-
 		this._element = element;
 		this._callback = callback;
 
 		ResizeObserver._addElementCallback( element, callback );
-		ResizeObserver._observerInstance!.observe( element );
 	}
 
 	/**
@@ -85,73 +89,126 @@ export class ResizeObserver {
 	}
 
 	/**
-	 * Registers a new resize callback for the DOM element.
+	 * Registers a new resize callback for the DOM element and observes the element with the native observer of its original
+	 * document.
 	 */
 	private static _addElementCallback( element: Element, callback: ( entry: ResizeObserverEntry ) => void ): void {
-		if ( !ResizeObserver._elementCallbacks ) {
-			ResizeObserver._elementCallbacks = new Map();
+		if ( !ResizeObserver._observedElements ) {
+			ResizeObserver._observedElements = new Map();
 		}
 
-		let callbacks = ResizeObserver._elementCallbacks.get( element );
+		let details = ResizeObserver._observedElements.get( element );
 
-		if ( !callbacks ) {
-			callbacks = new Set();
-			ResizeObserver._elementCallbacks.set( element, callbacks );
+		if ( !details ) {
+			details = { originalDocument: element.ownerDocument, callbacks: new Set() };
+			ResizeObserver._observedElements.set( element, details );
 		}
 
-		callbacks.add( callback );
+		details.callbacks.add( callback );
+
+		// **Note**: For the maximum performance, this class ensures only a single instance of the native
+		// observer is used for each document, no matter how many instances of this class were created.
+		ResizeObserver._getObserver( details.originalDocument ).observe( element );
 	}
 
 	/**
-	 * Removes a resize callback from the DOM element. If no callbacks are left
-	 * for the element, it removes the element from the native observer.
+	 * Removes a resize callback from the DOM element. If no callbacks are left for the element, it removes the element
+	 * from the native observer, and releases the native observer if it observes no other element.
 	 */
 	private static _deleteElementCallback( element: Element, callback: ( entry: ResizeObserverEntry ) => void ): void {
-		const callbacks = ResizeObserver._getElementCallbacks( element );
+		// Check if the element is observed first in case someone called destroy() twice.
+		const details = ResizeObserver._observedElements?.get( element );
 
-		// Remove the element callback. Check if exist first in case someone
-		// called destroy() twice.
-		if ( callbacks ) {
-			callbacks.delete( callback );
+		if ( !details ) {
+			return;
+		}
 
-			// If no callbacks left for the element, also remove the element.
-			if ( !callbacks.size ) {
-				ResizeObserver._elementCallbacks!.delete( element );
-				ResizeObserver._observerInstance!.unobserve( element );
+		details.callbacks.delete( callback );
+
+		if ( details.callbacks.size ) {
+			return;
+		}
+
+		const { originalDocument } = details;
+
+		ResizeObserver._observedElements!.delete( element );
+		ResizeObserver._observerInstances?.get( originalDocument )?.unobserve( element );
+
+		// Release the observer of a document with no observed elements left, so that the document, and its window,
+		// are not kept alive by it.
+		if ( !ResizeObserver._isDocumentObserved( originalDocument ) ) {
+			ResizeObserver._observerInstances?.delete( originalDocument );
+		}
+	}
+
+	/**
+	 * Checks whether any observed element is observed by the native observer of the given document.
+	 */
+	private static _isDocumentObserved( domDocument: Document ): boolean {
+		for ( const details of ResizeObserver._observedElements!.values() ) {
+			if ( details.originalDocument == domDocument ) {
+				return true;
 			}
 		}
 
-		if ( ResizeObserver._elementCallbacks && !ResizeObserver._elementCallbacks.size ) {
-			ResizeObserver._observerInstance = null;
-			ResizeObserver._elementCallbacks = null;
-		}
+		return false;
 	}
 
 	/**
-	 * Returns are registered resize callbacks for the DOM element.
+	 * Returns the native observer of the given document, shared across all `ResizeObserver` instances. Creates it first
+	 * if needed.
 	 */
-	private static _getElementCallbacks( element: Element ): Set<( entry: ResizeObserverEntry ) => void> | null | undefined {
-		if ( !ResizeObserver._elementCallbacks ) {
-			return null;
+	private static _getObserver( domDocument: Document ): NativeResizeObserver {
+		if ( !ResizeObserver._observerInstances ) {
+			ResizeObserver._observerInstances = new Map();
 		}
 
-		return ResizeObserver._elementCallbacks.get( element );
+		let observer = ResizeObserver._observerInstances.get( domDocument );
+
+		if ( !observer ) {
+			observer = ResizeObserver._createObserver( domDocument );
+			ResizeObserver._observerInstances.set( domDocument, observer );
+		}
+
+		return observer;
 	}
 
 	/**
-	 * Creates the single native observer shared across all `ResizeObserver` instances.
+	 * Creates a native observer in the window of the given document. It executes the callbacks of each resized element.
 	 */
-	private static _createObserver(): void {
-		ResizeObserver._observerInstance = new global.window.ResizeObserver( entries => {
+	private static _createObserver( domDocument: Document ): NativeResizeObserver {
+		const domWindow = getWindow( domDocument );
+
+		return new domWindow.ResizeObserver( entries => {
 			for ( const entry of entries ) {
-				const callbacks = ResizeObserver._getElementCallbacks( entry.target );
+				const details = ResizeObserver._observedElements?.get( entry.target );
 
-				if ( callbacks ) {
-					for ( const callback of callbacks ) {
+				if ( details ) {
+					for ( const callback of details.callbacks ) {
 						callback( entry );
 					}
 				}
 			}
 		} );
 	}
+}
+
+type NativeResizeObserver = InstanceType<typeof globalThis.ResizeObserver>;
+
+/**
+ * The details of an observed DOM element: its resize callbacks and its owner document at the time it was first observed,
+ * whose native observer observes it.
+ */
+interface ObservedElementDetails {
+
+	/**
+	 * The owner document of the element at the time it was first observed. The native observer of this document observes
+	 * the element, even if the element was moved to another document since.
+	 */
+	originalDocument: Document;
+
+	/**
+	 * The callbacks executed each time the element is resized.
+	 */
+	callbacks: Set<( entry: ResizeObserverEntry ) => void>;
 }

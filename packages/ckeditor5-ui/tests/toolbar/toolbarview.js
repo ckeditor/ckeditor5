@@ -50,7 +50,7 @@ describe( 'ToolbarView', () => {
 		// Clean up after the ResizeObserver stub in beforeEach(). Even though the global.window.ResizeObserver
 		// stub is restored, the ResizeObserver class (CKE5 module) keeps the reference to the single native
 		// observer. Resetting it will allow fresh start for any other test using ResizeObserver.
-		ResizeObserver._observerInstance = null;
+		ResizeObserver._observerInstances = null;
 	} );
 
 	beforeEach( () => {
@@ -1137,7 +1137,7 @@ describe( 'ToolbarView', () => {
 			// Make sure other tests of the editor do not affect tests that follow.
 			// Without it, if an instance of ResizeObserver already exists somewhere undestroyed
 			// in DOM, the following DOM mock will have no effect.
-			ResizeObserver._observerInstance = null;
+			ResizeObserver._observerInstances = null;
 
 			vi.stubGlobal( 'ResizeObserver', function( callback ) {
 				resizeCallback = callback;

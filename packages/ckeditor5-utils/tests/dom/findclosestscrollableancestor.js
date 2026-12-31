@@ -3,9 +3,10 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, onTestFinished } from 'vitest';
 import { findClosestScrollableAncestor } from '../../src/dom/findclosestscrollableancestor.js';
 import { createElement } from '../../src/dom/createelement.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'findClosestScrollableAncestor', () => {
 	const overflowAutoStyleAttribute = { style: 'overflow-y: auto;' };
@@ -307,5 +308,23 @@ describe( 'findClosestScrollableAncestor', () => {
 
 			expect( findClosestScrollableAncestor( b ) ).toBeNull();
 		} );
+	} );
+
+	it( 'returns a scrollable ancestor of an element of an iframe, read from the styles of the iframe document', async () => {
+		const { domDocument, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		const styleElement = domDocument.createElement( 'style' );
+
+		styleElement.textContent = '.scrollable { overflow-y: auto; }';
+		domDocument.head.appendChild( styleElement );
+
+		const b = createElement( domDocument, 'b' );
+		const span = createElement( domDocument, 'span', { class: 'scrollable' }, [ b ] );
+
+		domDocument.body.appendChild( createElement( domDocument, 'div', {}, [ span ] ) );
+
+		expect( findClosestScrollableAncestor( b ) ).toBe( span );
 	} );
 } );

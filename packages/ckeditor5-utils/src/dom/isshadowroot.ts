@@ -19,14 +19,21 @@ export function isShadowRoot( obj: unknown ): obj is ShadowRoot {
 		return false;
 	}
 
-	// Resolved through the object's own realm rather than the global one, so a root from an iframe is
-	// recognized too. A document with no browsing context (`DOMParser`, `createHTMLDocument()`) has no
-	// `defaultView` and belongs to the current realm, so the current realm's constructor is the fallback.
-	const defaultView = ( obj as Node ).ownerDocument?.defaultView;
-
 	// An `instanceof` check on purpose: testing for a truthy `host` property would also match `<a>`
 	// elements, which expose `host` as a part of their URL API.
-	return obj instanceof ( defaultView ? defaultView.ShadowRoot : ShadowRoot );
+	//
+	// The current realm's constructor covers a root of a document with no browsing context (`DOMParser`,
+	// `createHTMLDocument()`). It also covers, in Chrome, a root attached to an element that was created in this
+	// window and then moved to the document of another one: such a root gets this window's prototype.
+	if ( obj instanceof ShadowRoot ) {
+		return true;
+	}
+
+	// The constructor of the root's own window covers a root from an iframe or another window, including, in Firefox
+	// and Safari, a root attached to an element moved there from this window.
+	const defaultView = ( obj as Node ).ownerDocument?.defaultView;
+
+	return !!defaultView && obj instanceof defaultView.ShadowRoot;
 }
 
 /**

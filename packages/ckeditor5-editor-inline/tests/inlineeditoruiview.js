@@ -26,7 +26,7 @@ describe( 'InlineEditorUIView', () => {
 		// Make sure other tests of the editor do not affect tests that follow.
 		// Without it, if an instance of ResizeObserver already exists somewhere undestroyed
 		// in DOM, the following DOM mock will have no effect.
-		ResizeObserver._observerInstance = null;
+		ResizeObserver._observerInstances = null;
 
 		vi.spyOn( global.window, 'ResizeObserver' ).mockImplementation( function( callback ) {
 			resizeCallback = callback;

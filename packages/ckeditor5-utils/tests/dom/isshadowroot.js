@@ -3,10 +3,11 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished } from 'vitest';
 
 import { isShadowRoot, isNativeShadowRoot } from '../../src/dom/isshadowroot.js';
 import { createSyntheticShadowRoot } from '../_utils/syntheticshadowroot.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'isShadowRoot()', () => {
 	let host;
@@ -71,23 +72,22 @@ describe( 'isShadowRoot()', () => {
 	// The check must resolve `ShadowRoot` through the object's own `defaultView` so it stays correct for
 	// shadow roots created in another realm (e.g. an iframe), where a plain `instanceof ShadowRoot`
 	// against the top-level constructor would be `false`.
-	it( 'returns true for a shadow root created in another realm (iframe)', () => {
-		const iframe = document.createElement( 'iframe' );
+	for ( const mode of [ 'open', 'closed' ] ) {
+		it( `returns true for a shadow root created in another realm (iframe) (${ mode } mode)`, async () => {
+			const { domDocument, destroy } = await createIframe();
 
-		document.body.appendChild( iframe );
+			onTestFinished( destroy );
 
-		const iframeDocument = iframe.contentDocument;
-		const iframeHost = iframeDocument.createElement( 'div' );
+			const iframeHost = domDocument.createElement( 'div' );
 
-		iframeDocument.body.appendChild( iframeHost );
+			domDocument.body.appendChild( iframeHost );
 
-		const iframeRoot = iframeHost.attachShadow( { mode: 'open' } );
+			const iframeRoot = iframeHost.attachShadow( { mode } );
 
-		expect( iframeRoot instanceof ShadowRoot ).toBe( false );
-		expect( isShadowRoot( iframeRoot ) ).toBe( true );
-
-		iframe.remove();
-	} );
+			expect( iframeRoot instanceof ShadowRoot ).toBe( false );
+			expect( isShadowRoot( iframeRoot ) ).toBe( true );
+		} );
+	}
 
 	// A document with no browsing context (here, `createHTMLDocument()`) has a `null` `defaultView`, so
 	// the check falls back to the current realm's `ShadowRoot`, which created it.
@@ -101,6 +101,50 @@ describe( 'isShadowRoot()', () => {
 
 		expect( detachedDocument.defaultView ).toBe( null );
 		expect( isShadowRoot( detachedRoot ) ).toBe( true );
+	} );
+
+	for ( const mode of [ 'open', 'closed' ] ) {
+		it( `returns true for a shadow root of an element created in this window and moved to an iframe document (${ mode } mode)`,
+			async () => {
+				const { domDocument, destroy } = await createIframe();
+
+				onTestFinished( destroy );
+
+				const movedHost = document.createElement( 'div' );
+
+				domDocument.body.appendChild( movedHost );
+
+				const root = movedHost.attachShadow( { mode } );
+
+				expect( root.ownerDocument ).toBe( domDocument );
+				expect( isShadowRoot( root ) ).toBe( true );
+			} );
+	}
+
+	for ( const mode of [ 'open', 'closed' ] ) {
+		it( `returns true for a shadow root attached in this window to an element moved to an iframe document afterwards (${ mode } mode)`,
+			async () => {
+				const { domDocument, destroy } = await createIframe();
+
+				onTestFinished( destroy );
+
+				const movedHost = document.createElement( 'div' );
+
+				const root = movedHost.attachShadow( { mode } );
+
+				domDocument.body.appendChild( movedHost );
+
+				expect( root.ownerDocument ).toBe( domDocument );
+				expect( isShadowRoot( root ) ).toBe( true );
+			} );
+	}
+
+	it( 'returns false for an element of an iframe document', async () => {
+		const { domDocument, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		expect( isShadowRoot( domDocument.body ) ).toBe( false );
 	} );
 } );
 

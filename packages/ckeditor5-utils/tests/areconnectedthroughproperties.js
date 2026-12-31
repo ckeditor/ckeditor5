@@ -3,8 +3,9 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { areConnectedThroughProperties } from '../src/areconnectedthroughproperties.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'areConnectedThroughProperties()', () => {
 	it( 'should return `false` if one of the value is primitive #1', () => {
@@ -200,6 +201,48 @@ describe( 'areConnectedThroughProperties()', () => {
 
 		expect( areConnectedThroughProperties( el1, el2 ) ).toBe( false );
 	} );
+
+	describe( 'with DOM objects of an iframe', () => {
+		let iframeData;
+
+		beforeEach( async () => {
+			iframeData = await createIframe();
+		} );
+
+		afterEach( () => {
+			iframeData.destroy();
+		} );
+
+		it( 'should skip an element of an iframe document', () => {
+			const element = iframeData.domDocument.createElement( 'div' );
+
+			iframeData.domDocument.body.appendChild( element );
+
+			expect( areConnectedThroughProperties( { element }, { element } ) ).toBe( false );
+		} );
+
+		it( 'should skip the window, the document and an event of an iframe', () => {
+			const { domWindow, domDocument } = iframeData;
+			const evt = new domWindow.Event( 'click' );
+
+			expect( areConnectedThroughProperties(
+				{ domWindow, domDocument, evt },
+				{ domWindow, domDocument, evt }
+			) ).toBe( false );
+		} );
+	} );
+
+	for ( const methods of [
+		[ 'preventDefault', 'stopPropagation' ],
+		[ 'composedPath', 'stopPropagation' ],
+		[ 'composedPath', 'preventDefault' ]
+	] ) {
+		it( `should not skip an object with only the ${ methods.join( '() and ' ) }() methods of an event`, () => {
+			const shared = Object.fromEntries( methods.map( method => [ method, () => {} ] ) );
+
+			expect( areConnectedThroughProperties( { shared }, { shared } ) ).toBe( true );
+		} );
+	}
 
 	it( 'should skip date and regexp objects', () => {
 		const date = new Date();

@@ -9,6 +9,7 @@
 
 import { getLayoutParentElement } from './getlayoutparentelement.js';
 import { getParentElement } from './getparentelement.js';
+import { getWindow } from './getwindow.js';
 
 /**
  * Returns the element the given one is laid out against while absolutely positioned – the element whose padding
@@ -120,14 +121,14 @@ function findSlotCloserThan( node: Element, offsetParent: Element | null ): HTML
  */
 function isFixedOrNotRendered( element: HTMLElement ): boolean {
 	return !element.getClientRects().length ||
-		element.ownerDocument.defaultView!.getComputedStyle( element ).position === 'fixed';
+		getWindow( element ).getComputedStyle( element ).position === 'fixed';
 }
 
 /**
  * Whether the given element has no box of its own, so its children are laid out as if they were its parent's.
  */
 function isDisplayContents( element: Element ): boolean {
-	return element.ownerDocument.defaultView!.getComputedStyle( element ).display === 'contents';
+	return getWindow( element ).getComputedStyle( element ).display === 'contents';
 }
 
 /**
@@ -157,7 +158,7 @@ const CONTAINING_BLOCK_WILL_CHANGE = /\b(?:transform|perspective|filter|contain)
  * answers that first.
  */
 function isContainingBlock( element: Element ): boolean {
-	const styles = element.ownerDocument.defaultView!.getComputedStyle( element );
+	const styles = getWindow( element ).getComputedStyle( element );
 
 	if ( styles.position !== 'static' ) {
 		return true;

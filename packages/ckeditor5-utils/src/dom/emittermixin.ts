@@ -20,9 +20,9 @@ import {
 import { uid } from '../uid.js';
 import { isNode } from './isnode.js';
 import { isWindow } from './iswindow.js';
+import { isDomEventTarget } from './isdomeventtarget.js';
 import { type EventInfo } from '../eventinfo.js';
 import type { Constructor, Mixed } from '../mix.js';
-import { global } from './global.js';
 import { isNativeShadowRoot, isShadowRoot } from './isshadowroot.js';
 
 // Keep this a plain alias. A conditional type does not work here: TypeScript cannot reduce a
@@ -119,7 +119,7 @@ export function DomEmitterMixin( base?: Constructor<Emitter> ): unknown {
 			options: CallbackOptions & { readonly useCapture?: boolean; readonly usePassive?: boolean } = {}
 		): void {
 			// Check if emitter is an instance of DOM Node. If so, use corresponding ProxyEmitter (or create one if not existing).
-			if ( isNode( emitter ) || isWindow( emitter ) || emitter instanceof global.window.EventTarget ) {
+			if ( isNode( emitter ) || isWindow( emitter ) || isDomEventTarget( emitter ) ) {
 				if ( isShadowRoot( emitter ) && !isNativeShadowRoot( emitter ) ) {
 					return;
 				}
@@ -144,7 +144,7 @@ export function DomEmitterMixin( base?: Constructor<Emitter> ): unknown {
 			callback?: Function
 		): void {
 			// Check if the emitter is an instance of DOM Node. If so, forward the call to the corresponding ProxyEmitters.
-			if ( isNode( emitter ) || isWindow( emitter ) || emitter instanceof global.window.EventTarget ) {
+			if ( isNode( emitter ) || isWindow( emitter ) || isDomEventTarget( emitter ) ) {
 				const proxyEmitters = this._getAllProxyEmitters( emitter );
 
 				for ( const proxy of proxyEmitters ) {

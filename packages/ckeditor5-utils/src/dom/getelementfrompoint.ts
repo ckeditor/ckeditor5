@@ -37,12 +37,21 @@ interface DocumentWithCaretPositionFromPoint {
  * those coordinates would reach. The exception is an engine that cannot hit test a shadow root, where the point
  * is resolved from the nearest caret position instead and may land beside what it really hit.
  *
+ * Pass the document whose viewport the point is in when it is not the global one, for example for the coordinates of
+ * an event in an iframe or in another window.
+ *
  * @param x The horizontal coordinate, relative to the viewport.
  * @param y The vertical coordinate, relative to the viewport.
  * @param shadowRoots The shadow roots the lookup is allowed to look inside. Empty for the light DOM.
+ * @param domDocument The document whose viewport the coordinates are relative to.
  */
-export function getElementFromPoint( x: number, y: number, shadowRoots: Array<ShadowRoot> = [] ): Element | null {
-	const doc: Document & DocumentWithCaretPositionFromPoint = global.document;
+export function getElementFromPoint(
+	x: number,
+	y: number,
+	shadowRoots: Array<ShadowRoot> = [],
+	domDocument: Document = global.document
+): Element | null {
+	const doc: Document & DocumentWithCaretPositionFromPoint = domDocument;
 
 	// Having `ShadowRoot#elementFromPoint()` is a property of the engine, not of one root, so the first root
 	// answers for all. Checked on the root, as a global `ShadowRoot` would be the wrong realm in an iframe,

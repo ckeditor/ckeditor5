@@ -7,6 +7,8 @@
  * @module utils/dom/getborderwidths
  */
 
+import { getWindow } from './getwindow.js';
+
 /**
  * Returns an object containing CSS border widths of a specified HTML element.
  *
@@ -15,8 +17,7 @@
  * with numerical values of the `border-[top,left,right,bottom]-width` CSS styles.
  */
 export function getBorderWidths( element: HTMLElement ): BorderWidths {
-	// Call getComputedStyle on the window the element document belongs to.
-	const style = element.ownerDocument.defaultView!.getComputedStyle( element );
+	const style = getWindow( element ).getComputedStyle( element );
 
 	return {
 		top: parseInt( style.borderTopWidth, 10 ),

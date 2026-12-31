@@ -3,8 +3,9 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
 import { Rect } from '../../src/dom/rect.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'Rect', () => {
 	let geometry;
@@ -1315,6 +1316,67 @@ describe( 'Rect', () => {
 				} );
 			} );
 		} );
+
+		it( 'should not crop the rect by an ancestor that is not an HTML element', () => {
+			const svg = document.createElementNS( 'http://www.w3.org/2000/svg', 'svg' );
+			const foreignObject = document.createElementNS( 'http://www.w3.org/2000/svg', 'foreignObject' );
+			const htmlElement = document.createElement( 'div' );
+
+			svg.setAttribute( 'width', '50' );
+			svg.setAttribute( 'height', '50' );
+			foreignObject.setAttribute( 'width', '50' );
+			foreignObject.setAttribute( 'height', '50' );
+			Object.assign( htmlElement.style, { width: '200px', height: '200px' } );
+
+			foreignObject.appendChild( htmlElement );
+			svg.appendChild( foreignObject );
+			document.body.appendChild( svg );
+			onTestFinished( () => svg.remove() );
+
+			const visibleRect = new Rect( htmlElement ).getVisible();
+
+			expect( visibleRect.width ).toBe( 200 );
+			expect( visibleRect.height ).toBe( 200 );
+		} );
+	} );
+
+	describe( 'getVisible() in an iframe', () => {
+		let iframeData, container, element;
+
+		beforeEach( async () => {
+			iframeData = await createIframe();
+
+			const { domDocument } = iframeData;
+
+			container = domDocument.createElement( 'div' );
+			Object.assign( container.style, { width: '100px', height: '100px', overflow: 'hidden' } );
+
+			element = domDocument.createElement( 'div' );
+			Object.assign( element.style, { width: '300px', height: '300px' } );
+
+			container.appendChild( element );
+			domDocument.body.appendChild( container );
+		} );
+
+		afterEach( () => {
+			iframeData.destroy();
+		} );
+
+		it( 'should crop the rect of an element of an iframe by an ancestor with the overflow', () => {
+			const visibleRect = new Rect( element ).getVisible();
+
+			expect( visibleRect.width ).toBe( 100 );
+			expect( visibleRect.height ).toBe( 100 );
+		} );
+
+		it( 'should not crop the rect of an absolutely positioned element of an iframe by a static ancestor', () => {
+			element.style.position = 'absolute';
+
+			const visibleRect = new Rect( element ).getVisible();
+
+			expect( visibleRect.width ).toBe( 300 );
+			expect( visibleRect.height ).toBe( 300 );
+		} );
 	} );
 
 	describe( 'isEqual()', () => {
@@ -1659,6 +1721,61 @@ describe( 'Rect', () => {
 				expect( rectAfter.top ).toBeCloseTo( viewportRect.top );
 				expect( rectAfter.left ).toBeCloseTo( viewportRect.left );
 			}
+		} );
+
+		describe( 'in a scrolled iframe', () => {
+			let iframeData, element;
+
+			beforeEach( async () => {
+				iframeData = await createIframe();
+
+				const { iframe, domWindow, domDocument } = iframeData;
+				const spacer = domDocument.createElement( 'div' );
+
+				Object.assign( iframe.style, { width: '300px', height: '200px' } );
+				spacer.style.height = '5000px';
+				domDocument.body.appendChild( spacer );
+
+				element = domDocument.createElement( 'div' );
+				Object.assign( element.style, { position: 'absolute', top: '700px', left: '30px', width: '20px', height: '10px' } );
+				domDocument.body.appendChild( element );
+
+				domWindow.scrollTo( 0, 500 );
+			} );
+
+			afterEach( () => {
+				iframeData.destroy();
+			} );
+
+			it( 'should add the scroll of the iframe window when the element is laid out against the document', () => {
+				expect( iframeData.domWindow.scrollY ).toBe( 500 );
+				expect( window.scrollY ).toBe( 0 );
+
+				const viewportRect = element.getBoundingClientRect();
+				const { top, left } = new Rect( element ).toAbsoluteRect();
+
+				element.style.top = top + 'px';
+				element.style.left = left + 'px';
+
+				const rectAfter = element.getBoundingClientRect();
+
+				expect( rectAfter.top ).toBeCloseTo( viewportRect.top );
+				expect( rectAfter.left ).toBeCloseTo( viewportRect.left );
+			} );
+
+			it( 'should add the scroll of the iframe window for a range of the iframe document', () => {
+				const range = iframeData.domDocument.createRange();
+
+				range.selectNode( element );
+
+				const rect = new Rect( range );
+
+				expect( rect.toAbsoluteRect().top ).toBeCloseTo( rect.top + 500 );
+			} );
+
+			it( 'should add the scroll of the iframe window for a rect of the iframe window', () => {
+				expect( new Rect( iframeData.domWindow ).toAbsoluteRect().top ).toBe( 500 );
+			} );
 		} );
 	} );
 

@@ -7,6 +7,8 @@
  * @module utils/areconnectedthroughproperties
  */
 
+import { isDomEventTarget } from './dom/isdomeventtarget.js';
+
 /**
  * Traverses both structures to find out whether there is a reference that is shared between both structures.
  */
@@ -78,10 +80,20 @@ function shouldNodeBeSkipped( node: unknown ): boolean {
 		node === undefined ||
 		node === null ||
 
-		// Skip native DOM objects, e.g. Window, nodes, events, etc.
-		node instanceof EventTarget ||
-		node instanceof Event
+		// Skip native DOM objects, e.g. Window, nodes, events, etc., also those from an iframe or another window.
+		isDomEventTarget( node ) ||
+		isDomEvent( node )
 	);
+}
+
+/**
+ * Checks whether the given object is a DOM event. Checked by its methods, as `instanceof Event` is `false` for an event
+ * from an iframe or another window.
+ */
+function isDomEvent( obj: any ): obj is Event {
+	return typeof obj.composedPath == 'function' &&
+		typeof obj.preventDefault == 'function' &&
+		typeof obj.stopPropagation == 'function';
 }
 
 function isObject( structure: unknown ): boolean {

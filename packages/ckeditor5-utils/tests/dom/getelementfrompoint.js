@@ -6,6 +6,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { getElementFromPoint } from '../../src/dom/getelementfrompoint.js';
 import { createSyntheticShadowRoot } from '../_utils/syntheticshadowroot.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'getElementFromPoint()', () => {
 	const attachedNodes = [];
@@ -311,19 +312,90 @@ describe( 'getElementFromPoint()', () => {
 		}
 	} );
 
+	describe( 'in an iframe (real browser hit-testing)', () => {
+		let iframeData;
+
+		beforeEach( async () => {
+			iframeData = await createIframe();
+
+			Object.assign( iframeData.iframe.style, { width: '400px', height: '300px', border: '0' } );
+		} );
+
+		afterEach( () => {
+			iframeData.destroy();
+		} );
+
+		it( 'should resolve an element of the given document at a point of its viewport', () => {
+			const { domDocument } = iframeData;
+			const paragraph = domDocument.createElement( 'p' );
+
+			paragraph.textContent = 'iframe light DOM text';
+			paragraph.style.cssText = 'position: absolute; top: 50px; left: 20px; font-size: 24px;';
+			domDocument.body.appendChild( paragraph );
+
+			const rect = paragraph.getBoundingClientRect();
+			const x = Math.round( rect.left + 10 );
+			const y = Math.round( rect.top + rect.height / 2 );
+
+			expect( getElementFromPoint( x, y, [], domDocument ) ).toBe( paragraph );
+		} );
+
+		for ( const mode of [ 'open', 'closed' ] ) {
+			it( `should resolve an element in a ${ mode } shadow root of the given document`, () => {
+				const { root, element } = createIframeShadowElement( mode );
+				const rect = element.getBoundingClientRect();
+
+				expect( getElementFromPoint( Math.round( rect.left + 8 ), Math.round( rect.top + 8 ), [ root ], iframeData.domDocument ) )
+					.toBe( element );
+			} );
+
+			it( `should fall back to the caret position for a ${ mode } shadow root of the given document that cannot be hit tested`,
+				() => {
+					const { root, element } = createIframeShadowElement( mode );
+					const rect = element.getBoundingClientRect();
+					const restoreShadowRoots = removeShadowRootElementFromPoint( iframeData.domWindow.ShadowRoot );
+
+					try {
+						expect( getElementFromPoint(
+							Math.round( rect.left + 8 ), Math.round( rect.top + rect.height / 2 ), [ root ], iframeData.domDocument
+						) ).toBe( element );
+					} finally {
+						restoreShadowRoots();
+					}
+				} );
+		}
+
+		function createIframeShadowElement( mode ) {
+			const { domDocument } = iframeData;
+			const host = domDocument.createElement( 'div' );
+
+			host.style.cssText = 'position: absolute; top: 40px; left: 20px; width: 200px; height: 60px;';
+			domDocument.body.appendChild( host );
+
+			const root = host.attachShadow( { mode } );
+			const element = domDocument.createElement( 'div' );
+
+			element.textContent = 'iframe shadow text';
+			element.style.cssText = 'width: 100%; height: 100%; font-size: 20px; white-space: nowrap;';
+			root.appendChild( element );
+
+			return { root, element };
+		}
+	} );
+
 	// Simulates an engine without the spec-orphaned `ShadowRoot#elementFromPoint()`. Returns a function that
 	// puts it back. The method is an own property of `ShadowRoot.prototype` – WebIDL flattens the members of the
 	// `DocumentOrShadowRoot` mixin onto every interface including it – so deleting it there leaves the roots
 	// without it. Should an engine ever place it elsewhere, the deletion is a no-op and the tests using this
 	// fail on their assertions rather than silently passing.
-	function removeShadowRootElementFromPoint() {
-		const descriptor = Object.getOwnPropertyDescriptor( ShadowRoot.prototype, 'elementFromPoint' );
+	function removeShadowRootElementFromPoint( ShadowRootConstructor = ShadowRoot ) {
+		const descriptor = Object.getOwnPropertyDescriptor( ShadowRootConstructor.prototype, 'elementFromPoint' );
 
-		delete ShadowRoot.prototype.elementFromPoint;
+		delete ShadowRootConstructor.prototype.elementFromPoint;
 
 		return () => {
 			if ( descriptor ) {
-				Object.defineProperty( ShadowRoot.prototype, 'elementFromPoint', descriptor );
+				Object.defineProperty( ShadowRootConstructor.prototype, 'elementFromPoint', descriptor );
 			}
 		};
 	}

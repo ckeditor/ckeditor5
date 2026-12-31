@@ -10,6 +10,7 @@
 import { global } from './global.js';
 import { Rect, type RectSource } from './rect.js';
 import { getPositionedAncestor } from './getpositionedancestor.js';
+import { getWindow } from './getwindow.js';
 import { isFunction } from 'es-toolkit/compat';
 
 // @if CK_DEBUG_POSITION // import {
@@ -129,7 +130,9 @@ export function getOptimalPosition( {
 	}
 
 	const positionedElementAncestor = getPositionedAncestor( element );
-	const constrainedViewportRect = getConstrainedViewportRect( viewportOffsetConfig );
+
+	// The element is positioned in the viewport of its own window, which may be an iframe or another window.
+	const constrainedViewportRect = getConstrainedViewportRect( viewportOffsetConfig, getWindow( element ) );
 	const elementRect = new Rect( element );
 	const visibleTargetRect = getVisibleViewportIntersectionRect( target, constrainedViewportRect );
 
@@ -193,11 +196,18 @@ function getVisibleViewportIntersectionRect( source: RectSource, viewportRect: R
 
 /**
  * Returns a viewport `Rect` shrunk by the viewport offset config from all sides.
+ *
+ * @param viewportOffsetConfig The viewport offset config.
+ * @param domWindow The window whose viewport is used. Pass the window of the element being positioned when it may be
+ * rendered in an iframe or in another window.
  */
-export function getConstrainedViewportRect( viewportOffsetConfig: DomOptimalPositionOptions[ 'viewportOffsetConfig' ] ): Rect {
+export function getConstrainedViewportRect(
+	viewportOffsetConfig: DomOptimalPositionOptions[ 'viewportOffsetConfig' ],
+	domWindow: Window = global.window
+): Rect {
 	viewportOffsetConfig = Object.assign( { top: 0, bottom: 0, left: 0, right: 0 }, viewportOffsetConfig );
 
-	const viewportRect = new Rect( global.window );
+	const viewportRect = new Rect( domWindow );
 
 	viewportRect.top += viewportOffsetConfig.top!;
 	viewportRect.height -= viewportOffsetConfig.top!;

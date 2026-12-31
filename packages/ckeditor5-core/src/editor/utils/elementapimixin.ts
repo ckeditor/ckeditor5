@@ -51,7 +51,8 @@ export function ElementApiMixin<Base extends Constructor<Editor>>( base: Base ):
 			}
 
 			const shouldUpdateSourceElement = this.config.get( 'updateSourceElementOnDestroy' );
-			const isSourceElementTextArea = this.sourceElement instanceof HTMLTextAreaElement;
+			// Checked by the name, as `instanceof` is `false` for an element from an iframe or another window.
+			const isSourceElementTextArea = this.sourceElement.localName == 'textarea';
 
 			// The data returned by the editor might be unsafe, so we want to prevent rendering
 			// unsafe content inside the source element different than <textarea>, which is considered

@@ -3,10 +3,11 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
 import { ElementApiMixin } from '../../../src/editor/utils/elementapimixin.js';
 import { Editor } from '../../../src/editor/editor.js';
 import { expectToThrowCKEditorError } from '@ckeditor/ckeditor5-utils/tests/_utils/utils.js';
+import { createIframe } from '../../_utils/iframe.js';
 
 describe( 'ElementApiMixin', () => {
 	let editor;
@@ -142,6 +143,20 @@ describe( 'ElementApiMixin', () => {
 			expect( editorElement.innerHTML ).toBe( 'foo bar' );
 
 			expect( dataGetSpy ).not.toHaveBeenCalled();
+		} );
+
+		it( 'sets data to editor element (textarea of an iframe)', async () => {
+			const { domDocument, destroy } = await createIframe();
+
+			onTestFinished( destroy );
+
+			const editorElement = domDocument.createElement( 'textarea' );
+
+			editor.data.set( 'foo bar' );
+			editor.sourceElement = editorElement;
+			editor.updateSourceElement();
+
+			expect( editorElement.value ).toBe( 'foo bar' );
 		} );
 
 		it( 'throws an error if "sourceElement" has not been set', () => {

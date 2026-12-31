@@ -8,7 +8,7 @@
  */
 
 import { getLayoutParentElement } from './getlayoutparentelement.js';
-import { global } from './global.js';
+import { getWindow } from './getwindow.js';
 
 /**
  * Returns the closest scrollable ancestor of a DOM element.
@@ -29,7 +29,7 @@ export function findClosestScrollableAncestor( domElement: HTMLElement ): HTMLEl
 	}
 
 	while ( element.tagName != 'BODY' ) {
-		const overflow = element.style.overflowY || global.window.getComputedStyle( element ).overflowY;
+		const overflow = element.style.overflowY || getWindow( element ).getComputedStyle( element ).overflowY;
 
 		if ( overflow === 'auto' || overflow === 'scroll' ) {
 			break;

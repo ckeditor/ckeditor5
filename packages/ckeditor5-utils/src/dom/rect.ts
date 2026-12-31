@@ -16,6 +16,8 @@ import { getParentElement } from './getparentelement.js';
 import { getLayoutParentElement } from './getlayoutparentelement.js';
 import { isShadowRoot } from './isshadowroot.js';
 import { global } from './global.js';
+import { getWindow } from './getwindow.js';
+import { isHtmlElement } from './ishtmlelement.js';
 
 const RECT_PROPERTIES: ReadonlyArray<keyof DomRectLike> = [ 'top', 'right', 'bottom', 'left', 'width', 'height' ];
 const POSITIONING_VALUES: ReadonlySet<string> = new Set( [ 'relative', 'absolute', 'fixed', 'sticky' ] );
@@ -360,6 +362,10 @@ export class Rect {
 
 	/**
 	 * Recalculates screen coordinates to coordinates relative to the positioned ancestor offset.
+	 *
+	 * Without a positioned ancestor, it adds the scroll offset of the window of the {@link #_source}: an element,
+	 * a range or a window, which may be an iframe or another window. A rect created from plain coordinates uses
+	 * the global `window`.
 	 */
 	public toAbsoluteRect(): Rect {
 		const absoluteRect = this.clone();
@@ -370,7 +376,9 @@ export class Rect {
 		if ( positionedAncestor ) {
 			shiftRectToCompensatePositionedAncestor( absoluteRect, positionedAncestor );
 		} else {
-			absoluteRect.moveBy( global.window.scrollX, global.window.scrollY );
+			const { scrollX, scrollY } = getSourceWindow( this._source );
+
+			absoluteRect.moveBy( scrollX, scrollY );
 		}
 
 		return absoluteRect;
@@ -397,7 +405,7 @@ export class Rect {
 
 			scrollBarWidth = source.offsetWidth - source.clientWidth - borderWidths.left - borderWidths.right;
 			scrollBarHeight = source.offsetHeight - source.clientHeight - borderWidths.top - borderWidths.bottom;
-			direction = source.ownerDocument.defaultView!.getComputedStyle( source ).direction;
+			direction = getWindow( source ).getComputedStyle( source ).direction;
 
 			this.left += borderWidths.left;
 			this.top += borderWidths.top;
@@ -569,21 +577,36 @@ function isDomElement( value: any ): value is Element {
  * Returns the value of the `position` style of an `HTMLElement`.
  */
 function getElementPosition( element: HTMLElement ): string {
-	return element.ownerDocument.defaultView!.getComputedStyle( element ).position;
+	return getWindow( element ).getComputedStyle( element ).position;
 }
 
 /**
  * Returns the value of the `overflow` style of an `HTMLElement` or a `Range`.
  */
 function getElementOverflow( element: HTMLElement | Range ): string {
-	return element instanceof HTMLElement ? element.ownerDocument.defaultView!.getComputedStyle( element ).overflow : 'visible';
+	return isHtmlElement( element ) ? getWindow( element ).getComputedStyle( element ).overflow : 'visible';
 }
 
 /**
  * Checks if the given node is positioned in any other way than `position: static`.
  */
 function isPositioned( node: Node ): boolean {
-	return node instanceof HTMLElement && POSITIONING_VALUES.has( getElementPosition( node ) );
+	return isHtmlElement( node ) && POSITIONING_VALUES.has( getElementPosition( node ) );
+}
+
+/**
+ * Returns the window of the given rect source, or the global `window` for plain coordinates, which have no window.
+ */
+function getSourceWindow( source: RectSource ): Window {
+	if ( isWindow( source ) ) {
+		return source;
+	}
+
+	if ( isDomElement( source ) || isRange( source ) ) {
+		return getWindow( source );
+	}
+
+	return global.window;
 }
 
 /**

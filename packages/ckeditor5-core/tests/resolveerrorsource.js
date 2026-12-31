@@ -3,7 +3,7 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished } from 'vitest';
 import { CKEditorError } from '@ckeditor/ckeditor5-utils';
 
 import { resolveErrorSources } from '../src/resolveerrorsource.js';
@@ -11,6 +11,8 @@ import { Context } from '../src/context.js';
 import { Plugin } from '../src/plugin.js';
 import { ContextPlugin } from '../src/contextplugin.js';
 import { VirtualTestEditor } from './_utils/virtualtesteditor.js';
+import { ClassicTestEditor } from './_utils/classictesteditor.js';
+import { createIframe } from './_utils/iframe.js';
 
 describe( 'resolveErrorSources()', () => {
 	let editor;
@@ -89,6 +91,25 @@ describe( 'resolveErrorSources()', () => {
 			expect( resolveErrorSources( other.model ) ).toEqual( [ other ] );
 
 			await other.destroy();
+		} );
+
+		it( 'should tell apart two editors whose elements are in the same iframe document', async () => {
+			const { domDocument, destroy } = await createIframe();
+
+			onTestFinished( destroy );
+
+			const elementA = domDocument.createElement( 'div' );
+			const elementB = domDocument.createElement( 'div' );
+
+			domDocument.body.append( elementA, elementB );
+
+			const editorA = await ClassicTestEditor.create( elementA );
+			const editorB = await ClassicTestEditor.create( elementB );
+
+			onTestFinished( () => Promise.all( [ editorA.destroy(), editorB.destroy() ] ) );
+
+			expect( resolveErrorSources( editorA.model ) ).toEqual( [ editorA ] );
+			expect( resolveErrorSources( editorB.model ) ).toEqual( [ editorB ] );
 		} );
 
 		// The configuration keeps arrays by reference, so both editors reach the same one. `second` is the

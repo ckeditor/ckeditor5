@@ -1510,7 +1510,7 @@ describe( 'BalloonPanelView', () => {
 				function createResizeObserverCallbackRef() {
 					const resizeCallbackRef = { current: null };
 
-					ResizeObserver._observerInstance = null;
+					ResizeObserver._observerInstances = null;
 					vi.spyOn( global.window, 'ResizeObserver' ).mockImplementation( function( callback ) {
 						resizeCallbackRef.current = callback;
 

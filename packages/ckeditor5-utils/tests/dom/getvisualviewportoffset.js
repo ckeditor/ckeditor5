@@ -3,10 +3,11 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, onTestFinished } from 'vitest';
 
 import { getVisualViewportOffset } from '../../src/dom/getvisualviewportoffset.js';
 import { env } from '../../src/env.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'getVisualViewportOffset()', () => {
 	it( 'should return 0 offsets if there is no window.visualViewport', () => {
@@ -62,5 +63,19 @@ describe( 'getVisualViewportOffset()', () => {
 		vi.spyOn( window.visualViewport, 'offsetTop', 'get' ).mockReturnValue( -234 );
 
 		expect( getVisualViewportOffset() ).toEqual( { left: 14, top: 0 } );
+	} );
+
+	it( 'should return the offsets of the visual viewport of the given window', async () => {
+		const { domWindow, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		vi.spyOn( env, 'isiOS', 'get' ).mockReturnValue( true );
+		vi.spyOn( window.visualViewport, 'offsetLeft', 'get' ).mockReturnValue( 14 );
+		vi.spyOn( window.visualViewport, 'offsetTop', 'get' ).mockReturnValue( 234 );
+		vi.spyOn( domWindow.visualViewport, 'offsetLeft', 'get' ).mockReturnValue( 5 );
+		vi.spyOn( domWindow.visualViewport, 'offsetTop', 'get' ).mockReturnValue( 7 );
+
+		expect( getVisualViewportOffset( domWindow ) ).toEqual( { left: 5, top: 7 } );
 	} );
 } );

@@ -3,9 +3,10 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, onTestFinished } from 'vitest';
 
 import { getDataFromElement } from '../../src/dom/getdatafromelement.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'getDataFromElement', () => {
 	let divEl;
@@ -28,5 +29,17 @@ describe( 'getDataFromElement', () => {
 			const data = getDataFromElement( document.getElementById( 'getData-' + elementName ) );
 			expect( data ).toBe( '<b>foo</b>' );
 		} );
+	} );
+
+	it( 'should return the value of a textarea of an iframe document', async () => {
+		const { domDocument, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		const textarea = domDocument.createElement( 'textarea' );
+
+		textarea.value = '<b>foo</b>';
+
+		expect( getDataFromElement( textarea ) ).toBe( '<b>foo</b>' );
 	} );
 } );

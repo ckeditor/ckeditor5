@@ -14,8 +14,9 @@
  * @returns The data string.
  */
 export function getDataFromElement( el: HTMLElement ): string {
-	if ( el instanceof HTMLTextAreaElement ) {
-		return el.value;
+	// Checked by the name, as `instanceof` is `false` for an element from an iframe or another window.
+	if ( el.localName == 'textarea' ) {
+		return ( el as HTMLTextAreaElement ).value;
 	}
 
 	return el.innerHTML;

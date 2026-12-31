@@ -3,9 +3,10 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
 import { DomEmitterMixin } from '../../src/dom/emittermixin.js';
 import { EmitterMixin } from '../../src/emittermixin.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'DomEmitterMixin', () => {
 	const Emitter = EmitterMixin();
@@ -106,6 +107,18 @@ describe( 'DomEmitterMixin', () => {
 			domEmitter.listenTo( window.visualViewport, 'test', spy );
 
 			window.visualViewport.dispatchEvent( new Event( 'test' ) );
+
+			expect( spy ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'should listen to native DOM events - VisualViewport (EventTarget) of an iframe as source', async () => {
+			const spy = vi.fn();
+			const { domWindow, destroy } = await createIframe();
+
+			onTestFinished( destroy );
+
+			domEmitter.listenTo( domWindow.visualViewport, 'test', spy );
+			domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'test' ) );
 
 			expect( spy ).toHaveBeenCalledTimes( 1 );
 		} );
@@ -458,6 +471,21 @@ describe( 'DomEmitterMixin', () => {
 			domEmitter.stopListening( window.visualViewport );
 
 			window.visualViewport.dispatchEvent( new Event( 'event' ) );
+
+			expect( spy ).toHaveBeenCalledTimes( 1 );
+		} );
+
+		it( 'should stop listening to all events from a VisualViewport (EventTarget) of an iframe', async () => {
+			const spy = vi.fn();
+			const { domWindow, destroy } = await createIframe();
+
+			onTestFinished( destroy );
+
+			domEmitter.listenTo( domWindow.visualViewport, 'event', spy );
+			domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'event' ) );
+
+			domEmitter.stopListening( domWindow.visualViewport );
+			domWindow.visualViewport.dispatchEvent( new domWindow.Event( 'event' ) );
 
 			expect( spy ).toHaveBeenCalledTimes( 1 );
 		} );

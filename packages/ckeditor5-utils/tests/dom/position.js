@@ -3,10 +3,11 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from 'vitest';
 
 import { getOptimalPosition, getConstrainedViewportRect } from '../../src/dom/position.js';
 import { Rect } from '../../src/dom/rect.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 let element, target, limiter;
 
@@ -965,6 +966,55 @@ describe( 'getOptimalPosition()', () => {
 	} );
 } );
 
+describe( 'getOptimalPosition() in an iframe', () => {
+	let iframeData, iframeElement, iframeTarget;
+
+	const attachBelow = targetRect => ( {
+		top: targetRect.bottom,
+		left: targetRect.left,
+		name: 'below'
+	} );
+
+	const attachAbove = ( targetRect, elementRect ) => ( {
+		top: targetRect.top - elementRect.height,
+		left: targetRect.left,
+		name: 'above'
+	} );
+
+	beforeEach( async () => {
+		iframeData = await createIframe();
+
+		const { iframe, domDocument } = iframeData;
+
+		Object.assign( iframe.style, { width: '300px', height: '200px', border: '0' } );
+		domDocument.body.style.margin = '0';
+
+		iframeTarget = domDocument.createElement( 'div' );
+		Object.assign( iframeTarget.style, { position: 'absolute', top: '150px', left: '10px', width: '20px', height: '20px' } );
+
+		iframeElement = domDocument.createElement( 'div' );
+		Object.assign( iframeElement.style, { position: 'absolute', top: '0', left: '0', width: '50px', height: '40px' } );
+
+		domDocument.body.append( iframeTarget, iframeElement );
+	} );
+
+	afterEach( () => {
+		iframeData.destroy();
+	} );
+
+	it( 'should fit the element in the viewport of the iframe window', () => {
+		// Below the target, the element would cross the bottom edge of the iframe, but not of the main window.
+		const position = getOptimalPosition( {
+			element: iframeElement,
+			target: iframeTarget,
+			positions: [ attachBelow, attachAbove ],
+			fitInViewport: true
+		} );
+
+		expect( position.name ).toBe( 'above' );
+	} );
+} );
+
 describe( 'getConstrainedViewportRect()', () => {
 	beforeEach( () => {
 		stubWindow( {
@@ -1002,6 +1052,21 @@ describe( 'getConstrainedViewportRect()', () => {
 		expect( result.height ).toBe( 9880 );
 		expect( result.right ).toBe( 9920 );
 		expect( result.bottom ).toBe( 9930 );
+	} );
+
+	it( 'should use the viewport of the given window', async () => {
+		const { iframe, domWindow, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		Object.assign( iframe.style, { width: '300px', height: '200px' } );
+
+		const result = getConstrainedViewportRect( { top: 10 }, domWindow );
+
+		expect( result.top ).toBe( 10 );
+		expect( result.width ).toBe( domWindow.innerWidth );
+		expect( result.height ).toBe( domWindow.innerHeight - 10 );
+		expect( result.width ).not.toBe( 10000 );
 	} );
 } );
 

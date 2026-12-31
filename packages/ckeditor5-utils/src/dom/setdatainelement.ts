@@ -16,8 +16,9 @@ import { trustedHtml } from './trustedtypes.js';
  * @param data The data string.
  */
 export function setDataInElement( el: HTMLElement, data: string ): void {
-	if ( el instanceof HTMLTextAreaElement ) {
-		el.value = data;
+	// Checked by the name, as `instanceof` is `false` for an element from an iframe or another window.
+	if ( el.localName == 'textarea' ) {
+		( el as HTMLTextAreaElement ).value = data;
 	}
 
 	el.innerHTML = trustedHtml( data );

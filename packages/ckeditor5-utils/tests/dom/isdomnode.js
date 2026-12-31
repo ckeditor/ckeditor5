@@ -3,8 +3,9 @@
  * For licensing, see LICENSE.md or https://ckeditor.com/legal/ckeditor-licensing-options
  */
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, onTestFinished } from 'vitest';
 import { isNode } from '../../src/dom/isnode.js';
+import { createIframe } from '@ckeditor/ckeditor5-core/tests/_utils/iframe.js';
 
 describe( 'isNode()', () => {
 	it( 'detects native DOM nodes', () => {
@@ -44,5 +45,20 @@ describe( 'isNode()', () => {
 
 			document.body.appendChild( iframe );
 		} );
+	} );
+
+	it( 'works for nodes created in this window and moved to an iframe document', async () => {
+		const { domDocument, destroy } = await createIframe();
+
+		onTestFinished( destroy );
+
+		const element = document.createElement( 'div' );
+		const text = document.createTextNode( 'Foo' );
+
+		domDocument.body.append( element, text );
+
+		expect( element.ownerDocument ).toBe( domDocument );
+		expect( isNode( element ) ).toBe( true );
+		expect( isNode( text ) ).toBe( true );
 	} );
 } );

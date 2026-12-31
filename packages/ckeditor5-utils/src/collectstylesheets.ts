@@ -11,8 +11,10 @@
  * A helper function for getting concatenated CSS rules from external stylesheets.
  *
  * @param stylesheets An array of stylesheet paths delivered by the user through the plugin configuration.
+ * @param domDocument The document whose stylesheets the `'EDITOR_STYLES'` entry reads. Pass the document the editor
+ * is rendered in when it may be an iframe or another window.
  */
-export async function collectStylesheets( stylesheets?: Array<string> ): Promise<string> {
+export async function collectStylesheets( stylesheets?: Array<string>, domDocument: Document = document ): Promise<string> {
 	if ( !stylesheets ) {
 		return '';
 	}
@@ -20,7 +22,7 @@ export async function collectStylesheets( stylesheets?: Array<string> ): Promise
 	const results = await Promise.all(
 		stylesheets.map( async stylesheet => {
 			if ( stylesheet === 'EDITOR_STYLES' ) {
-				return getEditorStyles();
+				return getEditorStyles( domDocument );
 			}
 
 			const response = await window.fetch( stylesheet );
@@ -36,11 +38,11 @@ export async function collectStylesheets( stylesheets?: Array<string> ): Promise
  * A helper function for getting the basic editor content styles for the `.ck-content` class
  * and all CSS variables defined in the document.
  */
-function getEditorStyles(): string {
+function getEditorStyles( domDocument: Document ): string {
 	const editorStyles = [];
 	const editorCSSVariables = [];
 
-	for ( const styleSheet of Array.from( document.styleSheets ) ) {
+	for ( const styleSheet of Array.from( domDocument.styleSheets ) ) {
 		const ownerNode = styleSheet.ownerNode as Element | null;
 
 		if ( ownerNode?.hasAttribute( 'data-cke' ) ) {
