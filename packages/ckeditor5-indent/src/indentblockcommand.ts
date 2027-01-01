@@ -10,9 +10,9 @@
 import { Command, type Editor } from '@ckeditor/ckeditor5-core';
 import type { ModelElement } from '@ckeditor/ckeditor5-engine';
 import type { ListUtils } from '@ckeditor/ckeditor5-list';
-import { first } from '@ckeditor/ckeditor5-utils';
 
 import type { IndentBehavior } from './indentcommandbehavior/indentbehavior.js';
+import { IndentUsingOffset } from './indentcommandbehavior/indentusingoffset.js';
 
 /**
  * The indent block command.
@@ -51,18 +51,7 @@ export class IndentBlockCommand extends Command {
 	 * @inheritDoc
 	 */
 	public override refresh(): void {
-		const editor = this.editor;
-		const model = editor.model;
-
-		const block = first( model.document.selection.getSelectedBlocks() );
-
-		if ( !block || !this._isIndentationChangeAllowed( block ) ) {
-			this.isEnabled = false;
-
-			return;
-		}
-
-		this.isEnabled = this._indentBehavior.checkEnabled( block.getAttribute( 'blockIndent' ) as string );
+		this.isEnabled = this._getBlocksToChange().length > 0;
 	}
 
 	/**
@@ -89,14 +78,30 @@ export class IndentBlockCommand extends Command {
 	}
 
 	/**
-	 * Returns blocks from selection that should have blockIndent selection set.
+	 * Returns blocks from selection that should have blockIndent attribute changed.
 	 */
 	private _getBlocksToChange(): Array<ModelElement> {
 		const model = this.editor.model;
 		const selection = model.document.selection;
 		const blocksInSelection = Array.from( selection.getSelectedBlocks() );
 
-		return blocksInSelection.filter( block => this._isIndentationChangeAllowed( block ) );
+		return blocksInSelection.filter( block =>
+			this._isIndentationChangeAllowed( block ) &&
+			( this._indentBehavior.checkEnabled( block.getAttribute( 'blockIndent' ) as string ) ||
+				this._isNegativeIndentToReset( block ) )
+		);
+	}
+
+	/**
+	 * Returns true for negative offset indents which can be reset by outdent.
+	 *
+	 * Negative offsets are accepted when loading data. They are not considered
+	 * a valid indentation level by the generic offset behavior, but outdent
+	 * should still remove them from regular blocks.
+	 */
+	private _isNegativeIndentToReset( block: ModelElement ): boolean {
+		return this._indentBehavior instanceof IndentUsingOffset &&
+			!this._indentBehavior.isForward && parseFloat( block.getAttribute( 'blockIndent' ) as string ) < 0;
 	}
 
 	/**

@@ -101,6 +101,23 @@ describe( 'IndentBlockCommand', () => {
 				command.execute();
 				expect( indentBehavior.getNextIndent ).toHaveBeenCalledTimes( 2 );
 			} );
+
+			it( 'should not modify blocks for which checkEnabled() returns false', () => {
+				indentBehavior.checkEnabled.mockImplementation( value => value !== 'max' );
+				indentBehavior.getNextIndent.mockReturnValue( undefined );
+
+				_setModelData( model,
+					'<paragraph blockIndent="max">f[oo</paragraph>' +
+					'<paragraph blockIndent="1">b]ar</paragraph>'
+				);
+				command.execute();
+
+				expect( indentBehavior.getNextIndent ).toHaveBeenCalledTimes( 1 );
+				expect( _getModelData( model ) ).toEqual(
+					'<paragraph blockIndent="max">f[oo</paragraph>' +
+					'<paragraph>b]ar</paragraph>'
+				);
+			} );
 		} );
 	} );
 
@@ -136,6 +153,21 @@ describe( 'IndentBlockCommand', () => {
 
 				it( 'should be false in indented block in last indentation class', () => {
 					_setModelData( model, '<paragraph blockIndent="indent-4">f[]oo</paragraph>' );
+					expect( command.isEnabled ).toBe( false );
+				} );
+
+				it( 'should be true in mixed selection when at least one block can be indented (first block disallowed)', () => {
+					_setModelData( model, '<block>f[oo</block><paragraph>b]ar</paragraph>' );
+					expect( command.isEnabled ).toBe( true );
+				} );
+
+				it( 'should be true in mixed selection when first block is at max indent and second is not', () => {
+					_setModelData( model, '<paragraph blockIndent="indent-4">f[oo</paragraph><paragraph>b]ar</paragraph>' );
+					expect( command.isEnabled ).toBe( true );
+				} );
+
+				it( 'should be false in mixed selection when all blocks are at max indent or disallowed', () => {
+					_setModelData( model, '<block>f[oo</block><paragraph blockIndent="indent-4">b]ar</paragraph>' );
 					expect( command.isEnabled ).toBe( false );
 				} );
 
@@ -183,6 +215,30 @@ describe( 'IndentBlockCommand', () => {
 					_setModelData( model, '<paragraph blockIndent="indent-2">f[]oo</paragraph>' );
 					command.execute();
 					expect( _getModelData( model ) ).toEqual( '<paragraph blockIndent="indent-3">f[]oo</paragraph>' );
+				} );
+
+				it( 'should indent only eligible blocks in a mixed selection with a maximally indented paragraph', () => {
+					_setModelData( model,
+						'<paragraph blockIndent="indent-4">f[oo</paragraph>' +
+						'<paragraph>b]ar</paragraph>'
+					);
+					command.execute();
+					expect( _getModelData( model ) ).toEqual(
+						'<paragraph blockIndent="indent-4">f[oo</paragraph>' +
+						'<paragraph blockIndent="indent-1">b]ar</paragraph>'
+					);
+				} );
+
+				it( 'should indent only eligible blocks in a mixed selection with a non-indentable block', () => {
+					_setModelData( model,
+						'<block>f[oo</block>' +
+						'<paragraph>b]ar</paragraph>'
+					);
+					command.execute();
+					expect( _getModelData( model ) ).toEqual(
+						'<block>f[oo</block>' +
+						'<paragraph blockIndent="indent-1">b]ar</paragraph>'
+					);
 				} );
 
 				it( 'should be executed only for top-most blocks that can have indentBlock attribute', () => {
@@ -409,6 +465,16 @@ describe( 'IndentBlockCommand', () => {
 					expect( command.isEnabled ).toBe( true );
 				} );
 
+				it( 'should be true in mixed selection when first block is not indented and second is indented', () => {
+					_setModelData( model, '<paragraph>f[oo</paragraph><paragraph blockIndent="indent-1">b]ar</paragraph>' );
+					expect( command.isEnabled ).toBe( true );
+				} );
+
+				it( 'should be false in mixed selection when no block is indented', () => {
+					_setModelData( model, '<block>f[oo</block><paragraph>b]ar</paragraph>' );
+					expect( command.isEnabled ).toBe( false );
+				} );
+
 				describe( 'integration with List', () => {
 					let editor, model, command;
 
@@ -453,6 +519,18 @@ describe( 'IndentBlockCommand', () => {
 					_setModelData( model, '<paragraph blockIndent="indent-2">f[]oo</paragraph>' );
 					command.execute();
 					expect( _getModelData( model ) ).toEqual( '<paragraph blockIndent="indent-1">f[]oo</paragraph>' );
+				} );
+
+				it( 'should outdent only indented blocks in a mixed selection with an unindented paragraph', () => {
+					_setModelData( model,
+						'<paragraph>f[oo</paragraph>' +
+						'<paragraph blockIndent="indent-2">b]ar</paragraph>'
+					);
+					command.execute();
+					expect( _getModelData( model ) ).toEqual(
+						'<paragraph>f[oo</paragraph>' +
+						'<paragraph blockIndent="indent-1">b]ar</paragraph>'
+					);
 				} );
 
 				describe( 'integration with List', () => {
@@ -579,6 +657,38 @@ describe( 'IndentBlockCommand', () => {
 					_setModelData( model, '<paragraph blockIndent="3mm">f[]oo</paragraph>' );
 					command.execute();
 					expect( _getModelData( model ) ).toEqual( '<paragraph>f[]oo</paragraph>' );
+				} );
+
+				it( 'should remove negative offset', () => {
+					_setModelData( model, '<paragraph blockIndent="-50px">f[]oo</paragraph>' );
+					command.execute();
+					expect( _getModelData( model ) ).toEqual( '<paragraph>f[]oo</paragraph>' );
+				} );
+
+				it( 'should outdent only indented blocks in a mixed selection with an unindented paragraph', () => {
+					_setModelData( model,
+						'<paragraph>f[oo</paragraph>' +
+						'<paragraph blockIndent="50px">b]ar</paragraph>'
+					);
+					command.execute();
+					expect( _getModelData( model ) ).toEqual(
+						'<paragraph>f[oo</paragraph>' +
+						'<paragraph>b]ar</paragraph>'
+					);
+				} );
+
+				it( 'should remove negative offset only from eligible blocks in a mixed selection', () => {
+					_setModelData( model,
+						'<paragraph blockIndent="-50px">f[oo</paragraph>' +
+						'<paragraph>bar</paragraph>' +
+						'<paragraph blockIndent="50px">b]az</paragraph>'
+					);
+					command.execute();
+					expect( _getModelData( model ) ).toEqual(
+						'<paragraph>f[oo</paragraph>' +
+						'<paragraph>bar</paragraph>' +
+						'<paragraph>b]az</paragraph>'
+					);
 				} );
 			} );
 
