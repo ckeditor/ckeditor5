@@ -14,6 +14,7 @@ import { UndoEditing } from '@ckeditor/ckeditor5-undo';
 import { ClipboardPipeline, PastePlainText } from '@ckeditor/ckeditor5-clipboard';
 import { BlockQuoteEditing } from '@ckeditor/ckeditor5-block-quote';
 import { HeadingEditing } from '@ckeditor/ckeditor5-heading';
+import { HorizontalLineEditing } from '@ckeditor/ckeditor5-horizontal-line';
 import { TableEditing } from '@ckeditor/ckeditor5-table';
 import { Paragraph } from '@ckeditor/ckeditor5-paragraph';
 import { ImageBlockEditing, ImageInlineEditing } from '@ckeditor/ckeditor5-image';
@@ -42,7 +43,7 @@ describe( 'ListEditing integrations: clipboard copy & paste', () => {
 		editor = await ClassicTestEditor.create( element, {
 			plugins: [
 				Paragraph, ClipboardPipeline, PastePlainText, BoldEditing, ListEditing, UndoEditing,
-				BlockQuoteEditing, TableEditing, HeadingEditing, ImageBlockEditing, ImageInlineEditing, Widget
+				BlockQuoteEditing, TableEditing, HeadingEditing, HorizontalLineEditing, ImageBlockEditing, ImageInlineEditing, Widget
 			]
 		} );
 
@@ -118,6 +119,30 @@ describe( 'ListEditing integrations: clipboard copy & paste', () => {
 		} );
 
 		describe( 'UX enhancements', () => {
+			it.each( [ 'copy', 'cut', 'dragstart' ] )( 'should preserve a list and a following horizontal line on %s', method => {
+				const html = '<ul><li>Foo</li></ul><hr>';
+				const dataTransfer = createDataTransfer();
+
+				editor.setData( html );
+				model.change( writer => writer.setSelection( modelRoot, 'in' ) );
+
+				clipboard._fireOutputTransformationEvent( dataTransfer, model.document.selection, method );
+
+				expect( dataTransfer.getData( 'text/html' ) ).toBe( html );
+			} );
+
+			it( 'should preserve a block image copied after multiple list items', () => {
+				const html = '<ul><li>Foo</li><li>Bar</li></ul><figure class="image"><img src="foo.png"></figure>';
+				const dataTransfer = createDataTransfer();
+
+				editor.setData( html );
+				model.change( writer => writer.setSelection( modelRoot, 'in' ) );
+
+				clipboard._fireOutputTransformationEvent( dataTransfer, model.document.selection, 'copy' );
+
+				expect( dataTransfer.getData( 'text/html' ) ).toBe( html );
+			} );
+
 			// https://github.com/ckeditor/ckeditor5/issues/11608.
 			describe( 'stripping list when a content of a single block was selected', () => {
 				// Note: this allows the heuristics in ImageInlineEditing to kick in.
