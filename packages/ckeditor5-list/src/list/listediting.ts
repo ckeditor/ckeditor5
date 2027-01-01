@@ -668,11 +668,16 @@ export class ListEditing extends Plugin {
 		// See https://github.com/ckeditor/ckeditor5/issues/11608, https://github.com/ckeditor/ckeditor5/issues/14969
 		this.listenTo<ClipboardOutputTransformationEvent>( clipboardPipeline, 'outputTransformation', ( evt, data ) => {
 			model.change( writer => {
-				// Remove last block if it's empty.
 				const allContentChildren = Array.from( data.content.getChildren() );
 				const lastItem = allContentChildren[ allContentChildren.length - 1 ];
 
-				if ( allContentChildren.length > 1 && lastItem.is( 'element' ) && lastItem.isEmpty ) {
+				// A triple click can include an empty block after the list. Objects like images are content even without children.
+				if (
+					allContentChildren.length > 1 &&
+					lastItem.is( 'element' ) &&
+					lastItem.isEmpty &&
+					!model.schema.isContent( lastItem )
+				) {
 					const contentChildrenExceptLastItem = allContentChildren.slice( 0, -1 );
 
 					if ( contentChildrenExceptLastItem.every( isListItemBlock ) ) {
